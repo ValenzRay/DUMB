@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>D.U.M.B. | D01 Engine Test</title>
+<style>
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+}
+body {
+  margin: 0;
+  background: #080b09;
+  color: #a4bd98;
+  font-family: monospace;
+  overflow: hidden;
+}
+canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#hud {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  pointer-events: none;
+  text-shadow: 2px 2px #000;
+}
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: .5;
+  pointer-events: none;
+}
+.stick {
+  position: absolute;
+  bottom: 24px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid #ffffff44;
+  background: #00000033;
+  border-radius: 50%;
+}
+#move { left: 24px; }
+#look { right: 24px; }
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff55;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  width: 100%;
+  bottom: -18px;
+  text-align: center;
+  font-size: 10px;
+}
+#rotate {
+  display: none;
+  position: absolute;
+  top: 25%;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+@media (orientation: portrait) {
+  #rotate { display: block; }
+}
+</style>
+</head>
+<body>
+<canvas id="screen" width="320" height="200"></canvas>
+<div id="hud">
+  <strong>D.U.M.B.</strong><br>
+  D01 // ENGINE TEST<br>
+  SUBLEVEL B1
+</div>
+<div id="crosshair">+</div>
+<div id="rotate">ROTATE PHONE FOR BEST EXPERIENCE</div>
+<div class="stick" id="move">
+  <div class="knob"></div>
+  <div class="label">MOVE</div>
+</div>
+<div class="stick" id="look">
+  <div class="knob"></div>
+  <div class="label">TURN</div>
+</div>
+<script>
+"use strict";
+
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+const W = canvas.width;
+const H = canvas.height;
+
+const map = [
+  "1111111111111111",
+  "1000001000000001",
+  "1000001000000001",
+  "1000000000000001",
+  "1110011111001111",
+  "1000000000000001",
+  "1001100001100001",
+  "1001100001100001",
+  "1000000000000001",
+  "1111001111001111",
+  "1000001000000001",
+  "1000000000000001",
+  "1000001000000001",
+  "1111111111111111"
+];
+
+const player = {
+  x: 2.5,
+  y: 2.5,
+  angle: 0
+};
+
+const keys = {};
+const move = { x: 0, y: 0 };
+const look = { x: 0, y: 0 };
+
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+});
+window.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
+window.addEventListener("blur", () => {
+  Object.keys(keys).forEach(k => keys[k] = false);
+  move.x = move.y = look.x = look.y = 0;
+});
+
+function wall(x, y) {
+  const row = map[Math.floor(y)];
+  return !row || row[Math.floor(x)] !== "0";
+}
+
+function clear(x, y) {
+  const r = 0.19;
+  return !wall(x-r,y-r) &&
+         !wall(x+r,y-r) &&
+         !wall(x-r,y+r) &&
+         !wall(x+r,y+r);
+}
+
+function joystick(id, state) {
+  const el = document.getElementById(id);
+  const knob = el.querySelector(".knob");
+  let active = null;
+
+  function update(e) {
+    const rect = el.getBoundingClientRect();
+    let x = e.clientX - rect.left - rect.width/2;
+    let y = e.clientY - rect.top - rect.height/2;
+    const radius = 35;
+    const length = Math.hypot(x,y);
+    if (length > radius) {
+      x *= radius/length;
+      y *= radius/length;
+    }
+    state.x = x/radius;
+    state.y = y/radius;
+    knob.style.transform =
+      `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  }
+
+  el.addEventListener("pointerdown", e => {
+    if (active !== null) return;
+    active = e.pointerId;
+    el.setPointerCapture(active);
+    update(e);
+  });
+
+  el.addEventListener("pointermove", e => {
+    if (e.pointerId === active) update(e);
+  });
+
+  function reset(e) {
+    if (e.pointerId !== active) return;
+    active = null;
+    state.x = state.y = 0;
+    knob.style.transform = "translate(-50%,-50%)";
+  }
+
+  el.addEventListener("pointerup", reset);
+  el.addEventListener("pointercancel", reset);
+  el.addEventListener("lostpointercapture", reset);
+}
+
+joystick("move", move);
+joystick("look", look);
+
+function update(dt) {
+  let forward = -move.y;
+  let strafe = move.x;
+  let turn = look.x;
+
+  if (keys.KeyW || keys.ArrowUp) forward += 1;
+  if (keys.KeyS || keys.ArrowDown) forward -= 1;
+  if (keys.KeyA) strafe -= 1;
+  if (keys.KeyD) strafe += 1;
+  if (keys.ArrowLeft) turn -= 1;
+  if (keys.ArrowRight) turn += 1;
+
+  player.angle += turn * 2.3 * dt;
+
+  const length = Math.hypot(forward, strafe);
+  if (length > 1) {
+    forward /= length;
+    strafe /= length;
+  }
+
+  const speed = 2.7 * dt;
+  const c = Math.cos(player.angle);
+  const s = Math.sin(player.angle);
+
+  const dx = (c*forward-s*strafe)*speed;
+  const dy = (s*forward+c*strafe)*speed;
+
+  if (clear(player.x+dx,player.y)) player.x += dx;
+  if (clear(player.x,player.y+dy)) player.y += dy;
+}
+
+function render() {
+  ctx.fillStyle = "#252b2c";
+  ctx.fillRect(0,0,W,H/2);
+  ctx.fillStyle = "#393d37";
+  ctx.fillRect(0,H/2,W,H/2);
+
+  const dirX = Math.cos(player.angle);
+  const dirY = Math.sin(player.angle);
+  const planeX = -dirY * 0.66;
+  const planeY = dirX * 0.66;
+
+  for (let x=0; x<W; x++) {
+    const camera = 2*x/W-1;
+    const rx = dirX + planeX*camera;
+    const ry = dirY + planeY*camera;
+
+    let mx = Math.floor(player.x);
+    let my = Math.floor(player.y);
+
+    const ddx = Math.abs(1/(rx || 1e-10));
+    const ddy = Math.abs(1/(ry || 1e-10));
+    const sx = rx<0 ? -1 : 1;
+    const sy = ry<0 ? -1 : 1;
+
+    let tx = (rx<0 ? player.x-mx : mx+1-player.x)*ddx;
+    let ty = (ry<0 ? player.y-my : my+1-player.y)*ddy;
+    let side = 0;
+
+    for (let i=0; i<64; i++) {
+      if (tx<ty) {
+        tx += ddx;
+        mx += sx;
+        side = 0;
+      } else {
+        ty += ddy;
+        my += sy;
+        side = 1;
+      }
+      if (wall(mx,my)) break;
+    }
+
+    const distance = Math.max(
+      0.01, side===0 ? tx-ddx : ty-ddy
+    );
+
+    const height = H/distance;
+    const top = (H-height)/2;
+
+    let hit = side===0
+      ? player.y+distance*ry
+      : player.x+distance*rx;
+
+    hit -= Math.floor(hit);
+
+    let shade = 1/(1+distance*0.13);
+    if (side===1) shade *= 0.72;
+    if (hit<0.025 || hit>0.975) shade *= 0.5;
+
+    const r = Math.floor(135*shade);
+    const g = Math.floor(150*shade);
+    const b = Math.floor(139*shade);
+
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(x,top,1,height);
+
+    ctx.fillStyle = `rgba(0,0,0,${0.25*shade})`;
+    ctx.fillRect(x,top+height*0.12,1,Math.max(1,height*0.025));
+    ctx.fillRect(x,top+height*0.85,1,Math.max(1,height*0.025));
+  }
+}
+
+let last = performance.now();
+
+function loop(now) {
+  const dt = Math.min((now-last)/1000,0.05);
+  last = now;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
