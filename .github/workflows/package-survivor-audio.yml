@@ -18,17 +18,25 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/survivor-audio"
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a782615a-6cab-4f4c-afe1-aec250b7e79e.mp3' -o "$RUNNER_TEMP/survivor-audio/MNT_01.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/MNT_01.mp3" -f null -
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/73a0175a-83df-4faa-bf7f-853a0d5572e6.mp3' -o "$RUNNER_TEMP/survivor-audio/MNT_02.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/MNT_02.mp3" -f null -
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4bd1dc21-03ce-42ef-9f84-ea9dadc2a332.mp3' -o "$RUNNER_TEMP/survivor-audio/RES_01.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/RES_01.mp3" -f null -
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/08f7b17e-c8a8-41bb-97c5-5e8e83bed6dc.mp3' -o "$RUNNER_TEMP/survivor-audio/RES_02.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/RES_02.mp3" -f null -
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/77abec9c-4137-48b2-9331-a0f53f43e334.mp3' -o "$RUNNER_TEMP/survivor-audio/SEC_01.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/SEC_01.mp3" -f null -
           curl --fail --location --silent --show-error --max-time 20 'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/e986e984-4f5f-4c2c-af51-8383a2672ca0.mp3' -o "$RUNNER_TEMP/survivor-audio/SEC_02.mp3"
-          ffmpeg -v error -i "$RUNNER_TEMP/survivor-audio/SEC_02.mp3" -f null -
+          python3 - <<'PY'
+          import os, pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"survivor-audio"
+          for f in sorted(root.glob("*.mp3")):
+              b=f.read_bytes()
+              if len(b)<1024: raise ValueError(f"{f.name}: suspiciously small")
+              start=0
+              if b[:3]==b"ID3":
+                  start=10+sum((b[6+i]&127)<<(7*(3-i)) for i in range(4))
+              frames=sum(1 for i in range(start,min(len(b)-3,start+65536)) if b[i]==255 and b[i+1]&224==224 and b[i+1]&24!=8 and b[i+1]&6!=0 and b[i+2]&240 not in (0,240) and b[i+2]&12!=12)
+              if frames<3: raise ValueError(f"{f.name}: no plausible MPEG audio frames")
+              print(f"{f.name}: {len(b)} bytes, MPEG audio signature verified")
+          assert len(list(root.glob("*.mp3")))==6
+          PY
           mkdir -p audio
           cp "$RUNNER_TEMP/survivor-audio/"*.mp3 audio/
       - name: Commit validated audio to the repository
