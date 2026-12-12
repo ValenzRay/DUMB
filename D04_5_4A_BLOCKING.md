@@ -1,0 +1,8 @@
+# D04.5.3 approval and D04.5.4A encounter blocking
+Ray approved D04.5.3 rig and all observed poses on Dec 12, 2026. Model appearance approved provisionally in context: evaluate washed-out contrast at the elevator lobby during D04.5.5; no palette change before environmental test.
+
+## Ray's blocking direction
+Patient exits elevator, in obvious agony, screams (examples “Make it stop!” and “What did they do to me?”), clutches head with both hands, shambles toward Frank while still distressed. Swelling precedes each psychic discharge, visible effect directed at Frank. Three attacks with unequal intervals, leaving plausible opportunities to retreat, hide or retaliate. Patient is a suffering human losing control, not a deliberate conventional attacker. Guarding B2 entrance is narrative positioning, not a new combat mechanic. Preserve existing B1 nonlethal sequence and fourth fatal degeneration, dual triggers in later stages.
+
+## Silent animation preview
+patient_motion_d0454a.js + d0454a.html; actual approved rig, two-link head-clutch IK, asymmetric shamble, pain twitch, charge/release poses, recovery. 24-second provisional timeline, discharge cues at 9.0, 14.2, 21.1 s; not encounter timing lock. Viewer can scrub, rotate, track or inspect fixed-stage travel. No audio, head swelling, VFX, damage, player tracking, collision/navigation, or final death sequence yet. 481 sampled poses checked finite with preserved bone lengths; rendered actual clutch front/side and release in mocked canvas. Device playback, gait/contact quality and transition appearance require visual review. No B1 gameplay changes. Next: approve movement, then integration and D04.6 effects, D04.7 degeneration, D04.8 event logic.
