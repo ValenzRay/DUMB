@@ -5,13 +5,15 @@
 ## D05.1A — Startup and studio splash
 - TV static, then console power-on transition, collapsing horizontal CRT line, black pause.
 - Use the approved BEAN BOY / GAME STUDIOS stacked metallic lettering with orange-red ellipse and NO mascot. A moving gleam traces the orbit and rests at its original upper-right position.
-- Use Ray's recorded vocal sting, New Recording 9.m4a; subtle robotic/harmonizer treatment, not modern exaggerated autotune. Vocal ends at exact gleam landing. First timing pass: 0.75 s static, 0.65 s collapse, 0.20 s black, 1.44 s processed vocal and orbit, 0.58 s hold, 0.35 s transition. Pending audiovisual approval. First preview supplied as MP4 and WAV separately; not yet integrated into repo/game.
+- Use Ray's recorded vocal sting, New Recording 9.m4a; subtle robotic/harmonizer treatment, not modern exaggerated autotune. Vocal ends at exact gleam landing. First timing pass: 0.75 s static, 0.65 s collapse, 0.20 s black, 1.44 s processed vocal and orbit, 0.58 s hold, 0.35 s transition. Audiovisual proof v1 fully approved by Ray on December 12, 2026. Preserve exact approved MP4 and WAV; not yet integrated into game.
 
 ## D05.1B/C — Title screen
 - Huge service elevator / heavy industrial access point, underground military bunker entrance. Cold ominous secret-government mood, late-1990s console horror/action mystery, subtle lighting, machinery and atmospheric depth.
 - D.U.M.B. acronym with Deep Underground Military Base subtitle directly below. This is title branding only, not in-world facility branding. Facility remains unnamed.
 - Classic flashing PRESS START persists indefinitely until the player taps it (or equivalent input). No auto-advance. Press Start leads to difficulty selection per latest creative direction; any future main-menu expansion requires approval.
 - Low industrial hum, very faint ventilation, distant machinery and subtle ominous drone. Distinct musical identity after Start.
+
+- After difficulty confirmation, remove menu text, open the same visible title-screen elevator doors, gradually fade the screen and all music/ambient sound to black, hold black for 1–2 seconds (initial test 1.5 s), then begin the approved cinematic intro. No cut to a different elevator or automatic advance before confirmation.
 
 ## Difficulty concepts (provisional tuning)
 - Rookie Agent: stronger aim assist, more visually obvious gleams on important items.
