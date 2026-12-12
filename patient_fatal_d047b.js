@@ -345,8 +345,8 @@ const PatientRupture=(()=>{
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   let particles=[],decals=[];
   function add(kind,i){
-   const a=rand()*Math.PI*2,velocity=(kind==='fragment'?.65:1.05)+rand()*(kind==='fragment'?1.5:2.0),vz=.15+rand()*1.5;
-   const p={kind,delay:rand()*.075,origin:[origin[0]+(rand()-.5)*.045,origin[1]+(rand()-.5)*.045,origin[2]+(rand()-.5)*.055],vx:Math.cos(a)*velocity,vy:Math.sin(a)*velocity,vz,spin:rand()*Math.PI*2,omega:(rand()-.5)*22,size:kind==='fragment'?.012+rand()*.035:.006+rand()*.020,color:kind==='fragment'?(i%4===0?[168,151,157]:palette[2]):palette[rand()<.70?0:rand()<.65?1:3]};
+   const a=rand()*Math.PI*2,velocity=(kind==='fragment'?.45:.65)+rand()*(kind==='fragment'?1.15:1.6),vz=.15+rand()*1.5;
+   const p={kind,delay:i<18?0:rand()*.075,origin:[origin[0]+(rand()-.5)*.045,origin[1]+(rand()-.5)*.045,origin[2]+(rand()-.5)*.055],vx:Math.cos(a)*velocity,vy:Math.sin(a)*velocity,vz,spin:rand()*Math.PI*2,omega:(rand()-.5)*22,size:kind==='fragment'?.012+rand()*.035:.006+rand()*.020,color:kind==='fragment'?(i%4===0?[168,151,157]:palette[2]):palette[rand()<.70?0:rand()<.65?1:3]};
    p.land=(vz+Math.sqrt(vz*vz+2*g*p.origin[2]))/g;p.landing=[p.origin[0]+p.vx*p.land,p.origin[1]+p.vy*p.land,.002];
    particles.push(p);
    if(kind==='drop')decals.push({at:p.delay+p.land,x:p.landing[0],y:p.landing[1],rx:p.size*(1.6+rand()*2),ry:p.size*(.8+rand()*1.7),angle:a,col:palette[i%7===0?3:i%3===0?1:0]});
