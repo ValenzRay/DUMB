@@ -26,11 +26,11 @@ for(let t=0;t<faces.length;t+=3){let ids=Array.from(faces.slice(t,t+3)),c=[0,0,0
  tri(...ids.map(i=>bodyVert(i,k)),k)}
 // Fully modeled low-poly boots: tapered rings, toe box, thick tread; independently generated.
 function ringBoot(side){let cx=side*.207;const rings=[
- [.004,.095,-.091,.183],[.031,.098,-.094,.190],[.056,.096,-.091,.185],[.086,.083,-.085,.163],[.119,.069,-.078,.085],[.210,.070,-.080,.050]
+ [.004,.095,-.091,.183],[.031,.098,-.094,.190],[.056,.096,-.091,.185],[.086,.083,-.085,.163],[.119,.076,-.111,.093],[.155,.079,-.115,.058],[.195,.079,-.116,.054],[.238,.082,-.122,.052],[.260,.083,-.124,.052]
  ],n=12,rs=[];
  for(let [y,w,back,front] of rings){let center=(back+front)/2,r=(front-back)/2;rs.push(Array.from({length:n},(_,i)=>{let a=2*Math.PI*i/n;return vert([cx+w*Math.sin(a),y,center+r*Math.cos(a)])}))}
  for(let k=0;k<rs.length-1;k++)for(let i=0;i<n;i++){let j=(i+1)%n;quad(rs[k][i],rs[k+1][i],rs[k+1][j],rs[k][j],k===0?5:3)}
- let bot=vert([cx,.004,.04]),top=vert([cx,.210,-.012]);for(let i=0;i<n;i++){let j=(i+1)%n;tri(bot,rs[0][j],rs[0][i],5);tri(top,rs.at(-1)[i],rs.at(-1)[j],3)}
+ let bot=vert([cx,.004,.04]);for(let i=0;i<n;i++){let j=(i+1)%n;tri(bot,rs[0][j],rs[0][i],5)}
 }
 tag='boot';ringBoot(-1);ringBoot(1);tag='chest';
 // Cropped hair follows the scalp closely; no long hair tufts.
@@ -71,10 +71,10 @@ function armWeights(x,y,z,n){let p=[Math.abs(x),y,z],sh=jp('l-shoulder'),el=jp('
  if(u<-.035&&v<-.035)return [[B[n+'shoulder'],1]];if(v<.035&&w<-.045){let t=smooth(-.035,.035,(u+v)*.5);return [[B[n+'shoulder'],1-t],[B[n+'elbow'],t]]}if(w<-.025)return [[B[n+'elbow'],1]];let t=smooth(-.025,.025,w);return [[B[n+'elbow'],1-t],[B[n+'wrist'],t]]}
 const weights=[];
 for(let i=0;i<raw.length;i+=3){let x=raw[i],y=raw[i+1],z=raw[i+2],a=Math.abs(x),n=x<0?'L':'R',tag=tags[i/3],w;
- if(tag==='boot')w=[[B[n+'ankle'],1]];
+ if(tag==='boot')w=blend(y,[[.095,n+'ankle'],[.195,n+'knee']]);
  else if(tag==='chest')w=[[B.chest,1]];
  else if(tag==='belt')w=[[B.pelvis,1]];
- else if(y<1.00&&!(a>.37&&y>.92))w=blend(y,[[.18,n+'ankle'],[.24,n+'knee'],[.53,n+'knee'],[.61,n+'hip'],[.93,n+'hip'],[1.00,'pelvis']]);
+ else if(y<1.00&&!(a>.37&&y>.92))w=blend(y,[[.095,n+'ankle'],[.195,n+'knee'],[.53,n+'knee'],[.61,n+'hip'],[.93,n+'hip'],[1.00,'pelvis']]);
  else if(y>=1.67)w=[[B.head,1]];
  else{let torso=blend(y,[[1.00,'pelvis'],[1.16,'spine'],[1.36,'chest'],[1.51,'chest'],[1.60,'neck'],[1.67,'head']]),arm=smooth(.182,.285,a)*(1-smooth(1.51,1.60,y)),limb=armWeights(x,y,z,n);w=torso.map(([j,v])=>[j,v*(1-arm)]).concat(limb.map(([j,v])=>[j,v*arm]));}
  let sums=new Map();for(let [j,v] of w)if(v>1e-7)sums.set(j,(sums.get(j)||0)+v);let total=[...sums.values()].reduce((a,b)=>a+b,0);weights.push([...sums].map(([j,v])=>[j,v/total]));
@@ -99,10 +99,14 @@ function deform(ms=0,speaking=false){let T=transforms(ms,speaking),p=new Float32
 const wallP=[],wallN=[],wallI=[],wallMat=[];
 function boxScene(x0,y0,z0,x1,y1,z1,k){let corners=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(let [f,n] of [[[0,3,2,1],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,1,5,4],[0,-1,0]],[[3,7,6,2],[0,1,0]],[[0,4,7,3],[-1,0,0]],[[1,2,6,5],[1,0,0]]]){let j=wallP.length/3;for(let a of f){wallP.push(...corners[a]);wallN.push(...n)}wallI.push(j,j+1,j+2,j,j+2,j+3);wallMat.push(k,k)}}
 boxScene(-1.05,-.045,-.29,1.05,1.7,-.265,14);boxScene(-1.05,-.045,-.265,1.05,0,1.2,15);
+// Flat, irregular blood pool on the floor beneath the wounded side.
+const bloodP=[],bloodN=[],bloodI=[],bloodMat=[];
+function puddle(cx,cz,rx,rz,seed){let j=bloodP.length/3,n=28;bloodP.push(cx,.002,cz);bloodN.push(0,1,0);for(let i=0;i<n;i++){let a=i*Math.PI*2/n,r=1+.12*Math.sin(a*5+seed)+.07*Math.sin(a*9+seed);bloodP.push(cx+rx*r*Math.cos(a),.002,cz+rz*r*Math.sin(a));bloodN.push(0,1,0)}for(let i=0;i<n;i++){bloodI.push(j,j+1+(i+1)%n,j+1+i);bloodMat.push(16)}}
+puddle(-.16,.04,.35,.27,1.3);puddle(-.36,.27,.06,.04,2);puddle(-.42,.35,.028,.022,1);
 function diagnostics(){let a=deform(0),finite=true,footMove=0,minY=Infinity,minZ=Infinity,seatY=Infinity;for(let t of [0,650,2600,4400,5800,9000,10400])for(let speaking of [false,true]){let b=deform(t,speaking);for(let i=0;i<weights.length;i++){let k=i*3;finite=finite&&Number.isFinite(b.p[k])&&Number.isFinite(b.p[k+1])&&Number.isFinite(b.p[k+2]);minY=Math.min(minY,b.p[k+1]);minZ=Math.min(minZ,b.p[k+2]);if(tags[i]==='boot')footMove=Math.max(footMove,Math.hypot(b.p[k]-a.p[k],b.p[k+1]-a.p[k+1],b.p[k+2]-a.p[k+2]));if(raw[k+1]>.91&&raw[k+1]<1.03&&Math.abs(raw[k])<.16)seatY=Math.min(seatY,b.p[k+1]);}}return {bones:bones.length,finite,footMove,minY,minZ,seatY,head:transforms(0)[B.head].p,ankles:[transforms(0)[B.Lankle].p,transforms(0)[B.Rankle].p]}}
 const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2)),mix=(v,w,t)=>v.map((n,i)=>n*(1-t)+w[i]*t),hash=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)};
 function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.008),Math.floor(y/.008),Math.floor(z/.008))-.5;
- if(k===14)return [89+noise*11,91+noise*11,86+noise*11];if(k===15)return [55+noise*12,59+noise*12,59+noise*12];if(k===4){let r=Math.hypot(a-.0305,y-1.738);return z>.084&&r<.009?(r<.0045?[24,22,20]:[67,49,34]):[169,161,149]}
+ if(k===16){let n=hash(Math.floor(x/.022),Math.floor(z/.022),3);return [92+n*20,16+n*6,21+n*6]}if(k===14)return [89+noise*11,91+noise*11,86+noise*11];if(k===15)return [55+noise*12,59+noise*12,59+noise*12];if(k===4){let r=Math.hypot(a-.0305,y-1.738);return z>.084&&r<.009?(r<.0045?[24,22,20]:[67,49,34]):[169,161,149]}
  if(k===2){let h=hash(Math.floor(x/.004),Math.floor(y/.005),Math.floor(z/.004));return [24+18*h,21+16*h,18+14*h]}
  if(k===3||k===5){let laces=z>.065&&y>.065&&y<.145&&Math.abs(a-.207)<.037&&Math.floor(y/.012)%2===0;return laces?[18,19,21]:[31+noise*14,32+noise*14,34+noise*14]}
  if(k>=6){if(k===6)return [34+noise*9,43+noise*9,58+noise*9];if(k===7)return [47,56,69];if(k===8)return [158+noise*32,157+noise*32,146+noise*30];if(k===9)return [22+noise*8,24+noise*8,27+noise*8];return [47,49,50]}
@@ -112,12 +116,12 @@ function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.008),Math.
  if(y>1.38&&y<1.48&&a>.19&&a<.28)rgb=[72,78,85];
  if(y>1.02&&y<1.076&&a<.20)rgb=[22,24,27];
  // restrained old stain on his left lower ribs; no graphic exposed injury
- let stain=bell(y,1.17,.086)*bell(x,-.135,.075)*smooth(-.05,.065,z)*(.68+.32*hash(Math.floor(x/.018),Math.floor(y/.02),0));
- rgb=mix(rgb,[65,30,32],Math.min(1,stain*1.2));
+ let stain=(bell(y,1.19,.125)*bell(x,-.135,.111)+.45*bell(y,1.075,.12)*bell(x,-.115,.065))*smooth(-.085,.035,z)*(.68+.32*hash(Math.floor(x/.018),Math.floor(y/.02),0));
+ rgb=mix(rgb,[112,25,30],Math.min(1,stain*1.35));
  f*=.96+.04*Math.cos(y*68+x*32);return rgb.map(v=>v*f+noise*12)}
  let rgb=[121,80,55],front=smooth(.055,.105,z);if(y>1.70){let edge=1.725+.055*smooth(-.06,.085,z)+.030*smooth(.055,.085,a)*(1-smooth(1.76,1.80,y));let f=smooth(edge-.008,edge+.009,y);let h=hash(Math.floor(x/.004),Math.floor(y/.005),Math.floor(z/.004));rgb=mix(rgb,[24+18*h,21+16*h,18+14*h],f);}if(y>1.61){let eye=bell(y,1.737,.012)*bell(a,.031,.023)*front,brow=bell(y,1.753,.005)*bell(a,.033,.024)*front,cheek=bell(y,1.710,.018)*bell(a,.047,.02)*front,lip=bell(y,1.667,.006)*bell(a,0,.025)*front,stubble=bell(y,1.638,.031)*front;rgb=mix(rgb,[72,45,32],eye*.40);rgb=mix(rgb,[36,26,20],brow*.65);rgb=mix(rgb,[148,103,77],cheek*.25);rgb=mix(rgb,[89,49,43],lip*.55);rgb=mix(rgb,[61,47,39],stubble*.22)}return rgb.map(v=>v+noise*6)
 }
-function render(W,H,yaw=0,zoom=1,ms=0,showWall=true,speaking=false){const de=deform(ms,speaking);let p0=de.p,n0=de.n,raw0=raw,idx0=idx,mat0=mat;if(showWall){let offset=p0.length/3;p0=Float32Array.from([...p0,...wallP]);n0=Float32Array.from([...n0,...wallN]);raw0=Float32Array.from([...raw,...wallP]);idx0=Uint16Array.from([...idx,...wallI.map(i=>i+offset)]);mat0=Uint8Array.from([...mat,...wallMat]);}let pixels=new Uint8ClampedArray(W*H*4),depth=new Float32Array(W*H);depth.fill(Infinity);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*4,v=27+16*(1-y/H);pixels.set([v,v+2,v+3,255],i)}
+function render(W,H,yaw=0,zoom=1,ms=0,showWall=true,speaking=false){const de=deform(ms,speaking);let p0=de.p,n0=de.n,raw0=raw,idx0=idx,mat0=mat;if(showWall){let offset=p0.length/3;p0=Float32Array.from([...p0,...wallP]);n0=Float32Array.from([...n0,...wallN]);raw0=Float32Array.from([...raw,...wallP]);idx0=Uint16Array.from([...idx,...wallI.map(i=>i+offset)]);mat0=Uint8Array.from([...mat,...wallMat]);}if(showWall){let offset=p0.length/3;p0=Float32Array.from([...p0,...bloodP]);n0=Float32Array.from([...n0,...bloodN]);raw0=Float32Array.from([...raw0,...bloodP]);idx0=Uint16Array.from([...idx0,...bloodI.map(i=>i+offset)]);mat0=Uint8Array.from([...mat0,...bloodMat]);}let pixels=new Uint8ClampedArray(W*H*4),depth=new Float32Array(W*H);depth.fill(Infinity);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*4,v=27+16*(1-y/H);pixels.set([v,v+2,v+3,255],i)}
  const sn=Math.sin(yaw),cs=Math.cos(yaw),d=3.3/zoom,f=H*1.43,center=zoom>1.4?.92:.58,pr=[];
  for(let i=0;i<p0.length;i+=3){let x=p0[i],y=p0[i+1]-center,z=p0[i+2],xx=x*cs-z*sn,dep=d-(x*sn+z*cs);pr.push([W*.5+f*xx/dep,H*.5-f*y/dep,dep])}
  for(let t=0;t<idx0.length;t+=3){let a=idx0[t],b=idx0[t+1],c=idx0[t+2],pa=pr[a],pb=pr[b],pc=pr[c],area=(pb[0]-pa[0])*(pc[1]-pa[1])-(pb[1]-pa[1])*(pc[0]-pa[0]);if(Math.abs(area)<.001)continue;
