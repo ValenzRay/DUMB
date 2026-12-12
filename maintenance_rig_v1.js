@@ -53,18 +53,28 @@ for(let i=0;i<N.length;i+=3)N.set(unit(Array.from(N.slice(i,i+3))),i);
 const bones=[],B={};
 function bone(name,parent,p){B[name]=bones.length;bones.push({name,parent:parent===null?-1:B[parent],p})}
 bone('root',null,[0,0,0]);bone('pelvis','root',[0,.96,-.014]);bone('spine','pelvis',[0,1.12,-.024]);bone('chest','spine',[0,1.35,-.030]);bone('neck','chest',[0,1.535,-.025]);bone('head','neck',[0,1.625,-.020]);
-for(let side of [-1,1]){let n=side<0?'L':'R';bone(n+'clavicle','chest',[side*.078,1.43,-.027]);bone(n+'shoulder',n+'clavicle',pose([side*.205,1.445,-.026]));bone(n+'elbow',n+'shoulder',pose([side*.345,1.27,-.010]));bone(n+'wrist',n+'elbow',pose([side*.454,1.19,.105]));bone(n+'fingers',n+'wrist',pose([side*.51,1.075,.235]));bone(n+'hip','pelvis',[side*.105,.93,-.022]);bone(n+'knee',n+'hip',[side*.157,.51,-.019]);bone(n+'ankle',n+'knee',[side*.166,.11,-.020]);}
+for(let side of [-1,1]){let n=side<0?'L':'R';bone(n+'clavicle','chest',[side*.078,1.43,-.027]);bone(n+'shoulder',n+'clavicle',pose([side*.190991,1.445230,-.029348]));bone(n+'elbow',n+'shoulder',pose([side*.361728,1.255399,-.023273]));bone(n+'wrist',n+'elbow',pose([side*.491010,1.132884,.158869]));bone(n+'fingers',n+'wrist',pose([side*.521094,1.093599,.261883]));bone(n+'hip','pelvis',[side*.105,.93,-.022]);bone(n+'knee',n+'hip',[side*.157,.51,-.019]);bone(n+'ankle',n+'knee',[side*.166,.11,-.020]);}
 const ident=[1,0,0,0,1,0,0,0,1],add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
 function mv(a,v){return [a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]]}
 function matmul(a,b){return [0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[j+3]+a[i*3+2]*b[j+6]))}
 function rot(x=0,y=0,z=0){let a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);return matmul([e,-f,0,f,e,0,0,0,1],matmul([c,0,d,0,1,0,-d,0,c],[1,0,0,0,a,-b,0,b,a]))}
 function align(a,b){let u=unit(a),v=unit(b),c=cl(dot(u,v),-1,1),[x,y,z]=cross(u,v);if(c>.999999)return ident.slice();if(c<-.999999){let n=unit(cross(u,Math.abs(u[0])<.8?[1,0,0]:[0,0,1]));return [0,1,2].flatMap(i=>[0,1,2].map(j=>2*n[i]*n[j]-(i===j?1:0)))}let f=1/(1+c);return[1-(y*y+z*z)*f,-z+x*y*f,y+x*z*f,z+x*y*f,1-(x*x+z*z)*f,-x+y*z*f,-y+x*z*f,x+y*z*f,1-(x*x+y*y)*f]}
 function blend(v,levels){if(v<=levels[0][0])return [[B[levels[0][1]],1]];for(let i=1;i<levels.length;i++)if(v<=levels[i][0]){let t=smooth(levels[i-1][0],levels[i][0],v);return [[B[levels[i-1][1]],1-t],[B[levels[i][1]],t]]}return [[B[levels.at(-1)[1]],1]]}
+// Use the original MakeHuman joint-helper centers, and axial skinning rather than x-only blends.
+function armWeights(x,y,z,n){
+ const side=x<0?-1:1,p=[Math.abs(x),y,z],sh=[.190991,1.445230,-.029348],el=[.361728,1.255399,-.023273],wr=[.491010,1.132884,.158869];
+ const upper=unit(sub(el,sh)),fore=unit(sub(wr,el)),u=dot(sub(p,el),upper),v=dot(sub(p,el),fore),w=dot(sub(p,wr),fore);
+ // The entire shaft is bound to ONE bone. Transition zones are localized to real joints.
+ if(u<-.035&&v<-.035)return [[B[n+'shoulder'],1]];
+ if(v<.035&&w<-.04){let t=smooth(-.035,.035,(u+v)*.5);return [[B[n+'shoulder'],1-t],[B[n+'elbow'],t]]}
+ if(w<-.027)return [[B[n+'elbow'],1]];
+ let t=smooth(-.027,.025,w);return [[B[n+'elbow'],1-t],[B[n+'wrist'],t]];
+}
 const weights=[];
 for(let i=0;i<raw.length;i+=3){let x=raw[i],y=raw[i+1],z=raw[i+2],a=Math.abs(x),n=x<0?'L':'R',w;
  if(y<.93)w=blend(y,[[.19,n+'ankle'],[.25,n+'knee'],[.48,n+'knee'],[.59,n+'hip'],[.85,n+'hip'],[.95,'pelvis']]);
  else if(y>=1.62)w=[[B.head,1]];
- else{let torso=blend(y,[[.96,'pelvis'],[1.15,'spine'],[1.32,'chest'],[1.50,'chest'],[1.59,'neck'],[1.63,'head']]),arm=smooth(.172,.275,a)*(1-smooth(1.49,1.57,y)),limb=blend(a,[[.18,n+'clavicle'],[.255,n+'shoulder'],[.31,n+'shoulder'],[.365,n+'elbow'],[.40,n+'elbow'],[.465,n+'wrist'],[.50,n+'wrist'],[.55,n+'fingers']]);w=torso.map(([j,v])=>[j,v*(1-arm)]).concat(limb.map(([j,v])=>[j,v*arm]));}
+ else{let torso=blend(y,[[.96,'pelvis'],[1.15,'spine'],[1.32,'chest'],[1.50,'chest'],[1.59,'neck'],[1.63,'head']]),arm=smooth(.172,.275,a)*(1-smooth(1.49,1.57,y)),limb=armWeights(x,y,z,n);w=torso.map(([j,v])=>[j,v*(1-arm)]).concat(limb.map(([j,v])=>[j,v*arm]));}
  let map=new Map();for(let [j,v] of w)if(v>1e-7)map.set(j,(map.get(j)||0)+v);let total=[...map.values()].reduce((a,b)=>a+b,0);weights.push([...map].map(([j,v])=>[j,v/total]));
 }
 const handTarget=[.235,1.285,.155],handDir=unit([.40,.82,.40]);
