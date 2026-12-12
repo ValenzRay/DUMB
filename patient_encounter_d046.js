@@ -161,8 +161,8 @@ const PatientScene=(()=>{
 const PatientEncounter=(()=>{
  const a=PatientScene.actor,charges=[11.4,23.4,36.4],hits=[12.6,24.6,37.6],damage=[15,20,25],lines=['What did they do to me?!','Make it stop! Please!','I can’t control it!'],lineTimes=[3.2,8.1,32.1];
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
- let started=false,done=false,t=0,step=0,spoken=0,side=1,walking=false,wait=0,lastGlow=0;
- function reset(){started=done=false;t=step=spoken=wait=lastGlow=0;side=1;walking=false;Object.assign(a,{x:17.5,y:20.48,angle:-Math.PI/2});PatientScene.setEncounter({active:false,visible:false,t:0,growth:0,eyes:0,glow:0,burst:0,walking:false});}
+ let started=false,done=false,t=0,step=0,spoken=0,side=1,walking=false,wait=0,lastGlow=0,exited=false;
+ function reset(){started=done=false;t=step=spoken=wait=lastGlow=0;side=1;walking=false;exited=false;Object.assign(a,{x:17.5,y:20.48,angle:-Math.PI/2});PatientScene.setEncounter({active:false,visible:false,t:0,growth:0,eyes:0,glow:0,burst:0,walking:false});}
  function start(open){if(started)return false;started=true;open();return true;}
  function move(dt,player,clear,exit){
   let tx,ty;if(exit){tx=17.5;ty=19.32;}else{const px=clamp(player.x,17.23,19.65),py=clamp(player.y,18.25,19.65),dx=px-a.x,dy=py-a.y,d=Math.hypot(dx,dy)||1;tx=clamp(px-dx/d*.43-side*dy/d*.30,17.23,19.65);ty=clamp(py-dy/d*.43+side*dx/d*.30,18.25,19.65);if(Math.hypot(tx-a.x,ty-a.y)<.12){side=-side;tx=clamp(a.x+side*.45,17.23,19.65);ty=clamp(a.y-.24,18.25,19.65);}}
@@ -171,7 +171,7 @@ const PatientEncounter=(()=>{
  }
  function tick(dt,api){if(done)return;if(!started){wait+=dt;if(wait>=1.1)start(api.open);else return;}
   if(!api.isOpen())return;
-  t+=dt;const exit=a.y>19.33,charging=charges.findIndex((c,i)=>t>=c&&t<hits[i]+.5);
+  if(a.y<=19.33)exited=true;t+=dt;const exit=!exited,charging=charges.findIndex((c,i)=>t>=c&&t<hits[i]+.5);
   walking=(exit||(t>=5.1&&charging<0&&t<38.1))&&move(dt,api.player,api.clear,exit);
   if(charging>=0){let q=Math.atan2(api.player.y-a.y,api.player.x-a.x),d=Math.atan2(Math.sin(q-a.angle),Math.cos(q-a.angle));a.angle+=clamp(d,-dt*1.8,dt*1.8);}
   while(spoken<3&&t>=lineTimes[spoken]){api.line(lines[spoken],spoken);spoken++;}
