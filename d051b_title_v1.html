@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>D.U.M.B. — D05.1B title proof</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#000;overflow:hidden}body{display:grid;place-items:center;font-family:Arial,Helvetica,sans-serif;color:#ddd}#stage{width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);position:relative;overflow:hidden;background:#000;container-type:inline-size}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}#title{position:absolute;inset:0;text-align:center;pointer-events:none}#title h1{font-family:Impact,'Arial Black',Arial,sans-serif;font-size:14cqw;letter-spacing:.035em;line-height:.9;margin:5.1cqw 0 0;font-weight:1000;color:#c1c9c5;background:linear-gradient(#f1f1df 6%,#a6b0ad 38%,#555e60 48%,#c2c7ba 53%,#78817d 85%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(2px 3px 0 #101515) drop-shadow(0 0 7px #050706)}#subtitle{font-size:2.05cqw;font-weight:800;letter-spacing:.19em;margin-top:1cqw;text-shadow:1px 2px #000,0 0 8px #000;text-transform:uppercase}#start{position:absolute;left:50%;bottom:13.8%;transform:translateX(-50%);padding:.6em 1.4em;font-weight:800;font-size:3.1cqw;letter-spacing:.18em;border:0;background:none;text-shadow:2px 2px #000,0 0 7px #000;pointer-events:auto;white-space:nowrap}#start span{animation:blink 1.2s steps(1,end) infinite}@keyframes blink{0%,58%{visibility:visible}59%,100%{visibility:hidden}}#difficulty{position:absolute;left:50%;top:39%;transform:translateX(-50%);width:53%;text-align:center;pointer-events:auto;background:linear-gradient(90deg,transparent,#080c0ce8 12%,#080c0ce8 88%,transparent);padding:1.9cqw 3cqw 1.5cqw;text-shadow:1px 2px black}#difficulty h2{font-size:2.1cqw;letter-spacing:.24em;font-weight:normal;color:#bfc6b6;margin:0 0 1.2cqw}#difficulty button{display:block;width:100%;border:1px solid #535b51;background:#151b1ad9;font-weight:800;font-size:3.5cqw;letter-spacing:.08em;padding:.6cqw;margin:.6cqw 0;box-shadow:inset 0 1px #7c847833}#difficulty button:focus,#difficulty button:hover{background:#374039;outline:1px solid #c7cfad;color:#fff}#difficulty small{font-size:1.5cqw;display:block;color:#aeb4a8;font-weight:normal;letter-spacing:.02em;margin:.3cqw 0}#difficulty #back{font-size:1.65cqw;border:0;background:none;box-shadow:none;letter-spacing:.12em;margin-top:.8cqw}#qa{position:absolute;bottom:2%;right:2%;border:1px solid #424a46;background:#080b0bd9;color:#b9c2b9;padding:.55em .8em;font-size:1.5cqw;z-index:5}#status{position:absolute;inset:0;background:#000;display:grid;place-content:center;text-align:center;pointer-events:auto;font-size:2.6cqw;letter-spacing:.06em}#status p{margin:.3em}#status small{font-size:1.65cqw;color:#979d99;letter-spacing:0}#status button{margin:1.5em auto 0;border:1px solid #777;background:#1b211e;padding:.6em 1.4em;font-size:2cqw} [hidden]{display:none!important}#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+</style></head><body><main id="stage"><canvas id="scene" width="640" height="360" aria-label="An underground military service elevator"></canvas><div id="overlay"><section id="title"><h1>D.U.M.B.</h1><div id="subtitle">Deep Underground Military Base</div><button id="start"><span>PRESS START</span></button></section><section id="difficulty" hidden><h2>SELECT DIFFICULTY</h2><button data-mode="rookie">ROOKIE AGENT<small>Enhanced aim assist · clearer item cues</small></button><button data-mode="veteran">VETERAN AGENT<small>Reduced aim assist · subtle item cues</small></button><button id="back">BACK</button></section></div><div id="fade"></div><button id="qa">ENABLE SOUND</button><section id="status" hidden><p>CINEMATIC INTRO HANDOFF</p><small id="selected"></small><small>Preview endpoint — intro not connected in this build.</small><button id="replay">REPLAY TITLE</button></section></main>
+<script>
+'use strict';
+const C=document.getElementById('scene'),g=C.getContext('2d'),W=640,H=360;
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
+const door=document.createElement('canvas');door.width=151;door.height=200;const d=door.getContext('2d');
+let seed=1977;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function poly(c,p,col){c.fillStyle=col;c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);c.closePath();c.fill()}
+function line(c,p,col,width=1){c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);c.stroke()}
+function grad(c,x,y,x2,y2,stops){const q=c.createLinearGradient(x,y,x2,y2);for(const [at,col] of stops)q.addColorStop(at,col);return q}
+function noise(c,x,y,w,h,a=10){const im=c.getImageData(x,y,w,h),p=im.data;for(let i=0;i<p.length;i+=4){const n=Math.round((rnd()-.5)*a);for(let k=0;k<3;k++)p[i+k]+=n;}c.putImageData(im,x,y)}
+function bolt(c,x,y,r=2){rect(c,x-r,y-r,r*2+1,r*2+1,'#101514');rect(c,x-r,y-r,r*2,r*2,'#656b62');rect(c,x-r+1,y-r+1,r*2-1,r*2-1,'#323b37');rect(c,x-r+1,y,r*2-1,1,'#111917')}
+function panel(c,x,y,w,h,fill){rect(c,x,y,w,h,'#121918');rect(c,x+2,y+2,w-4,h-4,fill);line(c,[[x+2,y+h-2],[x+2,y+2],[x+w-2,y+2]],'#4d5550');line(c,[[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2]],'#101614');}
+function hazard(c,x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();rect(c,x,y,w,h,'#80713b');for(let xx=x-h;xx<x+w+h;xx+=18)poly(c,[[xx,y],[xx+9,y],[xx+9-h,y+h],[xx-h,y+h]],'#232923');c.restore();}
+function makeScene(){
+ rect(b,0,0,W,H,'#121a19');
+ // Deep perspective concrete chamber. Heavy structure frames the lift, not a flat illustration.
+ poly(b,[[0,0],[640,0],[483,81],[157,81]],grad(b,0,0,0,81,[[0,'#111514'],[1,'#383f3b']]));
+ poly(b,[[0,0],[157,81],[157,301],[0,360]],grad(b,0,0,160,0,[[0,'#1a201e'],[1,'#454c44']]));
+ poly(b,[[640,0],[483,81],[483,301],[640,360]],grad(b,480,0,640,0,[[0,'#454c44'],[1,'#151c1b']]));
+ poly(b,[[0,360],[157,301],[483,301],[640,360]],grad(b,0,301,0,360,[[0,'#5b5d50'],[1,'#202a27']]));
+ rect(b,154,75,332,229,'#3c4440');noise(b,0,0,W,H,16);
+ for(let i=0;i<5;i++){let y=10+i*51;line(b,[[0,y],[157,81+y*.61]],'#101715',2);line(b,[[640,y],[483,81+y*.61]],'#111816',2);}
+ // Receding floor joints and worn caution stripe.
+ for(const x of [50,180,320,460,590])line(b,[[320+(x-320)*.51,301],[x,360]],'#161e1d');
+ for(const y of [310,325,345])line(b,[[0,y],[640,y]],'#252c27',1);
+ for(let i=0;i<180;i++){let x=rnd()*640,y=301+rnd()*59;rect(b,x,y,1+rnd()*7,1,'#353e36')}
+ // Overhead concrete ribs and conduit.
+ for(let i=0;i<3;i++){const y=10+i*20;poly(b,[[0,y],[640,y],[483,78+i],[157,78+i]],'#222b29');line(b,[[0,y+2],[157,81+i],[483,81+i],[640,y+2]],'#555a50',2)}
+ poly(b,[[207,30],[433,30],[414,49],[226,49]],'#0d1413');
+ poly(b,[[220,34],[420,34],[407,44],[233,44]],'#aeb8a1');
+ line(b,[[0,51],[150,104]],'#111916',7);line(b,[[0,48],[150,101]],'#60645a',2);
+ line(b,[[640,51],[490,104]],'#111916',7);line(b,[[640,48],[490,101]],'#60645a',2);
+ // Huge industrial surround, recessed opening and structural braces.
+ panel(b,139,75,362,234,'#3c4641');
+ rect(b,151,88,338,211,'#151e1c');rect(b,159,95,322,202,'#0b100f');
+ for(const x of [139,480]){panel(b,x,77,21,228,'#535b51');for(let y=89;y<300;y+=33)bolt(b,x+10,y);}
+ panel(b,154,76,332,20,'#5b6158');for(let x=167;x<480;x+=34)bolt(b,x,86);
+ hazard(b,162,95,316,8);hazard(b,159,297,322,7);
+ rect(b,158,105,4,190,'#6b7164');rect(b,478,105,4,190,'#6b7164');
+ // Cab interior revealed by real sliding doors: dark shaft, interior rails, warning lamp.
+ rect(b,169,105,302,190,grad(b,0,105,0,295,[[0,'#080d0e'],[.65,'#111918'],[1,'#2a3028']]));
+ poly(b,[[169,105],[192,123],[192,275],[169,295]],'#303a35');poly(b,[[471,105],[448,123],[448,275],[471,295]],'#303a35');
+ poly(b,[[169,295],[192,275],[448,275],[471,295]],'#42483c');
+ rect(b,192,123,256,152,'#151e1c');for(let x=205;x<448;x+=40)rect(b,x,123,1,152,'#29322d');
+ line(b,[[193,235],[447,235]],'#4b5147',3);rect(b,308,131,24,5,'#62372b');rect(b,316,132,8,2,'#bc6750');
+ // Side control housings and ventilation, without facility branding.
+ panel(b,504,137,38,76,'#323b35');panel(b,509,143,28,20,'#151d19');rect(b,514,150,17,4,'#a94a31');for(let y=173;y<203;y+=11){bolt(b,515,y);bolt(b,530,y)}
+ panel(b,90,144,34,62,'#343d36');for(let y=151;y<199;y+=7){rect(b,96,y,22,3,'#101815');rect(b,96,y+3,22,1,'#5b6456')}
+ // Two little warning lamps with housings.
+ for(const x of [128,512]){rect(b,x-7,109,14,15,'#141a17');rect(b,x-4,112,8,8,'#843d2d');rect(b,x-3,113,6,3,'#c16c46')}
+ noise(b,139,76,362,228,8);
+ // Door leaf texture, reproduced in mirrored right leaf; flat segmented steel with inset panels.
+ rect(d,0,0,151,200,grad(d,0,0,151,0,[[0,'#3c4540'],[.12,'#636b60'],[.42,'#62695f'],[.80,'#4f5850'],[1,'#272f2c']]));
+ for(let x=0;x<151;x++){const n=Math.floor(rnd()*16)-8;rect(d,x,0,1,200,'rgba('+(n<0?'0,0,0':'220,225,210')+','+Math.abs(n)/100+')')}
+ panel(d,9,9,133,76,'#596258');panel(d,9,91,133,76,'#4b554d');rect(d,5,173,142,22,'#353e38');hazard(d,7,176,137,13);
+ for(const y of [7,87,169,194]){line(d,[[2,y],[149,y]],'#222b27');line(d,[[2,y+1],[149,y+1]],'#899084')}
+ for(const y of [14,81,97,163]){bolt(d,15,y);bolt(d,136,y)}
+ rect(d,144,0,7,200,'#252e29');rect(d,145,0,2,200,'#848a7b');
+ for(let i=0;i<100;i++){let x=rnd()*140,y=rnd()*173;rect(d,x,y,1,1+rnd()*8,'#414b43')}
+ noise(d,0,0,151,200,12);
+}
+makeScene();
+const title=document.getElementById('title'),diff=document.getElementById('difficulty'),fade=document.getElementById('fade'),status=document.getElementById('status'),qa=document.getElementById('qa');
+let state='title',startAt=0,mode='',audio=null;
+function initAudio(){
+ if(audio){audio.ctx.resume().catch(()=>{});return;}
+ try{
+ const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),master=ctx.createGain(),amb=ctx.createGain(),menu=ctx.createGain();master.gain.value=.42;amb.gain.value=.55;menu.gain.value=0;amb.connect(master);menu.connect(master);master.connect(ctx.destination);
+ function osc(f,amp,type,bus){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=f;v.gain.value=amp;o.connect(v);v.connect(bus);o.start();return o}
+ osc(44,.12,'sine',amb);osc(58,.025,'triangle',amb);osc(87.5,.018,'sine',amb);
+ const n=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),ar=n.getChannelData(0);let low=0;for(let i=0;i<ar.length;i++){low=low*.97+(rnd()-.5)*.03;ar[i]=low;}const src=ctx.createBufferSource(),fil=ctx.createBiquadFilter(),ng=ctx.createGain();src.buffer=n;src.loop=true;fil.type='lowpass';fil.frequency.value=520;ng.gain.value=.55;src.connect(fil);fil.connect(ng);ng.connect(amb);src.start();
+ osc(55,.045,'sine',menu);osc(82.41,.023,'triangle',menu);osc(110,.012,'sine',menu);
+ audio={ctx,master,amb,menu};ctx.resume().catch(()=>{});qa.hidden=true;
+ }catch(e){qa.textContent='SOUND UNAVAILABLE'}
+}
+function mixMenu(on){if(!audio)return;const t=audio.ctx.currentTime;audio.menu.gain.setTargetAtTime(on?.65:0,t,.22)}
+function motor(){if(!audio)return;const c=audio.ctx,t=c.currentTime,o=c.createOscillator(),gain=c.createGain();o.type='triangle';o.frequency.setValueAtTime(38,t);o.frequency.linearRampToValueAtTime(54,t+.65);o.frequency.linearRampToValueAtTime(32,t+1.65);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.095,t+.2);gain.gain.linearRampToValueAtTime(0,t+1.7);o.connect(gain);gain.connect(audio.master);o.start(t);o.stop(t+1.75)}
+function showDifficulty(){if(state!=='title')return;initAudio();state='difficulty';title.hidden=true;diff.hidden=false;mixMenu(true)}
+function back(){if(state!=='difficulty')return;state='title';diff.hidden=true;title.hidden=false;mixMenu(false)}
+function confirm(m){if(state!=='difficulty')return;mode=m;state='opening';startAt=performance.now();diff.hidden=true;qa.hidden=true;motor();if(audio){const p=audio.master.gain,t=audio.ctx.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+2.65)}}
+function replay(){state='title';mode='';startAt=0;status.hidden=true;fade.style.opacity=0;title.hidden=false;diff.hidden=true;if(audio){const t=audio.ctx.currentTime;audio.master.gain.cancelScheduledValues(t);audio.master.gain.setValueAtTime(.42,t);mixMenu(false)}else qa.hidden=false}
+qa.onclick=initAudio;document.getElementById('start').onclick=showDifficulty;document.getElementById('back').onclick=back;document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>confirm(el.dataset.mode));document.getElementById('replay').onclick=replay;window.addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='title')showDifficulty();else if(e.key==='Escape')back();});
+function clamp(x){return Math.max(0,Math.min(1,x))}function ease(x){x=clamp(x);return x*x*(3-2*x)}
+function render(now){
+ let opening=0;if(state==='opening'){const t=(now-startAt)/1000;opening=ease(t/1.85);fade.style.opacity=clamp((t-1.10)/1.55);if(t>=4.15){state='complete';document.getElementById('selected').textContent=(mode==='rookie'?'Rookie Agent':'Veteran Agent')+' selected · 1.5-second black hold complete';fade.style.opacity=0;status.hidden=false;}}
+ if(state!=='complete'){
+ g.drawImage(bg,0,0);g.save();g.beginPath();g.rect(169,105,302,190);g.clip();g.drawImage(door,169-opening*153,105,151,190);g.translate(471+opening*153,105);g.scale(-1,1);g.drawImage(door,0,0,151,190);g.restore();
+ if(opening<.01)rect(g,319,105,2,190,'#121b17');
+ // Low light at the periphery, fixed cinematic composition. Small, slow lamp modulation.
+ const v=g.createRadialGradient(320,175,45,320,175,340);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.55,'rgba(0,0,0,.13)');v.addColorStop(1,'rgba(0,0,0,.78)');rect(g,0,0,W,H,v);
+ const lamp=.05+.025*Math.sin(now*.0015);rect(g,124,112,8,8,'rgba(255,100,42,'+lamp+')');rect(g,508,112,8,8,'rgba(255,100,42,'+lamp+')');
+ for(let y=1;y<H;y+=2)rect(g,0,y,W,1,'rgba(0,0,0,.075)');
+ }
+ requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script></body></html>
