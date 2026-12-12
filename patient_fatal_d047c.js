@@ -347,7 +347,7 @@ const PatientFatalBlocking=(()=>{
 const PatientRupture=(()=>{
  const palette=[[75,61,89],[96,80,103],[55,50,62],[109,121,99],[138,146,119],[154,139,161]];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),g=3.5;
- function create(origin,neck,seed=4702){
+ function create(origin,neck,seed=4702,neckAt=null){
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   let particles=[],decals=[];
   function add(kind,i){
@@ -366,14 +366,14 @@ const PatientRupture=(()=>{
   for(let i=0;i<19;i++){
    const a=(i%3)*Math.PI*2/3+.22,delay=dripStart+i*(dripEnd-dripStart)/18+(rand()-.5)*.035;
    const vx=Math.cos(a)*(.045+rand()*.04),vy=Math.sin(a)*(.045+rand()*.04),vz=-.08-rand()*.06;
-   const p={kind:'drip',delay,origin:[neck[0]+Math.cos(a)*.027,neck[1]+Math.sin(a)*.027,neck[2]-.012],vx,vy,vz,spin:Math.PI/2,omega:0,size:.012+rand()*.009,color:palette[i%4===0?1:0]};
+   const emitter=neckAt?neckAt(delay):neck;const p={kind:'drip',delay,origin:[emitter[0]+Math.cos(a)*.027,emitter[1]+Math.sin(a)*.027,Math.max(.018,emitter[2]-.012)],vx,vy,vz,spin:Math.PI/2,omega:0,size:.012+rand()*.009,color:palette[i%4===0?1:0]};
    p.land=(vz+Math.sqrt(vz*vz+2*g*p.origin[2]))/g;p.landing=[p.origin[0]+vx*p.land,p.origin[1]+vy*p.land,.002];particles.push(p);
    decals.push({at:delay+p.land,x:p.landing[0],y:p.landing[1],rx:p.size*2.8,ry:p.size*1.9,angle:a,col:palette[i%4===0?1:0]});
   }
   return {origin:origin.slice(),neck:neck.slice(),particles,decals};
  }
  function position(p,t){let q=clamp(t-p.delay,0,p.land);return [p.origin[0]+p.vx*q,p.origin[1]+p.vy*q,Math.max(.002,p.origin[2]+p.vz*q-.5*g*q*q)];}
- function draw(fx,t,{W,H,pixels,depth,player,eye=.6,sampleLight=()=>[1,1,1],floorDepth=null}){
+ function draw(fx,t,{W,H,pixels,depth,player,eye=.6,sampleLight=()=>[1,1,1],floorDepth=null,neckNow=null}){
   if(!fx||t<0)return {airborne:0,landed:0,stains:0,writes:0};const co=Math.cos(player.angle),si=Math.sin(player.angle),cp=Math.cos(player.pitch),sp=Math.sin(player.pitch),focal=W/(2*.66);let writes=0,airborne=0,landed=0,stains=0;
   function project(p){const dx=p[0]-player.x,dy=p[1]-player.y,dz=p[2]-eye,f=dx*co+dy*si,z=f*cp+dz*sp;return z>.045?[W*.5+focal*(-dx*si+dy*co)/z,H*.5-H*(-f*sp+dz*cp)/z,z]:null;}
   function lit(col,p){const L=sampleLight(p[0],p[1],p[2]);return col.map((v,k)=>clamp(Math.round(v*L[k]),0,255));}
@@ -381,7 +381,7 @@ const PatientRupture=(()=>{
   function tri(A,B,C,col){const a=project(A),b=project(B),c=project(C);if(!a||!b||!c)return;const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<.001)return;let loX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),hiX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),loY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),hiY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const X=x+.5,Y=y+.5,u=((b[0]-X)*(c[1]-Y)-(b[1]-Y)*(c[0]-X))/area,v=((c[0]-X)*(a[1]-Y)-(c[1]-Y)*(a[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<0)continue;put(x,y,1/(u/a[2]+v/b[2]+w/c[2]),col,.95,false);}}
   for(const d of fx.decals){if(t<d.at)continue;stains++;const center=[d.x,d.y,.003],col=lit(d.col,center),pts=[];for(let i=0;i<9;i++){const a=i*Math.PI*2/9,k=.77+.23*Math.sin(i*5.7+d.angle),x=Math.cos(a)*d.rx*k,y=Math.sin(a)*d.ry*k;pts.push([d.x+x*Math.cos(d.angle)-y*Math.sin(d.angle),d.y+x*Math.sin(d.angle)+y*Math.cos(d.angle),.003]);}for(let i=0;i<9;i++)tri(center,pts[i],pts[(i+1)%9],col);}
   // A small dark, nonemissive neck surface remains when the head mesh is removed.
-  const n=fx.neck,cap=lit(palette[2],n),rad=.023;for(let i=0;i<12;i++){let a=i*Math.PI/6,b=(i+1)*Math.PI/6;tri(n,[n[0]+Math.cos(a)*rad,n[1]+Math.sin(a)*rad,n[2]],[n[0]+Math.cos(b)*rad,n[1]+Math.sin(b)*rad,n[2]],cap);}
+  const n=neckNow||fx.neck,cap=lit(palette[2],n),rad=.023;for(let i=0;i<12;i++){let a=i*Math.PI/6,b=(i+1)*Math.PI/6;tri(n,[n[0]+Math.cos(a)*rad,n[1]+Math.sin(a)*rad,n[2]],[n[0]+Math.cos(b)*rad,n[1]+Math.sin(b)*rad,n[2]],cap);}
   for(const p of fx.particles){if(t<p.delay)continue;const age=t-p.delay,isLanded=age>=p.land;if(isLanded){landed++;if(p.kind==='drop'||p.kind==='drip')continue;}else airborne++;
    const world=position(p,t),v=project(world);if(!v)continue;const col=lit(p.color,world),r=clamp(focal*p.size/v[2],1,13),theta=p.spin+p.omega*Math.min(age,p.land),c=Math.cos(theta),s=Math.sin(theta),stretch=p.kind==='drip'?2.2:p.kind==='drop'?1.5:1.05;
    for(let y=Math.max(0,Math.floor(v[1]-r*2));y<=Math.min(H-1,Math.ceil(v[1]+r*2));y++)for(let x=Math.max(0,Math.floor(v[0]-r*2));x<=Math.min(W-1,Math.ceil(v[0]+r*2));x++){const dx=x-v[0],dy=y-v[1],u=(dx*c+dy*s)/(r*stretch),q=(-dx*s+dy*c)/r;if(p.kind!=='fragment'?u*u+q*q<=1:Math.abs(u)+Math.abs(q)*.8<=1.1)put(x,y,v[2],col,1,true);}
@@ -401,5 +401,6 @@ const PatientCollapse=(()=>{
   p.root=[pitch,0,-.045*Math.sin(Math.PI*drop)];p.gownOpening=[open,0,0];
   return {pose:p,growth:start.growth,eyes:1,collapse:drop,gownOpen:open,landed:t>=.94,settled:t>=1.27,label:t<.10?'LOSS OF TENSION':t<.94?'FORWARD COLLAPSE':t<1.27?'FLOOR IMPACT / SETTLE':'PERSISTENT REMAINS'};
  }
- return {sample};
+ function neckAt(t,actor){const f=sample(t),gs=PatientRig.deform(f.pose,f.growth,f.eyes);let floor=Infinity;for(const g of gs)if(!(g.name==='head'||g.name==='eyes'||g.name.startsWith('hair_')||g.name.startsWith('rear_hip_')))for(let i=1;i<g.positions.length;i+=3)floor=Math.min(floor,g.positions[i]);const n=gs.find(g=>g.name==='neck'),c=[0,0,0];let count=0;for(let i=0;i<n.positions.length;i+=3)if(n.bindPositions[i+1]>=1.615){for(let k=0;k<3;k++)c[k]+=n.positions[i+k];count++;}for(let k=0;k<3;k++)c[k]/=Math.max(1,count);const co=Math.cos(actor.angle),si=Math.sin(actor.angle);return [actor.x+(-si*c[0]+co*c[2])/2.8,actor.y+(co*c[0]+si*c[2])/2.8,(c[1]-floor)/2.8];}
+ return {sample,neckAt};
 })();
