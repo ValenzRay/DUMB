@@ -49,7 +49,7 @@ z=front(0,1.042);box(-.034,1.016,z-.008,.034,1.069,z+.015,8);
 // Utility belt with closed pouches, radio and empty holster (no usable firearm).
 box(-.225,.919,-.023,-.161,1.086,.072,9);box(-.229,1.058,-.029,-.156,1.094,.078,10);
 box(.158,.924,-.048,.228,1.075,.048,9);box(.158,1.051,-.048,.229,1.086,.05,10);
-box(.169,1.078,-.056,.193,1.207,-.032,10);box(-.193,.853,-.075,-.125,1.019,-.012,9);
+box(.169,1.078,-.056,.193,1.207,-.032,10);box(-.193,.893,-.075,-.125,1.019,-.012,9);
 const P=Float32Array.from(pp),raw=Float32Array.from(rr),idx=Uint16Array.from(ii),mat=Uint8Array.from(mm),N=new Float32Array(P.length);
 for(let t=0;t<idx.length;t+=3){let a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3,n=cross(sub(Array.from(P.slice(b,b+3)),Array.from(P.slice(a,a+3))),sub(Array.from(P.slice(c,c+3)),Array.from(P.slice(a,a+3))));for(let j of [a,b,c])for(let k=0;k<3;k++)N[j+k]+=n[k]}
 for(let i=0;i<N.length;i+=3)N.set(unit(Array.from(N.slice(i,i+3))),i);
@@ -98,7 +98,7 @@ function deform(ms=0,speaking=false){let T=transforms(ms,speaking),p=new Float32
 
 const wallP=[],wallN=[],wallI=[],wallMat=[];
 function boxScene(x0,y0,z0,x1,y1,z1,k){let corners=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(let [f,n] of [[[0,3,2,1],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,1,5,4],[0,-1,0]],[[3,7,6,2],[0,1,0]],[[0,4,7,3],[-1,0,0]],[[1,2,6,5],[1,0,0]]]){let j=wallP.length/3;for(let a of f){wallP.push(...corners[a]);wallN.push(...n)}wallI.push(j,j+1,j+2,j,j+2,j+3);wallMat.push(k,k)}}
-boxScene(-1.05,-.045,-.29,1.05,1.7,-.265,14);boxScene(-1.05,-.045,-.265,1.05,.012,1.2,15);
+boxScene(-1.05,-.045,-.29,1.05,1.7,-.265,14);boxScene(-1.05,-.045,-.265,1.05,0,1.2,15);
 function diagnostics(){let a=deform(0),finite=true,footMove=0,minY=Infinity,minZ=Infinity,seatY=Infinity;for(let t of [0,650,2600,4400,5800,9000,10400])for(let speaking of [false,true]){let b=deform(t,speaking);for(let i=0;i<weights.length;i++){let k=i*3;finite=finite&&Number.isFinite(b.p[k])&&Number.isFinite(b.p[k+1])&&Number.isFinite(b.p[k+2]);minY=Math.min(minY,b.p[k+1]);minZ=Math.min(minZ,b.p[k+2]);if(tags[i]==='boot')footMove=Math.max(footMove,Math.hypot(b.p[k]-a.p[k],b.p[k+1]-a.p[k+1],b.p[k+2]-a.p[k+2]));if(raw[k+1]>.91&&raw[k+1]<1.03&&Math.abs(raw[k])<.16)seatY=Math.min(seatY,b.p[k+1]);}}return {bones:bones.length,finite,footMove,minY,minZ,seatY,head:transforms(0)[B.head].p,ankles:[transforms(0)[B.Lankle].p,transforms(0)[B.Rankle].p]}}
 const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2)),mix=(v,w,t)=>v.map((n,i)=>n*(1-t)+w[i]*t),hash=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)};
 function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.008),Math.floor(y/.008),Math.floor(z/.008))-.5;
