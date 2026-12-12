@@ -347,7 +347,7 @@ const PatientFatalBlocking=(()=>{
 const PatientRupture=(()=>{
  const palette=[[75,61,89],[96,80,103],[55,50,62],[109,121,99],[138,146,119],[154,139,161]];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),g=3.5;
- function create(origin,neck,seed=4702,neckAt=null){
+ function create(origin,neck,seed=4702,neckAt=null,validFloor=null){
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   let particles=[],decals=[];
   function add(kind,i){
@@ -370,7 +370,8 @@ const PatientRupture=(()=>{
    p.land=(vz+Math.sqrt(vz*vz+2*g*p.origin[2]))/g;p.landing=[p.origin[0]+vx*p.land,p.origin[1]+vy*p.land,.002];particles.push(p);
    decals.push({at:delay+p.land,x:p.landing[0],y:p.landing[1],rx:p.size*2.8,ry:p.size*1.9,angle:a,col:palette[i%4===0?1:0]});
   }
-  return {origin:origin.slice(),neck:neck.slice(),particles,decals};
+  if(validFloor){for(const p of particles){let limit=1;for(let j=1;j<=30;j++){const u=j/30;if(!validFloor(p.origin[0]+p.vx*p.land*u,p.origin[1]+p.vy*p.land*u)){limit=(j-1)/30;break;}}if(limit<1){const previous=p.landing.slice();p.vx*=limit;p.vy*=limit;p.landing=[p.origin[0]+p.vx*p.land,p.origin[1]+p.vy*p.land,.002];for(const d of decals)if(Math.abs(d.x-previous[0])<1e-8&&Math.abs(d.y-previous[1])<1e-8){d.x=p.landing[0];d.y=p.landing[1];}}}decals=decals.filter(d=>validFloor(d.x,d.y));}
+  return {origin:origin.slice(),neck:neck.slice(),particles,decals,validFloor};
  }
  function position(p,t){let q=clamp(t-p.delay,0,p.land);return [p.origin[0]+p.vx*q,p.origin[1]+p.vy*q,Math.max(.002,p.origin[2]+p.vz*q-.5*g*q*q)];}
  function draw(fx,t,{W,H,pixels,depth,player,eye=.6,sampleLight=()=>[1,1,1],floorDepth=null,neckNow=null}){
@@ -379,7 +380,7 @@ const PatientRupture=(()=>{
   function lit(col,p){const L=sampleLight(p[0],p[1],p[2]);return col.map((v,k)=>clamp(Math.round(v*L[k]),0,255));}
   function put(x,y,z,c,a=1,write=false){if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;if(z>depth[i]+.006)return;for(let k=0;k<3;k++)pixels[4*i+k]=Math.round(pixels[4*i+k]*(1-a)+c[k]*a);if(write)depth[i]=Math.min(depth[i],z);writes++;}
   function tri(A,B,C,col){const a=project(A),b=project(B),c=project(C);if(!a||!b||!c)return;const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<.001)return;let loX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),hiX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),loY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),hiY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));for(let y=loY;y<=hiY;y++)for(let x=loX;x<=hiX;x++){const X=x+.5,Y=y+.5,u=((b[0]-X)*(c[1]-Y)-(b[1]-Y)*(c[0]-X))/area,v=((c[0]-X)*(a[1]-Y)-(c[1]-Y)*(a[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<0)continue;put(x,y,1/(u/a[2]+v/b[2]+w/c[2]),col,.95,false);}}
-  for(const d of fx.decals){if(t<d.at)continue;stains++;const center=[d.x,d.y,.003],col=lit(d.col,center),pts=[];for(let i=0;i<9;i++){const a=i*Math.PI*2/9,k=.77+.23*Math.sin(i*5.7+d.angle),x=Math.cos(a)*d.rx*k,y=Math.sin(a)*d.ry*k;pts.push([d.x+x*Math.cos(d.angle)-y*Math.sin(d.angle),d.y+x*Math.sin(d.angle)+y*Math.cos(d.angle),.003]);}for(let i=0;i<9;i++)tri(center,pts[i],pts[(i+1)%9],col);}
+  for(const d of fx.decals){if(t<d.at)continue;stains++;const center=[d.x,d.y,.003],col=lit(d.col,center),pts=[];for(let i=0;i<9;i++){const a=i*Math.PI*2/9,k=.77+.23*Math.sin(i*5.7+d.angle),x=Math.cos(a)*d.rx*k,y=Math.sin(a)*d.ry*k;pts.push([d.x+x*Math.cos(d.angle)-y*Math.sin(d.angle),d.y+x*Math.sin(d.angle)+y*Math.cos(d.angle),.003]);}for(let i=0;i<9;i++){const a=pts[i],b=pts[(i+1)%9];if(!fx.validFloor||fx.validFloor(a[0],a[1])&&fx.validFloor(b[0],b[1]))tri(center,a,b,col);}}
   // A small dark, nonemissive neck surface remains when the head mesh is removed.
   const n=neckNow||fx.neck,cap=lit(palette[2],n),rad=.023;for(let i=0;i<12;i++){let a=i*Math.PI/6,b=(i+1)*Math.PI/6;tri(n,[n[0]+Math.cos(a)*rad,n[1]+Math.sin(a)*rad,n[2]],[n[0]+Math.cos(b)*rad,n[1]+Math.sin(b)*rad,n[2]],cap);}
   for(const p of fx.particles){if(t<p.delay)continue;const age=t-p.delay,isLanded=age>=p.land;if(isLanded){landed++;if(p.kind==='drop'||p.kind==='drip')continue;}else airborne++;
