@@ -352,7 +352,7 @@ const actors=[
  {id:'research',room:'B1-130',name:'RESEARCH ASSISTANT',model:ResearchRig,x:8.02,y:8.36,angle:-Math.PI*.63,radius:.12,line:"They were never supposed to accelerate the process that quickly.",duration:4500,phase:1800},
  {id:'security',room:'B1-200',name:'SECURITY OFFICER',model:SecurityRig,x:2.68,y:10.90,angle:-Math.PI/2,radius:.14,line:"Check administration. They write their damn access codes on sticky notes.",duration:4800,phase:3600}
 ];
-let active=null,revision=0,stamp='',owner=null,hitDepth=null,counts=[0,0,0],lastW=320,lastH=200;
+let active=null,revision=0,stamp='',owner=null,hitDepth=null,counts=[0,0,0],lastW=320,lastH=200;const poseCache=new Map();
 function key(p,level,doorRev){return [p.x,p.y,p.angle,p.pitch,level,doorRev].join('|')}
 function state(a,t){let q=active&&active.a===a?t-active.start:-1;if(a.id==='research'){let v=ResearchRig.cycle(q);return {pose:v.crouch,speaking:v.speaking,state:v.state}}return {pose:a.id==='maintenance'?true:q>=0&&q<a.duration,speaking:q>=0&&q<a.duration,state:q>=0&&q<a.duration?'speaking':'idle'}}
 function begin(a,t=now()){if(active||!actors.includes(a))return false;active={a,start:t,end:t+(a.id==='research'?7150:a.duration)};revision++;return true}
@@ -377,8 +377,8 @@ function draw({W,H,pixels,depth,player,c,eye,level,light,zone,line,time,doorRev}
  let rgb=model.material(k,rx,ry,rz),normal=Math.round(clamp(get(6),.4,1)*6)/6;if(k===1&&rgb[0]>200&&rgb[1]>200)normal=.93;
  for(let ch=0;ch<3;ch++){let illum=L[ch]*dist*normal;if(k===0)illum=clamp(illum*1.13,0,1.04);pixels[i*4+ch]=clamp(rgb[ch]*illum*scale,0,255)}pixels[i*4+3]=255;depth[i]=z;if(ai>=0){owner[i]=ai+1;hitDepth[i]=z;counts[ai]++}
  }}
- function mesh(a,model,p,n,raw,idx,mat,L,dist,ai){const vtx=new Array(p.length/3);for(let i=0;i<vtx.length;i++){let j=i*3,pw=world(a,p[j],p[j+1],p[j+2]),v=vertex(...pw),nx=n[j],ny=n[j+1],nz=n[j+2];vtx[i]=[...v,raw[j],raw[j+1],raw[j+2],.55+.45*Math.max(0,-.28*nx+.83*ny+.48*nz)]}for(let t=0;t<idx.length;t+=3){let poly=[vtx[idx[t]],vtx[idx[t+1]],vtx[idx[t+2]]];if(Math.max(...poly.map(v=>v[2]))<near)continue;if(Math.min(...poly.map(v=>v[2]))<near)poly=clip(poly);for(let j=1;j<poly.length-1;j++)raster(poly[0],poly[j],poly[j+1],mat[t/3],model,L,dist,ai)}}
- for(let ai=0;ai<actors.length;ai++){let a=actors[ai];if(!visible(a,player,c,zone,line))continue;let model=a.model,v=state(a,time),t=Math.floor((time+a.phase)/100)*100,dist=Math.max(.70,1/(1+Math.hypot(a.x-player.x,a.y-player.y)*.035)),L=Array.from(light(a.x,a.y,a.id==='security'?.25:.52));let pose=model.deform(t,v.pose);
+ function mesh(a,model,p,n,raw,idx,mat,L,dist,ai){const vtx=new Array(p.length/3);for(let i=0;i<vtx.length;i++){let j=i*3,pw=world(a,p[j],p[j+1],p[j+2]),v=vertex(...pw),nx=n[j],ny=n[j+1],nz=n[j+2];vtx[i]=[...v,raw[j],raw[j+1],raw[j+2],.55+.45*Math.max(0,-.28*nx+.83*ny+.48*nz)]}for(let t=0;t<idx.length;t+=3){let poly=[vtx[idx[t]],vtx[idx[t+1]],vtx[idx[t+2]]];if(Math.max(poly[0][2],poly[1][2],poly[2][2])<near)continue;if(Math.min(poly[0][2],poly[1][2],poly[2][2])<near)poly=clip(poly);for(let j=1;j<poly.length-1;j++)raster(poly[0],poly[j],poly[j+1],mat[t/3],model,L,dist,ai)}}
+ for(let ai=0;ai<actors.length;ai++){let a=actors[ai];if(!visible(a,player,c,zone,line))continue;let model=a.model,v=state(a,time),t=Math.floor((time+a.phase)/100)*100,dist=Math.max(.70,1/(1+Math.hypot(a.x-player.x,a.y-player.y)*.035)),L=Array.from(light(a.x,a.y,a.id==='security'?.25:.52));let token=t+'|'+(typeof v.pose==='number'?Math.round(v.pose*32)/32:v.pose),cached=poseCache.get(a.id);if(!cached||cached.token!==token){cached={token,mesh:model.deform(t,v.pose)};poseCache.set(a.id,cached)}let pose=cached.mesh;
  if(a.id==='security')mesh(a,model,model.bloodP,model.bloodN,model.bloodP,model.bloodI,model.bloodMat,Array.from(light(a.x,a.y,.015)),dist,-1);
  mesh(a,model,pose.p,pose.n,model.raw,model.idx,model.mat,L,dist,ai);
  }
