@@ -83,14 +83,14 @@ function solve(T,root,mid,end,target,bend,endR){let h=B[root],k=B[mid],a=B[end],
 
 function transforms(ms=0,speaking=false){let t=ms/1000,b=Math.sin(t*2.55)+.23*Math.sin(t*5.1),pain=smooth(4.1,4.32,t%10.4)*(1-smooth(4.48,5.12,t%10.4)),look=speaking?1:smooth(2.2,2.9,t%10.4)*(1-smooth(3.6,4.3,t%10.4));
  let A=bones.map(()=>[0,0,0]);A[B.pelvis]=[-.12,0,0];A[B.spine]=[.16+.019*b+.07*pain,0,.045];A[B.chest]=[.06+.020*b+.055*pain,0,.035];A[B.neck]=[-.05-.035*look,0,-.02];A[B.head]=[.17-.29*look+.045*pain,.16*look,.035];A[B.Lclavicle]=[.02,0,.025];A[B.Rclavicle]=[.025,0,-.025];
- let T=[];for(let i=0;i<bones.length;i++){let b=bones[i],R=rot(...A[i]),parent=b.parent;if(parent<0)T.push({p:b.p.slice(),R});else{let h=T[parent],p=add(h.p,mv(h.R,sub(b.p,bones[parent].p)));if(i===B.pelvis){p[1]=.205;p[2]=-.12;}T.push({p,R:matmul(h.R,R)})}}
+ let T=[];for(let i=0;i<bones.length;i++){let b=bones[i],R=rot(...A[i]),parent=b.parent;if(parent<0)T.push({p:b.p.slice(),R});else{let h=T[parent],p=add(h.p,mv(h.R,sub(b.p,bones[parent].p)));if(i===B.pelvis){p[1]=.125;p[2]=-.12;}T.push({p,R:matmul(h.R,R)})}}
  // One leg bent with sole planted, other extended along floor with heel planted.
  solve(T,'Lhip','Lknee','Lankle',[-.245,.07687,.31],[-.12,1,.18],ident.slice());
- solve(T,'Rhip','Rknee','Rankle',[.245,.136,.72],[.10,1,.02],rot(-.78,0,0));
+ solve(T,'Rhip','Rknee','Rankle',[.245,.099,.75],[.10,1,.02],rot(-.78,0,0));
  // Left hand continuously follows his injured lower ribs. Right rests on bent-leg side? use floor brace beside extended leg.
- const chest=T[B.spine],wound=add(chest.p,mv(chest.R,[-.205,.025,.095])),hL=sub(bones[B.Lfingers].p,bones[B.Lwrist].p),hR=sub(bones[B.Rfingers].p,bones[B.Rwrist].p);
- let rL=align(hL,unit([.87,.12,.32]));solve(T,'Lshoulder','Lelbow','Lwrist',wound,[-1,-.55,-.12],rL);
- let target=[.29,.285,.28],rR=align(hR,unit([.10,-.33,.94]));solve(T,'Rshoulder','Relbow','Rwrist',target,[.80,-.55,-.18],rR);
+ const chest=T[B.spine],wound=add(chest.p,mv(chest.R,[-.188,.065,.188])),hL=sub(bones[B.Lfingers].p,bones[B.Lwrist].p),hR=sub(bones[B.Rfingers].p,bones[B.Rwrist].p);
+ let rL=align(hL,unit([.94,-.08,.14]));solve(T,'Lshoulder','Lelbow','Lwrist',wound,[-1,-.55,-.12],rL);
+ let target=[.29,.195,.32],rR=align(hR,unit([.10,-.33,.94]));solve(T,'Rshoulder','Relbow','Rwrist',target,[.80,-.55,-.18],rR);
  for(let n of ['L','R']){let w=T[B[n+'wrist']],h=n==='L'?hL:hR;T[B[n+'fingers']]={p:add(w.p,mv(w.R,h)),R:w.R}}
  return T;
 }
