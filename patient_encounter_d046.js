@@ -116,7 +116,7 @@ const PatientMotion=(()=>{
 // QA actor only: no psychic damage, AI, encounter gate, or player hit response yet.
 const PatientScene=(()=>{
  const actor={x:17.5,y:20.48,angle:-Math.PI/2},near=.045,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
- let mode='pain',epoch=null,revision=0,cacheKey='',cache=[],enc={active:false,visible:false,t:0,growth:0,eyes:0,glow:0,burst:0,walking:false};function setEncounter(v){enc=v;revision++;}
+ let mode='pain',epoch=null,revision=0,cacheKey='',cache=[],enc={active:false,visible:false,t:0,motionT:0,growth:0,eyes:0,glow:0,burst:0,walking:false};function setEncounter(v){enc=v;revision++;}
  // Recolor only exposed human skin, retaining mesh, shaded facial features and mutant materials.
  function palette(mat,mid){
   const rgb=AccelerationPatient.color(mat,mid).map(v=>v*255);
@@ -129,7 +129,7 @@ const PatientScene=(()=>{
  function setMode(m,now){mode=m;epoch=now;cacheKey='';revision++}
  function time(now){if(epoch===null)epoch=now;return Math.max(0,(now-epoch)/1000)}
  function frameToken(now,player,level){return level===1&&Math.hypot(actor.x-player.x,actor.y-player.y)<7&&mode!=='neutral'?Math.floor(time(now)*12):0}
- function geometry(now){if(enc.active){const k='enc:'+Math.floor(enc.t*12)+':'+enc.walking;if(k!==cacheKey){const t=Math.floor(enc.t*12)/12;PatientMotion.setGrowth(enc.growth);let p=t<2.6?PatientMotion.walk(t):PatientMotion.sample(t).pose;if(enc.walking&&t>=2.6&&t<8)p=PatientMotion.clutch(PatientMotion.walk(t),Math.min(1,(t-2.6)/1.2));if(!enc.walking&&t<2.6)p=PatientMotion.pain(t);cache=PatientRig.deform(p,enc.growth,enc.eyes);cacheKey=k;}return cache;}const k=mode+':'+(mode==='neutral'?0:Math.floor(time(now)*12));if(k!==cacheKey){const t=mode==='neutral'?0:Math.floor(time(now)*12)/12;let pose={};if(mode==='pain')pose=PatientMotion.pain(t);if(mode==='agony'){const s=3.05+((t%3.4)/3.4)*1.8;pose=PatientMotion.sample(s).pose;}cache=PatientRig.deform(pose);cacheKey=k;}return cache}
+ function geometry(now){if(enc.active){const k='enc:'+Math.floor(enc.t*12)+':'+enc.walking;if(k!==cacheKey){const t=Math.floor(enc.t*12)/12,m=enc.motionT;PatientMotion.setGrowth(enc.growth);let p=m<2.6?PatientMotion.walk(t):PatientMotion.sample(m).pose;if(enc.walking&&m>=2.6)p=PatientMotion.clutch(PatientMotion.walk(t),Math.min(1,(t-2.6)/1.2));if(!enc.walking&&m<2.6)p=PatientMotion.pain(t);cache=PatientRig.deform(p,enc.growth,enc.eyes);cacheKey=k;}return cache;}const k=mode+':'+(mode==='neutral'?0:Math.floor(time(now)*12));if(k!==cacheKey){const t=mode==='neutral'?0:Math.floor(time(now)*12)/12;let pose={};if(mode==='pain')pose=PatientMotion.pain(t);if(mode==='agony'){const s=3.05+((t%3.4)/3.4)*1.8;pose=PatientMotion.sample(s).pose;}cache=PatientRig.deform(pose);cacheKey=k;}return cache}
  function clear(x,y,level){return level!==1||!enc.visible||Math.hypot(x-actor.x,y-actor.y)>.30}
  function draw({W,H,pixels,depth,player,eye,unit,level,sampleLight,time:now=0}){
   if(level!==1||!enc.visible)return 0;const dx=actor.x-player.x,dy=actor.y-player.y,range=Math.hypot(dx,dy),fx=Math.cos(player.angle),fy=Math.sin(player.angle),cp=Math.cos(player.pitch),sp=Math.sin(player.pitch),f=dx*fx+dy*fy,rr=-dx*fy+dy*fx;if(range>7||f<-.45||Math.abs(rr)>Math.max(0,f)*1.15+.65)return 0;
@@ -152,14 +152,14 @@ const PatientScene=(()=>{
     const L=lightAt((P[a*3+1]+P[b*3+1]+P[c*3+1])/3),isHead=g.name==='head'||g.name==='eyes',glow=isHead?enc.glow*(g.name==='eyes'?1:.58):0,rgb=face.col.map((v,k)=>cl(Math.round((v*L[k]*dist*normal+[80,170,245][k]*glow)/3)*3,0,255));
     const clipped=poly.some(p=>p[2]<near)?clip(poly):poly;for(let j=1;j<clipped.length-1;j++)raster(clipped[0],clipped[j],clipped[j+1],rgb);
    }
-  }if(enc.burst>0){const T=PatientRig.transforms(PatientMotion.sample(Math.min(24,enc.t)).pose)[PatientRig.ids.head],v=vertex(T.p[0],T.p[1]+.16,T.p[2]);if(v[2]>near){const p=project(v),r=focal*(.08+enc.burst*1.8)/v[2],alpha=(1-enc.burst)*.72;for(let y=Math.max(0,Math.floor(p[1]-r-4));y<Math.min(H,p[1]+r+4);y++)for(let x=Math.max(0,Math.floor(p[0]-r-4));x<Math.min(W,p[0]+r+4);x++){const q=Math.hypot(x-p[0],y-p[1]),i=y*W+x;if(Math.abs(q-r)>Math.max(2,r*.07)||depth[i]<v[2]-.12)continue;for(let k=0;k<3;k++)pixels[i*4+k]=cl(pixels[i*4+k]+[90,180,255][k]*alpha,0,255);}}}return count;
+  }if(enc.burst>0){const T=PatientRig.transforms(PatientMotion.sample(Math.min(24,enc.motionT)).pose)[PatientRig.ids.head],v=vertex(T.p[0],T.p[1]+.16,T.p[2]);if(v[2]>near){const p=project(v),r=focal*(.08+enc.burst*1.8)/v[2],alpha=(1-enc.burst)*.72;for(let y=Math.max(0,Math.floor(p[1]-r-4));y<Math.min(H,p[1]+r+4);y++)for(let x=Math.max(0,Math.floor(p[0]-r-4));x<Math.min(W,p[0]+r+4);x++){const q=Math.hypot(x-p[0],y-p[1]),i=y*W+x;if(Math.abs(q-r)>Math.max(2,r*.07)||depth[i]<v[2]-.12)continue;for(let k=0;k<3;k++)pixels[i*4+k]=cl(pixels[i*4+k]+[90,180,255][k]*alpha,0,255);}}}return count;
  }
  return {actor,draw,clear,frameToken,setMode,setEncounter,get revision(){return revision},get mode(){return mode}};
 })();
 
 // D04.6 — test encounter timeline, physical navigation, and three nonlethal pulses.
 const PatientEncounter=(()=>{
- const a=PatientScene.actor,charges=[8,13.2,20.1],hits=[9,14.2,21.1],damage=[15,20,25],lines=['What did they do to me?!','Make it stop! Please!','I can’t control it!'],lineTimes=[2.65,6.0,17.7];
+ const a=PatientScene.actor,charges=[11.4,23.4,36.4],hits=[12.6,24.6,37.6],damage=[15,20,25],lines=['What did they do to me?!','Make it stop! Please!','I can’t control it!'],lineTimes=[3.2,8.1,32.1];
  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  let started=false,done=false,t=0,step=0,spoken=0,side=1,walking=false,wait=0,lastGlow=0;
  function reset(){started=done=false;t=step=spoken=wait=lastGlow=0;side=1;walking=false;Object.assign(a,{x:17.5,y:20.48,angle:-Math.PI/2});PatientScene.setEncounter({active:false,visible:false,t:0,growth:0,eyes:0,glow:0,burst:0,walking:false});}
@@ -171,8 +171,8 @@ const PatientEncounter=(()=>{
  }
  function tick(dt,api){if(done)return;if(!started){wait+=dt;if(wait>=1.1)start(api.open);else return;}
   if(!api.isOpen())return;
-  t+=dt;const exit=t<2.6,charging=charges.findIndex(c=>t>=c&&t<c+1.5);
-  walking=(exit||((t<2.6||t>=5.1)&&charging<0&&t<21.6))&&move(dt,api.player,api.clear,exit);
+  t+=dt;const exit=a.y>19.33,charging=charges.findIndex((c,i)=>t>=c&&t<hits[i]+.5);
+  walking=(exit||(t>=5.1&&charging<0&&t<38.1))&&move(dt,api.player,api.clear,exit);
   if(charging>=0){let q=Math.atan2(api.player.y-a.y,api.player.x-a.x),d=Math.atan2(Math.sin(q-a.angle),Math.cos(q-a.angle));a.angle+=clamp(d,-dt*1.8,dt*1.8);}
   while(spoken<3&&t>=lineTimes[spoken]){api.line(lines[spoken],spoken);spoken++;}
   let glow=0,burst=0,growth=step/3,eyes=Math.max(0,(step-1)/2);
@@ -180,8 +180,9 @@ const PatientEncounter=(()=>{
   while(step<3&&t>=hits[step]){api.hit(damage[step],step,{x:a.x,y:a.y});step++;side=-side;}
   if(step&&t-hits[step-1]<.55){burst=Math.max(.001,(t-hits[step-1])/.55);glow=Math.max(glow,(1-burst)*(.65+step*.12));}
   lastGlow=charging>=0&&t<hits[charging]?Math.max(.001,glow):0;
-  if(t>=24){t=24;done=true;}
-  PatientScene.setEncounter({active:true,visible:true,t,growth:Math.max(growth,step/3),eyes:Math.max(eyes,Math.max(0,(step-1)/2)),glow,burst,walking});
+  if(t>=40.5){t=40.5;done=true;api.finish?.();}
+  const anchors=[[0,0],[2.6,2.6],[5.1,5.1],[11.4,8],[12.6,9],[13.1,9.5],[23.4,13.2],[24.6,14.2],[25.1,14.7],[36.4,20.1],[37.6,21.1],[38.1,21.6],[40.5,24]];let motionT=24;for(let i=1;i<anchors.length;i++){if(t<=anchors[i][0]){const [a,b]=anchors[i-1],[c,d]=anchors[i];motionT=b+(d-b)*(t-a)/(c-a);break;}}
+  PatientScene.setEncounter({active:true,visible:true,t,motionT,growth:Math.max(growth,step/3),eyes:Math.max(eyes,Math.max(0,(step-1)/2)),glow,burst,walking});
  }
  reset();return {reset,start,tick,get started(){return started},get done(){return done},get step(){return step},get t(){return t}};
 })();
