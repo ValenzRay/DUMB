@@ -22,3 +22,9 @@
 
 ## Sequence
 D05.1A splash audiovisual approval → D05.1B title visual → D05.1C Press Start and ambience → difficulty/menu and settings → cinematic intro integration → full front-end verification → B2 development.
+
+## Approved title and B1 arrival carry-forward — December 12
+- D05.1B v2 approved visually and interactively: original concrete bunker title artwork, distressed title and subtitle, 320x200 raster, side-by-side typewriter-style difficulty labels without descriptions or panels.
+- D05.1B v2.1 adds a restrained dissonant rising suspense tone during elevator opening, fading with the master audio; no dedicated playtest requested. Title transition proof remains separate from the cinematic.
+- B1 final integration had retained the B2 access-area QA spawn. Correct production spawn to B1-100 Arrival Lobby at (9.75,19.15), looking north toward reception, rather than the B2 access elevator. Corrected in d049_arrival_v1.html; previous d048_v5.html remains archived and unchanged.
+- Frank Irons one-shot arrival observation: 'What the hell? Where is everyone?' Proposed exact wording; trigger after a brief look around the arrival lobby or upon entering reception, once only, no loss of player control. Subtitle and trigger implemented in arrival correction; authentic Ray voice recording still required and must be reviewed before final audio integration. No synthetic substitute. Dedicated full B1 replay not requested; verify arrival on combined front-end playtest.
