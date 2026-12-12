@@ -50,7 +50,7 @@ for(let t=0;t<idx.length;t+=3){let a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3,n=cross(
 for(let i=0;i<N.length;i+=3)N.set(unit(Array.from(N.slice(i,i+3))),i);
 const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2)),mix=(v,w,t)=>v.map((n,i)=>n*(1-t)+w[i]*t),hash=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)};
 function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.009),Math.floor(y/.009),Math.floor(z/.009))-.5;
- if(k===4){let r=Math.hypot(a-.033,y-1.69);return z>.092&&r<.007?(r<.0033?[25,22,19]:[88,67,45]):[190,182,168]}
+ if(k===4){let r=Math.hypot(a-.0305,y-1.687);return z>.084&&r<.010?(r<.0050?[27,25,22]:[76,59,43]):[157,151,140]}
  if(k===2){let h=hash(Math.floor(x/.005),Math.floor(y/.011),Math.floor(z/.008));return [54+27*h,36+20*h,24+15*h]}
  if(k===3){let laces=z>.065&&y>.065&&y<.125&&Math.abs(Math.abs(x)-.166)<.035&&Math.floor(y/.011)%2===0;return laces?[43,36,28]:[82+noise*22,65+noise*18,45+noise*14]}
  if(k>=5){if(k===5)return [29,28,27];if(k===6)return [57+noise*10,65+noise*10,77+noise*10];if(k===7)return [83,89,97];if(k===8){let row=Math.floor((y-1.392)/.009),col=Math.floor((x+.143)/.007);return (row===1||row===2)&&col>1&&col<12&&col%4!==0?[53,52,46]:[155,152,136]}if(k===9){if(y>1.29)return [150,151,144];if(x<.102&&y>1.26)return [101,91,78];return Math.floor((y-1.235)/.005)%2?[71,74,77]:[160,158,145]}if(k===10)return [111,112,104];if(k===11)return [167,137,55];if(k===12)return [104,53,42];return [148,118,53]}
