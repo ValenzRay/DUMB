@@ -152,7 +152,11 @@ const PatientScene=(()=>{
   function raster(a,b,c,rgb){const p=project(a),q=project(b),r=project(c),area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(Math.abs(area)<.0001)return;const x0=Math.max(0,Math.floor(Math.min(p[0],q[0],r[0]))),x1=Math.min(W-1,Math.ceil(Math.max(p[0],q[0],r[0]))),y0=Math.max(0,Math.floor(Math.min(p[1],q[1],r[1]))),y1=Math.min(H-1,Math.ceil(Math.max(p[1],q[1],r[1])));if(x0>x1||y0>y1)return;
    const ia=1/a[2],ib=1/b[2],ic=1/c[2];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,u=((q[0]-X)*(r[1]-Y)-(q[1]-Y)*(r[0]-X))/area,v=((r[0]-X)*(p[1]-Y)-(r[1]-Y)*(p[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<-1e-5)continue;const z=1/(u*ia+v*ib+w*ic),i=y*W+x;if(z>=depth[i])continue;depth[i]=z;for(let k=0;k<3;k++)pixels[i*4+k]=rgb[k];pixels[i*4+3]=255;count++;}
   }
-  const meshes=geometry(now);for(let gi=0;gi<meshes.length;gi++){const g=meshes[gi],P=g.positions,points=Array.from({length:P.length/3},(_,i)=>vertex(P[i*3],P[i*3+1],P[i*3+2]));
+  const meshes=geometry(now);
+  // Test the source against environment depth before the patient writes its own depth.
+  let fxOrigin=null,fxOccluded=false;
+  if(enc.glow>.035||enc.burst>0){const head=meshes.find(g=>g.name==='head');if(head){let n=0,c=[0,0,0];for(let i=0;i<head.positions.length;i+=3)if(head.bindPositions[i+1]>1.79){for(let k=0;k<3;k++)c[k]+=head.positions[i+k];n++;}if(n){fxOrigin=c.map(v=>v/n);const v=vertex(...fxOrigin);if(v[2]>near){const p=project(v),x=Math.floor(p[0]),y=Math.floor(p[1]);if(x>=0&&x<W&&y>=0&&y<H)fxOccluded=depth[y*W+x]<v[2]-.045;}}}}
+  for(let gi=0;gi<meshes.length;gi++){const g=meshes[gi],P=g.positions,points=Array.from({length:P.length/3},(_,i)=>vertex(P[i*3],P[i*3+1],P[i*3+2]));
    for(const face of base[gi].faces){const [a,b,c]=face.ids,poly=[points[a],points[b],points[c]];if(Math.max(...poly.map(p=>p[2]))<near)continue;
     const u=[P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]],v=[P[c*3]-P[a*3],P[c*3+1]-P[a*3+1],P[c*3+2]-P[a*3+2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);if(len<1e-10)continue;
     // Mesh contains two-sided sections; orient normals toward the camera for consistent shading.
@@ -163,13 +167,11 @@ const PatientScene=(()=>{
    }
   }
   // D04.6 v5: world-space branching electrical arcs. No planar halo or circular shockwave.
-  if(enc.glow>.035||enc.burst>0){
-   const head=meshes.find(g=>g.name==='head');
-   if(head){
-    const P=head.positions,B=head.bindPositions,c=[0,0,0];let n=0;
+  if((enc.glow>.035||enc.burst>0)&&!fxOccluded){
+   const c=fxOrigin;
+   if(c){
     // Origin follows the actually deformed and posed crown, not the neutral rig.
-    for(let i=0;i<P.length;i+=3)if(B[i+1]>1.79){for(let k=0;k<3;k++)c[k]+=P[i+k];n++;}
-    if(n){for(let k=0;k<3;k++)c[k]/=n;
+    {
      const pulse=enc.burst>0?cl(1-enc.burst,0,1):0,charge=enc.burst>0?0:enc.glow,phase=Math.floor(now/62);
      let seed=(Math.imul(phase+17,747796405)+Math.floor(enc.growth*300)*7919)>>>0;
      const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
