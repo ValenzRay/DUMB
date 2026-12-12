@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>D.U.M.B. — MH2A v4</title><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column;background:#202628;color:#e1e2df;font:13px system-ui}header{padding:8px 10px;flex:none}nav{display:flex;gap:5px;flex-wrap:wrap;padding:0 10px 7px;flex:none;align-items:center}button{font:inherit;background:#343d3e;border:1px solid #84918d;color:#fff;padding:8px 10px;touch-action:manipulation}button.on{background:#526660}canvas{width:100%;flex:1;min-height:0;display:block;touch-action:none}#status{padding:7px 10px 14px;font-size:11px;color:#bdc9c4}input{width:75px}</style></head><body><header><b>BEANBOY / D03.7A-MH2A v4</b><br>Frank Irons · tailoring + 1992-style scale study</header><nav><button id="front">Front</button><button id="three">¾</button><button id="side">Side</button><button id="back">Back</button><button id="head">Head / Body</button><button id="retro">Retro</button><button id="classic" class="on">Classic 64</button><button id="wire">Wire</button><label>Zoom <input id="zoom" type="range" min=".65" max="1.65" value="1" step=".05"></label></nav><canvas id="view"></canvas><div id="status">Loading fitted geometry…</div><script>window.addEventListener('error',e=>document.getElementById('status').textContent='Viewer error: '+e.message);</script><script src="frank_mh2a_data.js"></script><script>
+"use strict";
+const el=id=>document.getElementById(id),C=el('view'),g=C.getContext('2d'),tmp=document.createElement('canvas'),tg=tmp.getContext('2d'),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const M=MH2_DATA.map(o=>{let V=Float32Array.from(new Int16Array(bytes(o.p).buffer),x=>x/10000),I=new Uint16Array(bytes(o.i).buffer),U=bytes(o.u),A=bytes(o.m),N=new Float32Array(V.length);for(let k=0;k<I.length;k+=3){let a=I[k]*3,b=I[k+1]*3,c=I[k+2]*3,ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(let j of [a,b,c]){N[j]+=x;N[j+1]+=y;N[j+2]+=z}}for(let j=0;j<N.length;j+=3){let q=Math.hypot(N[j],N[j+1],N[j+2])||1;N[j]/=q;N[j+1]/=q;N[j+2]/=q}return {V,I,U,A,N}});
+const T=[null,null,null,null],state=['loading','loading','loading','loading'];let yaw=.22,tilt=0,zoom=1,head=false,wire=false,retro=true,classic=true,dirty=true,drag=null;
+function status(){el('status').textContent=M.reduce((a,m)=>a+m.I.length/3,0).toLocaleString()+' triangles · '+(classic?'Classic 64':retro?'Retro':'Inspection')+' · textures '+state.filter(s=>s==='ready').length+'/4'+' ['+state.map((s,i)=>['skin','suit','hair','shoes'][i]+':'+(s==='ready'?'OK':s)).join(' ')+']'+(state.includes('failed')?' · fallback materials active':'')+' · fitting pose'}
+function cleanHair(t){
+ // Close isolated one-texel holes in the opacity map without expanding the silhouette.
+ const a=new Uint8Array(512*512),b=new Uint8Array(a.length);
+ for(let i=0;i<a.length;i++)a[i]=t[i*4+3];
+ for(let y=1;y<511;y++)for(let x=1;x<511;x++){let i=y*512+x;b[i]=Math.max(a[i],a[i-1],a[i+1],a[i-512],a[i+512]);}
+ for(let y=2;y<510;y++)for(let x=2;x<510;x++){let i=y*512+x;t[i*4+3]=Math.min(b[i],b[i-1],b[i+1],b[i-512],b[i+512]);}
+}
+function sampleHair(t,u,v){
+ let x=cl(u*511,0,511),y=cl(v*511,0,511),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(511,x0+1),y1=Math.min(511,y0+1),a=x-x0,b=y-y0;
+ let ids=[(y0*512+x0)*4,(y0*512+x1)*4,(y1*512+x0)*4,(y1*512+x1)*4],ws=[(1-a)*(1-b),a*(1-b),(1-a)*b,a*b],alpha=0,col=[0,0,0];
+ for(let j=0;j<4;j++){let w=ws[j]*t[ids[j]+3]/255;alpha+=w;for(let k=0;k<3;k++)col[k]+=w*t[ids[j]+k]}
+ return [alpha,col.map(c=>c/Math.max(alpha,1e-6))];
+}
+function load(){MH2_PROVENANCE.textures.forEach((url,k)=>{let im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{let c=document.createElement('canvas');c.width=c.height=512;let x=c.getContext('2d');x.drawImage(im,0,0,512,512);T[k]=x.getImageData(0,0,512,512).data;if(k===2)cleanHair(T[k]);state[k]='ready'}catch(e){state[k]='failed'}dirty=true;status()};im.onerror=()=>{state[k]='failed';dirty=true;status()};im.src=url})}
+function set(id,fn){el(id).onclick=()=>{fn();dirty=true;for(let [k,on] of [['head',head],['wire',wire],['retro',retro&&!classic],['classic',classic]])el(k).classList.toggle('on',on);status()}}
+set('front',()=>{yaw=tilt=0});set('side',()=>{yaw=Math.PI/2;tilt=0});set('back',()=>{yaw=Math.PI;tilt=0});set('three',()=>{yaw=Math.PI/4;tilt=0});set('head',()=>{head=!head;zoom=1;el('zoom').value=1});set('wire',()=>wire=!wire);set('retro',()=>{if(classic){classic=false;retro=true}else retro=!retro});set('classic',()=>{classic=!classic;retro=true});el('zoom').oninput=e=>{zoom=+e.target.value;dirty=true};C.onpointerdown=e=>{drag=[e.clientX,e.clientY];C.setPointerCapture(e.pointerId)};C.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;tilt=cl(tilt+(e.clientY-drag[1])*.008,-.55,.55);drag=[e.clientX,e.clientY];dirty=true}};C.onpointerup=C.onpointercancel=()=>drag=null;
+function fallback(k,x,y,z){if(k===0)return [166,121,96];if(k===2)return [55,37,27];if(k===3)return [27,28,29];if(k===4)return [164,155,142];if(k===1&&z>.065&&y>1.38&&y<1.58){let width=cl((y-1.38)*.43,0,.075),ax=Math.abs(x);if(ax<width){if(ax<.018&&y<1.52)return [25,25,28];return [224,223,216]}if(ax<width+.032)return[69,69,72]}return[48,49,54]}
+
+function detail(k,x,y,z,rgb,u=-1,v=-1){
+ const ax=Math.abs(x), mix=(a,b,f)=>a.map((n,i)=>n*(1-f)+b[i]*f), bell=(x,c,r)=>Math.exp(-(((x-c)/r)**2)),smooth=(a,b,x)=>{let t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+ if(k===4){
+   let dx=x-Math.sign(x)*.0317,dy=y-1.7384,rad=Math.hypot(dx,dy);
+   if(z>.143&&rad<.0065){
+     let r=rad/.0065, angle=Math.atan2(dy,dx),fleck=4*Math.sin(angle*18+r*10);
+     if(rad<.0030)return [23,19,17];
+     return mix([101+fleck,68+fleck,40+fleck],[49,34,23],smooth(.74,1,r));
+   }
+   return [191,185,169];
+ }
+ if(k===0&&y>1.58&&z>.10){
+   let lipWidth=.0195,lipEdge=1-smooth(.78,1,ax/lipWidth),center=1.6596+.0015*(ax/lipWidth)**2;
+   let upper=bell(y,center+.0035,.0030)*lipEdge,lower=bell(y,center-.0052,.0040)*lipEdge;
+   let lipFront=smooth(.145,.158,z);
+   rgb=mix(rgb,[151,90,79],upper*.74*lipFront);
+   rgb=mix(rgb,[175,113,102],lower*.78*lipFront);
+   rgb=mix(rgb,[76,43,40],bell(y,center,.0013)*lipEdge*lipFront*.66);
+   let browY=1.757+.002*bell(ax,.032,.016)-.004*smooth(.035,.062,ax);
+   let brow=bell(y,browY,.0032)*smooth(.012,.019,ax)*(1-smooth(.052,.064,ax))*smooth(.11,.139,z);
+   rgb=mix(rgb,[64,43,32],brow*.88);
+   let stubble=bell(y,1.625,.017)*smooth(.13,.15,z)*smooth(.018,.035,ax);
+   rgb=mix(rgb,[115,91,77],stubble*.22);
+   let under=bell(y,1.721,.006)*bell(ax,.034,.018)*smooth(.12,.145,z);
+   rgb=mix(rgb,[126,86,69],under*.22);
+ }
+ if(k===1&&y<.90){
+   let l=(rgb[0]+rgb[1]+rgb[2])/3,v=cl(l,25,69);
+   return [v*.96,v*.97,v*1.03];
+ }
+ if(k===3){let l=cl((rgb[0]+rgb[1]+rgb[2])/3,12,66);return [l*.92,l*.94,l]}
+
+ // Fitted shirt UV island, identified from front-surface intersections.
+ if(k===1){
+   let shirtIsland=u>=.335&&u<=.481&&v>=.028&&v<=.195;
+   let frontShirt=shirtIsland&&y>1.365&&y<1.625&&z>.023&&ax<.104;
+   let rearCollar=y>1.56&&y<1.613&&ax<.079&&z<.025&&u>=.10&&u<=.22&&v<.18;
+   if(frontShirt){
+     let knotWidth=y>1.497&&y<1.548?(.021-.19*Math.abs(y-1.522)):0;
+     let bladeWidth=y>=1.365&&y<=1.500?.014+.021*(1.500-y):0;
+     if(ax<Math.max(knotWidth,bladeWidth))return [21,22,25];
+     return [235,234,229];
+   }
+   if(rearCollar)return [235,234,229];
+   if(shirtIsland&&y<=1.365&&z>.07&&ax<.045)return [49,49,54];
+   if(y>1.44&&y<1.63&&ax<.12&&z>.025&&(rgb[0]+rgb[1]+rgb[2])/3>120)return [235,234,229];
+ }
+
+ return rgb;
+}
+
+function draw(){let cw=C.clientWidth,ch=C.clientHeight;if(!cw||!ch){requestAnimationFrame(draw);return}if(C.width!==cw||C.height!==ch){C.width=cw;C.height=ch;dirty=true}if(!dirty){requestAnimationFrame(draw);return}dirty=false;
+let factor=classic?Math.min(1,(head?112:78)/ch):Math.min(1,(retro?(head?340:240):460)/cw,(retro?(head?500:340):650)/ch),w=Math.max(1,Math.round(cw*factor)),h=Math.max(1,Math.round(ch*factor)),scale=(head?Math.min(h*2.25,w*2.4):Math.min(h*.45,w*.70))*zoom,cx=Math.cos(yaw),sx=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),center=head?1.71:.945,im=g.createImageData(w,h),pix=im.data,dep=new Float32Array(w*h);dep.fill(-Infinity);
+for(let i=0;i<pix.length;i+=4){pix[i]=32;pix[i+1]=38;pix[i+2]=40;pix[i+3]=255}
+for(const {V,I,U,A,N} of M){let S=new Float32Array(V.length),L=new Float32Array(V.length/3);for(let i=0;i<V.length;i+=3){let x=V[i],y=V[i+1]-center,z=V[i+2]-.07,xx=cx*x+sx*z,zz=-sx*x+cx*z;S[i]=w/2+xx*scale;S[i+1]=h/2-(ct*y-st*zz)*scale;S[i+2]=st*y+ct*zz;let nx=cx*N[i]+sx*N[i+2],nz=-sx*N[i]+cx*N[i+2],ny=ct*N[i+1]-st*nz,nzz=st*N[i+1]+ct*nz;L[i/3]=.54+.46*Math.max(0,-.35*nx+.64*ny+.69*nzz)}
+for(let t=0;t<I.length;t+=3){let ia=I[t],ib=I[t+1],ic=I[t+2],a=ia*3,b=ib*3,c=ic*3,k=A[t/3];if(head&&Math.max(V[a+1],V[b+1],V[c+1])<1.45)continue;let ax=S[a],ay=S[a+1],bx=S[b],by=S[b+1],dx=S[c],dy=S[c+1],area=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax);if(Math.abs(area)<1e-6)continue;let x0=Math.max(0,Math.floor(Math.min(ax,bx,dx))),x1=Math.min(w-1,Math.ceil(Math.max(ax,bx,dx))),y0=Math.max(0,Math.floor(Math.min(ay,by,dy))),y1=Math.min(h-1,Math.ceil(Math.max(ay,by,dy)));if(x0>x1||y0>y1)continue;
+for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let X=x+.5,Y=y+.5,p=((bx-X)*(dy-Y)-(by-Y)*(dx-X))/area,q=((dx-X)*(ay-Y)-(dy-Y)*(ax-X))/area,r=1-p-q;if(Math.min(p,q,r)<-1e-6)continue;let z=p*S[a+2]+q*S[b+2]+r*S[c+2],i=y*w+x;if(z<=dep[i])continue;
+let wx=p*V[a]+q*V[b]+r*V[c],wy=p*V[a+1]+q*V[b+1]+r*V[c+1],wz=p*V[a+2]+q*V[b+2]+r*V[c+2],u=(p*U[t*2]+q*U[t*2+2]+r*U[t*2+4])/255,v=(p*U[t*2+1]+q*U[t*2+3]+r*U[t*2+5])/255,res=classic?(k===2?512:64):retro?(k===2?512:k===0?256:128):512,tx=cl(Math.floor(u*res)*512/res,0,511),ty=cl(Math.floor(v*res)*512/res,0,511),j=(ty*512+tx)*4,tex=T[k],rgb;
+let coverage=1;if(tex){rgb=[tex[j],tex[j+1],tex[j+2]];if(k===2){let [alpha,col]=sampleHair(tex,u,v);coverage=cl((alpha-.38)/.38);coverage=coverage*coverage*(3-2*coverage);if(coverage<.04)continue;rgb=[col[0]*.83+9,col[1]*.65+5,col[2]*.52+3];}if(k===1){let l=(rgb[0]+rgb[1]+rgb[2])/3;if(l<120)rgb=[l*.86+12,l*.87+13,l*.93+14]}}else rgb=fallback(k,wx,wy,wz);
+rgb=detail(k,wx,wy,wz,rgb,u,v);
+dep[i]=z;let light=p*L[ia]+q*L[ib]+r*L[ic],shirt=k===1&&rgb[0]>200&&rgb[1]>200;if(shirt)light=.92+.08*light;else if(classic)light=Math.round(light*6)/6;else if(retro)light=Math.round(light*(k===0||k===4?18:12))/(k===0||k===4?18:12);let grain=retro&&!classic&&!shirt?(((tx*13+ty*7)%11)-5)*.55:0;for(let c=0;c<3;c++){let color=wire&&Math.min(p,q,r)<.065?185:cl(rgb[c]*light+grain,0,255);if(classic&&!shirt&&!wire)color=cl(Math.round(color/8)*8,0,255);pix[i*4+c]=pix[i*4+c]*(1-coverage)+color*coverage}
+}}}tmp.width=w;tmp.height=h;tg.putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,cw,ch);requestAnimationFrame(draw)}
+status();load();requestAnimationFrame(draw);
+</script></body></html>
