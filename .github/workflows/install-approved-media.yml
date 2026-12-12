@@ -1,0 +1,46 @@
+name: Install approved opening and voice media
+on:
+  push:
+    paths:
+      - '.github/workflows/install-approved-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original archive and extract browser-compatible media
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, zipfile, pathlib
+          archive=pathlib.Path('DUMB_Approved_Media.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest()=='8bceee340fb4917fceb311da79676c864955d9b060071f477a57028d4dd3c038'
+          expected={'opening.mp4':'2f1393bfe0c0ad044389df7987ae1381d96c224ad2c76ce6a64f2a1ae7670d45','orientation.m4a':'b987fc4e1df88bf161e65b1d7d82e58a5e9a4428aaef2f59af4f59b0b47d977d','frank_mirror.m4a':'8a76fc8af813a99c990503708c7e436be83302d266e47485075801d0c6f323a9'}
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              for name,sha in expected.items():
+                  b=bytearray(z.read(name))
+                  assert hashlib.sha256(b).hexdigest()==sha
+                  if name=='opening.mp4':
+                      i=b.index(b'avcC')
+                      assert b[i+4:i+12]==bytes.fromhex('0164003effe10019')
+                      assert b[i+12:i+16]==bytes.fromhex('6764003e')
+                      assert b.count(bytes.fromhex('6764003eacd940f0'))==1
+                      b[i+7]=40
+                      b[i+15]=40
+                  dest=pathlib.Path('media')/name
+                  dest.parent.mkdir(exist_ok=True)
+                  dest.write_bytes(b)
+                  print(name,len(b),hashlib.sha256(b).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add media/opening.mp4 media/orientation.m4a media/frank_mirror.m4a
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Install approved media as native files; correct H264 level metadata'
+          git push origin HEAD:main
