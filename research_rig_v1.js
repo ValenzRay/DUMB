@@ -17,12 +17,12 @@ function quad(a,b,c,d,k){tri(a,b,c,k);tri(a,c,d,k)}
 function bodyVert(i,k){let key=i+':'+k;if(lookup.has(key))return lookup.get(key);let p=pts[i],q=p.slice();if(k===1||k===6||k===7){q=sm[i].map((v,j)=>v+baseN[i][j]*(k===1?.018:k===6?.009:.012));}if(k===2){q=q.map((v,j)=>v+baseN[i][j]*.009)}let n=vert(pose(q),p);lookup.set(key,n);return n}
 function hair(x,y,z){return y>1.52&&(z<.02||y>1.632-.012*Math.cos(x*26)||Math.abs(x)>.057&&z<.056)}
 for(let t=0;t<faces.length;t+=3){let ids=Array.from(faces.slice(t,t+3)),c=[0,0,0];for(let j of ids)for(let k=0;k<3;k++)c[k]+=pts[j][k]/3;let [x,y,z]=c,k=mats[t/3]===4?4:0;
- if(k!==4){if(y<.075)continue;if(garment(x,y,z)){if(y<.88)k=6;else k=1;}else if(hair(x,y,z))k=2}
+ if(k!==4){if(y<.075)continue;if(garment(x,y,z)){if(y<1.035&&Math.abs(x)<.29)k=6;else k=1;}else if(hair(x,y,z))k=2}
  tri(...ids.map(i=>bodyVert(i,k)),k)}
 // Tailored lab coat skirt: open front, layered over slacks; flared below the waist.
 const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2));
 tag='coat';let coat=[];
-for(let [y,w,front,back] of [[1.09,.133,.113,-.086],[1.025,.160,.128,-.114],[.95,.187,.145,-.151],[.85,.234,.149,-.180],[.75,.242,.151,-.170],[.655,.239,.145,-.145]]){
+for(let [y,w,front,back] of [[1.10,.145,.132,-.098],[1.025,.160,.128,-.114],[.95,.187,.145,-.151],[.85,.234,.149,-.180],[.75,.242,.151,-.170],[.655,.239,.145,-.145]]){
  let row=[];for(let j=0;j<=28;j++){let a=.24+(Math.PI*2-.48)*j/28;let si=Math.sin(a),co=Math.cos(a),x=w*Math.sign(si)*Math.pow(Math.abs(si),.58),z=Math.sign(co)*Math.pow(Math.abs(co),.66)*(co>0?front:-back);row.push(vert([x,y,z]));}coat.push(row)}
 for(let r=0;r<coat.length-1;r++)for(let j=0;j<28;j++)quad(coat[r][j],coat[r+1][j],coat[r+1][j+1],coat[r][j+1],1);
 // Coat lapels follow the actual torso surface, and visible blouse remains opaque.
@@ -72,8 +72,8 @@ for(let i=0;i<raw.length;i+=3){let x=raw[i],y=raw[i+1],z=raw[i+2],a=Math.abs(x),
 }
 function solve(T,root,mid,end,target,bend,endR){let h=B[root],k=B[mid],a=B[end],p=T[h].p,u=sub(bones[k].p,bones[h].p),v=sub(bones[a].p,bones[k].p),l1=Math.hypot(...u),l2=Math.hypot(...v),delta=sub(target,p),axis=unit(delta),dist=cl(Math.hypot(...delta),Math.abs(l1-l2)+.001,l1+l2-.00001),along=(l1*l1-l2*l2+dist*dist)/(2*dist),height=Math.sqrt(Math.max(0,l1*l1-along*along)),normal=unit(sub(bend,mul(axis,dot(bend,axis)))),kp=add(p,add(mul(axis,along),mul(normal,height))),ap=add(p,mul(axis,dist));T[h]={p,R:align(u,sub(kp,p))};T[k]={p:kp,R:align(v,sub(ap,kp))};T[a]={p:ap,R:endR||ident.slice()};}
 function transforms(ms=0,crouch=1){let t=ms/1000,q=cl(crouch),breath=Math.sin(t*2.0),glance=smooth(2,2.7,t%9.7)*(1-smooth(3.5,4.3,t%9.7)),startle=smooth(6.2,6.35,t%9.7)*(1-smooth(6.4,7.1,t%9.7));
- let A=bones.map(()=>[0,0,0]);A[B.spine]=[.28*q+.010*breath,0,.012*q];A[B.chest]=[.10*q+.012*breath,0,.014*startle*q];A[B.neck]=[-.15*q,0,0];A[B.head]=[-.13*q-.018*breath,.22*glance*q+.06*Math.sin(t*.8)*(1-q),.014*startle];for(let s of [-1,1]){let n=s<0?'L':'R';A[B[n+'clavicle']]=[.015,0,-s*.04*q];A[B[n+'shoulder']]=[-.04*(1-q),0,s*.04*(1-q)];}
- let T=[];for(let i=0;i<bones.length;i++){let b=bones[i],R=rot(...A[i]),parent=b.parent;if(parent<0)T.push({p:b.p.slice(),R});else{let h=T[parent],p=add(h.p,mv(h.R,sub(b.p,bones[parent].p)));if(i===B.pelvis){p[1]-=.38*q;p[2]-=.15*q;}T.push({p,R:matmul(h.R,R)})}}
+ let A=bones.map(()=>[0,0,0]);A[B.spine]=[.34*q+.010*breath,0,.012*q];A[B.chest]=[.10*q+.012*breath,0,.014*startle*q];A[B.neck]=[-.15*q,0,0];A[B.head]=[-.13*q-.018*breath,.22*glance*q+.06*Math.sin(t*.8)*(1-q),.014*startle];for(let s of [-1,1]){let n=s<0?'L':'R';A[B[n+'clavicle']]=[.015,0,-s*.04*q];A[B[n+'shoulder']]=[-.04*(1-q),0,s*.04*(1-q)];}
+ let T=[];for(let i=0;i<bones.length;i++){let b=bones[i],R=rot(...A[i]),parent=b.parent;if(parent<0)T.push({p:b.p.slice(),R});else{let h=T[parent],p=add(h.p,mv(h.R,sub(b.p,bones[parent].p)));if(i===B.pelvis){p[1]-=.43*q;p[2]-=.16*q;}T.push({p,R:matmul(h.R,R)})}}
  for(let s of [-1,1]){let n=s<0?'L':'R';solve(T,n+'hip',n+'knee',n+'ankle',bones[B[n+'ankle']].p,[s*.08,0,1],ident.slice());if(q>.0001){let sh=T[B[n+'shoulder']].p,wr=T[B[n+'wrist']].p,goal=[s*.175,T[B[n+'knee']].p[1]+.095,T[B[n+'knee']].p[2]+.025],target=wr.map((v,i)=>v+(goal[i]-v)*q),h=sub(bones[B[n+'fingers']].p,bones[B[n+'wrist']].p),handDir=unit([s*.12,-.68,.65]),handR=align(h,handDir);solve(T,n+'shoulder',n+'elbow',n+'wrist',target,[s*.6,-.75,-.2],handR);let w=T[B[n+'wrist']];T[B[n+'fingers']]={p:add(w.p,mv(w.R,h)),R:w.R};}}
  return T;
 }
@@ -81,6 +81,7 @@ function deform(ms,crouch){let T=transforms(ms,crouch),p=new Float32Array(P.leng
 const tableP=[],tableN=[],tableI=[],tableMat=[];
 function tableBox(x0,y0,z0,x1,y1,z1,k){let corners=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(let [f,n] of [[[0,3,2,1],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,1,5,4],[0,-1,0]],[[3,7,6,2],[0,1,0]],[[0,4,7,3],[-1,0,0]],[[1,2,6,5],[1,0,0]]]){let j=tableP.length/3;for(let a of f){tableP.push(...corners[a]);tableN.push(...n)}tableI.push(j,j+1,j+2,j,j+2,j+3);tableMat.push(k,k)}}
 tableBox(.44,.71,-1.65,1.76,.76,1.65,12);for(let x of [.52,1.60])for(let z of [-1.52,1.44])tableBox(x,0,z,x+.08,.71,z+.08,13);
+function cycle(ms){if(ms<0)return {crouch:1,state:'hiding',speaking:false};if(ms<1250)return {crouch:1-smooth(0,1250,ms),state:'rising',speaking:false};if(ms<5750)return {crouch:0,state:'speaking',speaking:true};if(ms<7150)return {crouch:smooth(5750,7150,ms),state:'returning',speaking:false};return {crouch:1,state:'hiding',speaking:false};}
 function diagnostics(){let base=deform(0,0),finite=true,maxFoot=0,maxX=-Infinity,minY=Infinity;for(let q of [0,.25,.5,.75,1])for(let t of [0,2600,6400]){let a=deform(t,q);for(let i=0;i<weights.length;i++){let k=i*3;finite=finite&&Number.isFinite(a.p[k])&&Number.isFinite(a.p[k+1])&&Number.isFinite(a.p[k+2]);maxX=Math.max(maxX,a.p[k]);minY=Math.min(minY,a.p[k+1]);if(tags[i]==='shoe')maxFoot=Math.max(maxFoot,Math.hypot(a.p[k]-base.p[k],a.p[k+1]-base.p[k+1],a.p[k+2]-base.p[k+2]))}}return {bones:bones.length,vertices:weights.length,finite,maxFoot,maxX,minY,tableEdge:.44,crouchHead:transforms(0,1)[B.head].p[1],standingHead:transforms(0,0)[B.head].p[1]}}
 const hash=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n)},mix=(v,w,t)=>v.map((n,i)=>n*(1-t)+w[i]*t);
 function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.007),Math.floor(y/.007),Math.floor(z/.007))-.5;
@@ -88,7 +89,7 @@ function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.007),Math.
  if(k===2||k===11){let t=hash(Math.floor(x/.006),Math.floor(y/.018),Math.floor(z/.006));return k===2?[111+35*t,43+21*t,21+13*t]:[133+30*t,56+19*t,25+10*t]}
  if(k===3||k===5)return [26+noise*12,27+noise*12,30+noise*12];
  if(k===10)return [37,38,39];if(k===9)return y>1.253?[181,184,178]:Math.floor(y/.007)%2?[80,94,99]:[175,180,171];
- if(k===1||k===8){let f=.97+.035*Math.cos(y*62+x*22),front=z>.025;if(front&&y>1.025&&y<1.415){let w=.027+.018*smooth(1.10,1.39,y);if(a<w){let neckline=1.225+.12*Math.pow(a/w,1.3);if(y>neckline){let shade=.94+.06*smooth(0,.025,a);return [215*shade+noise*5,170*shade+noise*5,142*shade+noise*5]}return [103+noise*10,119+noise*10,112+noise*10];}if(y>1.18&&a<w+.025&&a>w+.016)f*=.89;}if(front&&y>.81&&y<.94&&a>.08&&a<.155&&y>.925)f*=.83;return [221*f+noise*9,221*f+noise*9,213*f+noise*9].map(v=>v*(k===8?.88:1))}
+ if(k===1||k===8){let f=.97+.035*Math.cos(y*62+x*22),front=z>.025;if(front&&y>1.025&&y<1.415){let w=.030+.038*smooth(1.10,1.39,y);if(a<w){let neckline=1.205+.14*Math.pow(a/w,1.4);if(y>neckline){let shade=.94+.06*smooth(0,.025,a);return [215*shade+noise*5,170*shade+noise*5,142*shade+noise*5]}return [103+noise*10,119+noise*10,112+noise*10];}if(y>1.18&&a<w+.025&&a>w+.016)f*=.89;}if(front&&y>.81&&y<.94&&a>.08&&a<.155&&y>.925)f*=.83;return [221*f+noise*9,221*f+noise*9,213*f+noise*9].map(v=>v*(k===8?.88:1))}
  if(k===6)return [53+noise*10,56+noise*10,63+noise*10];
  if(k===7)return [103+noise*10,119+noise*10,112+noise*10];
  let rgb=[215,170,142],f=smooth(.055,.10,z);if(y>1.44){rgb=mix(rgb,[132,94,82],bell(y,1.567,.011)*bell(a,.030,.023)*f*.30);rgb=mix(rgb,[104,48,29],bell(y,1.586,.004)*bell(a,.033,.021)*f*.80);rgb=mix(rgb,[204,127,118],bell(y,1.535,.016)*bell(a,.043,.019)*f*.26);rgb=mix(rgb,[151,81,80],bell(y,1.503,.004)*bell(a,0,.022)*f*.72)}return rgb.map(v=>v+noise*7)
@@ -102,5 +103,5 @@ function render(W,H,yaw=0,zoom=1,ms=0,crouch=1,showTable=true){const de=deform(m
  let x0=Math.max(0,Math.floor(Math.min(pa[0],pb[0],pc[0]))),x1=Math.min(W-1,Math.ceil(Math.max(pa[0],pb[0],pc[0]))),y0=Math.max(0,Math.floor(Math.min(pa[1],pb[1],pc[1]))),y1=Math.min(H-1,Math.ceil(Math.max(pa[1],pb[1],pc[1])));if(x0>x1||y0>y1)continue;let k=mat0[t/3];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let X=x+.5,Y=y+.5,u=((pb[0]-X)*(pc[1]-Y)-(pb[1]-Y)*(pc[0]-X))/area,v=((pc[0]-X)*(pa[1]-Y)-(pc[1]-Y)*(pa[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<-1e-5)continue;let A=u/pa[2],B=v/pb[2],C=w/pc[2],dep=1/(A+B+C),i=y*W+x;if(dep>=depth[i])continue;const get=(arr,j)=>(arr[a*3+j]*A+arr[b*3+j]*B+arr[c*3+j]*C)*dep;let nx=get(n0,0),ny=get(n0,1),nz=get(n0,2),normal=cl(.65+.37*(nx*(-.35)+ny*.58+nz*.68),.42,1.08);normal=Math.round(normal*9)/9;let rgb=material(k,get(raw0,0),get(raw0,1),get(raw0,2));for(let j=0;j<3;j++)pixels[i*4+j]=cl(rgb[j]*normal,0,255);depth[i]=dep}
  }return{pixels,depth}}
-return{render,transforms,deform,diagnostics,vertices:P.length/3,triangles:idx.length/3};
+return{render,transforms,deform,diagnostics,cycle,vertices:P.length/3,triangles:idx.length/3};
 })();
