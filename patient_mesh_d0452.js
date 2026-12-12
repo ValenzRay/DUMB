@@ -58,7 +58,7 @@ const AccelerationPatient=(()=>{
  const v=new Int16Array(decode(raw.p).buffer),indices=new Uint16Array(decode(raw.i).buffer),mats=decode(raw.m);
  function deformHead(x,y,z){
   const top=cl((y-1.69)/.16),f=cl((y-1.61)/.13),front=cl((z-.075)/.08);
-  return [x*(1+.24*f+.10*top),y-.016+.102*top+.015*f,z*(1+.12*top)+.016+.014*f-.012*front*bell(y,1.71,.03)*bell(Math.abs(x),.045,.024)];
+  return [x*(1+.24*f+.32*top),y-.016+.080*top+.015*f,z*(1+.12*top)+.016+.014*f-.012*front*bell(y,1.71,.03)*bell(Math.abs(x),.045,.024)];
  }
  const maps=[new Map(),new Map()];
  for(let j=0;j<indices.length;j+=3){const ids=[indices[j],indices[j+1],indices[j+2]],mat=mats[j/3]===4?1:0;
@@ -67,7 +67,7 @@ const AccelerationPatient=(()=>{
   for(const i of ids){let id=mp.get(i);if(id===undefined){id=g.positions.length/3;mp.set(i,id);g.positions.push(...deformHead(v[i*3]/1e4,v[i*3+1]/1e4,v[i*3+2]/1e4));}out.push(id);}tri(g,...out);
  }
  // A few remaining lank strands on the rear and temples, not a complete hair cap.
- for(let i=0;i<24;i++){const t=(.23+i/23*.54)*Math.PI*2,xx=.086*Math.sin(t),zz=.030+.104*Math.cos(t),yy=1.84+.015*Math.sin(i*2.9);tube('hair_'+i,'hair',[[xx,yy,zz,.0016,.0016],[xx*1.10,yy-.027,zz-.007,.0014,.0014],[xx*1.05,yy-.055-(i%4)*.006,zz-.010,.0007,.0007]],5);}
+ for(let i=0;i<24;i++){const t=(.23+i/23*.54)*Math.PI*2,xx=.098*Math.sin(t),zz=.030+.104*Math.cos(t),yy=1.818+.015*Math.sin(i*2.9);tube('hair_'+i,'hair',[[xx,yy,zz,.0016,.0016],[xx*1.10,yy-.027,zz-.007,.0014,.0014],[xx*1.05,yy-.055-(i%4)*.006,zz-.010,.0007,.0007]],5);}
  function color(mat,p){
   const [x,y,z]=p,n=noise(x,y,z),base={skin:[135,128,127],mutant:[112,113,124],head:[142,132,133],eye:[14,12,15],gown:[99,122,119],nail:[53,53,59],hair:[40,34,36],band:[201,201,185],label:[94,103,96]}[mat]||[130,130,130];let c=base.map(a=>a+n*(mat==='gown'?12:7));
   if(mat==='head'){const ax=Math.abs(x),front=cl((z-.09)/.07),orbit=bell(y,1.754,.025)*bell(ax,.039,.028)*front,cheek=bell(y,1.695,.035)*bell(ax,.059,.022)*front; c=mix(c,[56,48,57],orbit*.76+cheek*.25);const top=cl((y-1.79)/.10);c=mix(c,[153,140,146],top*.45);const vein= Math.abs(Math.sin(76*x+2*Math.sin(30*y)+4*Math.sin(19*z)))<.09&&top>.2; if(vein)c=mix(c,[78,78,105],.38*top); const lip=bell(y,1.647,.006)*bell(ax,0,.027)*front;c=mix(c,[75,61,65],lip*.6);}
