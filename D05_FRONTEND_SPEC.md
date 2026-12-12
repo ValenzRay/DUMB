@@ -1,0 +1,22 @@
+# D.U.M.B. — D05 front-end creative lock
+
+2026-12-12. B1 approved at D04.9; gameplay baseline d048_v5.html. Minor medkit stutter non-blocking. No B1 changes during front-end design.
+
+## D05.1A — Startup and studio splash
+- TV static, then console power-on transition, collapsing horizontal CRT line, black pause.
+- Use the approved BEAN BOY / GAME STUDIOS stacked metallic lettering with orange-red ellipse and NO mascot. A moving gleam traces the orbit and rests at its original upper-right position.
+- Use Ray's recorded vocal sting, New Recording 9.m4a; subtle robotic/harmonizer treatment, not modern exaggerated autotune. Vocal ends at exact gleam landing. First timing pass: 0.75 s static, 0.65 s collapse, 0.20 s black, 1.44 s processed vocal and orbit, 0.58 s hold, 0.35 s transition. Pending audiovisual approval. First preview supplied as MP4 and WAV separately; not yet integrated into repo/game.
+
+## D05.1B/C — Title screen
+- Huge service elevator / heavy industrial access point, underground military bunker entrance. Cold ominous secret-government mood, late-1990s console horror/action mystery, subtle lighting, machinery and atmospheric depth.
+- D.U.M.B. acronym with Deep Underground Military Base subtitle directly below. This is title branding only, not in-world facility branding. Facility remains unnamed.
+- Classic flashing PRESS START persists indefinitely until the player taps it (or equivalent input). No auto-advance. Press Start leads to difficulty selection per latest creative direction; any future main-menu expansion requires approval.
+- Low industrial hum, very faint ventilation, distant machinery and subtle ominous drone. Distinct musical identity after Start.
+
+## Difficulty concepts (provisional tuning)
+- Rookie Agent: stronger aim assist, more visually obvious gleams on important items.
+- Veteran Agent: reduced aim assist, less conspicuous item cues.
+- Two modes only for now. No unapproved changes to damage, enemy health, dialogue, plot or progression.
+
+## Sequence
+D05.1A splash audiovisual approval → D05.1B title visual → D05.1C Press Start and ambience → difficulty/menu and settings → cinematic intro integration → full front-end verification → B2 development.
