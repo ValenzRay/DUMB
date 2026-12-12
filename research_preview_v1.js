@@ -17,21 +17,21 @@ function quad(a,b,c,d,k){tri(a,b,c,k);tri(a,c,d,k)}
 function bodyVert(i,k){let key=i+':'+k;if(lookup.has(key))return lookup.get(key);let p=pts[i],q=p.slice();if(k===1||k===6||k===7){q=sm[i].map((v,j)=>v+baseN[i][j]*(k===1?.018:k===6?.009:.012));}if(k===2){q=q.map((v,j)=>v+baseN[i][j]*.009)}let n=vert(pose(q),p);lookup.set(key,n);return n}
 function hair(x,y,z){return y>1.52&&(z<.02||y>1.632-.012*Math.cos(x*26)||Math.abs(x)>.057&&z<.056)}
 for(let t=0;t<faces.length;t+=3){let ids=Array.from(faces.slice(t,t+3)),c=[0,0,0];for(let j of ids)for(let k=0;k<3;k++)c[k]+=pts[j][k]/3;let [x,y,z]=c,k=mats[t/3]===4?4:0;
- if(k!==4){if(y<.075)continue;if(garment(x,y,z)){if(y<.88)k=6;else if(z>.025&&Math.abs(x)<.045&&y>1.03)k=7;else k=1;}else if(hair(x,y,z))k=2}
+ if(k!==4){if(y<.075)continue;if(garment(x,y,z)){if(y<.88)k=6;else k=1;}else if(hair(x,y,z))k=2}
  tri(...ids.map(i=>bodyVert(i,k)),k)}
 // Tailored lab coat skirt: open front, layered over slacks; flared below the waist.
 const bell=(v,c,r)=>Math.exp(-(((v-c)/r)**2));
 let coat=[];
-for(let [y,w,front,back] of [[1.025,.129,.112,-.086],[.95,.162,.115,-.133],[.85,.191,.113,-.158],[.75,.207,.123,-.151],[.655,.217,.131,-.142]]){
- let row=[];for(let j=0;j<=28;j++){let a=.24+(Math.PI*2-.48)*j/28;let x=w*Math.sin(a),z=Math.cos(a)*(Math.cos(a)>0?front:-back);row.push(vert([x,y,z]));}coat.push(row)}
+for(let [y,w,front,back] of [[1.025,.159,.128,-.114],[.95,.189,.145,-.151],[.85,.239,.149,-.180],[.75,.242,.151,-.170],[.655,.239,.145,-.145]]){
+ let row=[];for(let j=0;j<=28;j++){let a=.24+(Math.PI*2-.48)*j/28;let si=Math.sin(a),co=Math.cos(a),x=w*Math.sign(si)*Math.pow(Math.abs(si),.58),z=Math.sign(co)*Math.pow(Math.abs(co),.66)*(co>0?front:-back);row.push(vert([x,y,z]));}coat.push(row)}
 for(let r=0;r<coat.length-1;r++)for(let j=0;j<28;j++)quad(coat[r][j],coat[r+1][j],coat[r+1][j+1],coat[r][j+1],1);
 // Coat lapels follow the actual torso surface, and visible blouse remains opaque.
 function front(x,y){let b=-Infinity;for(let p of pts)if(Math.abs(p[0]-x)<.023&&Math.abs(p[1]-y)<.026)b=Math.max(b,p[2]);return Number.isFinite(b)?b+.024:.10}
 function panel(points,k,offset=.007){let a=points.map(([x,y])=>vert([x,y,front(x,y)+offset],[x,y,front(x,y)]));for(let i=1;i<a.length-1;i++)tri(a[0],a[i],a[i+1],k)}
-for(let s of [-1,1])panel([[s*.055,1.405],[s*.103,1.345],[s*.068,1.302],[s*.093,1.26],[s*.025,1.155],[s*.027,1.355]],8,.008);
+// Lapels are painted onto the continuous upper coat shell, avoiding protruding flat panels.
 function box(x0,y0,z0,x1,y1,z1,k){let a=vert([x0,y0,z0]),b=vert([x1,y0,z0]),c=vert([x1,y1,z0]),d=vert([x0,y1,z0]),e=vert([x0,y0,z1]),f=vert([x1,y0,z1]),g=vert([x1,y1,z1]),h=vert([x0,y1,z1]);quad(a,d,c,b,k);quad(e,f,g,h,k);quad(a,b,f,e,k);quad(d,h,g,c,k);quad(a,e,h,d,k);quad(b,c,g,f,k)}
 let z=front(.083,1.24);box(.047,1.213,z-.006,.114,1.273,z+.004,9);box(.069,1.27,z,.090,1.288,z+.006,10);
-for(let s of [-1,1]){panel([[s*.14,.96],[s*.063,.96],[s*.063,.88],[s*.144,.88]],8,.009)}
+// Pocket details are painted on the continuous skirt.
 // Low-profile closed-toe flats, fully modeled.
 function shoe(side){let cx=side*.142,n=14,rows=[];for(let [y,w,b,f] of [[.002,.081,-.078,.166],[.018,.083,-.081,.168],[.043,.080,-.078,.159],[.069,.061,-.065,.106],[.102,.047,-.053,.037]]){let q=(b+f)/2,r=(f-b)/2;rows.push(Array.from({length:n},(_,i)=>{let a=i*Math.PI*2/n;return vert([cx+w*Math.sin(a),y,q+r*Math.cos(a)])}))}for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++)quad(rows[j][i],rows[j+1][i],rows[j+1][(i+1)%n],rows[j][(i+1)%n],j===0?5:3);let top=vert([cx,.102,0]),bottom=vert([cx,.002,0]);for(let i=0;i<n;i++){tri(top,rows.at(-1)[i],rows.at(-1)[(i+1)%n],3);tri(bottom,rows[0][(i+1)%n],rows[0][i],5)}}shoe(-1);shoe(1);
 // Long red hair: sculpted rear cap, tapered layered sections reaching shoulder blades.
@@ -50,7 +50,7 @@ function material(k,x,y,z){let a=Math.abs(x),noise=hash(Math.floor(x/.007),Math.
  if(k===2||k===11){let t=hash(Math.floor(x/.006),Math.floor(y/.018),Math.floor(z/.006));return k===2?[111+35*t,43+21*t,21+13*t]:[133+30*t,56+19*t,25+10*t]}
  if(k===3||k===5)return [26+noise*12,27+noise*12,30+noise*12];
  if(k===10)return [37,38,39];if(k===9)return y>1.253?[181,184,178]:Math.floor(y/.007)%2?[80,94,99]:[175,180,171];
- if(k===1||k===8){let f=.97+.035*Math.cos(y*62+x*22);return [221*f+noise*9,221*f+noise*9,213*f+noise*9].map(v=>v*(k===8?.88:1))}
+ if(k===1||k===8){let f=.97+.035*Math.cos(y*62+x*22),front=z>.025;if(front&&y>1.025&&y<1.415){let w=.027+.018*smooth(1.10,1.39,y);if(a<w)return [103+noise*10,119+noise*10,112+noise*10];if(y>1.18&&a<w+.025&&a>w+.016)f*=.89;}if(front&&y>.81&&y<.94&&a>.08&&a<.155&&y>.925)f*=.83;return [221*f+noise*9,221*f+noise*9,213*f+noise*9].map(v=>v*(k===8?.88:1))}
  if(k===6)return [53+noise*10,56+noise*10,63+noise*10];
  if(k===7)return [103+noise*10,119+noise*10,112+noise*10];
  let rgb=[215,170,142],f=smooth(.055,.10,z);if(y>1.44){rgb=mix(rgb,[132,94,82],bell(y,1.567,.011)*bell(a,.030,.023)*f*.30);rgb=mix(rgb,[104,48,29],bell(y,1.586,.004)*bell(a,.033,.021)*f*.80);rgb=mix(rgb,[204,127,118],bell(y,1.535,.016)*bell(a,.043,.019)*f*.26);rgb=mix(rgb,[151,81,80],bell(y,1.503,.004)*bell(a,0,.022)*f*.72)}return rgb.map(v=>v+noise*7)
