@@ -225,9 +225,9 @@ function actorState(actor,time,index=0){
  return {...base,x:actor.x+px*len*position,y:actor.y+py*len*position,angle,motion};
 }
 function clock(now){if(epoch===null)epoch=now;return idleEnabled?Math.max(0,now-epoch):frozen}
-let paceEpoch=0,pacePending=false;
-function actorList(now){let t=clock(now);return actors.map((a,i)=>{if(a.kind!=='walk')return actorState(a,t,i);let base=jog?{...a,kind:'run',travel:1.4}:a,elapsed=t-paceEpoch,cycle=2*(1+base.travel+1.1);if(pacePending&&elapsed>=cycle){paceEpoch+=Math.floor(elapsed/cycle)*cycle;jog=!jog;pacePending=false;base=jog?{...a,kind:'run',travel:1.4}:a;revision++;}return actorState(base,t-paceEpoch,i)})}
-function paceToggle(){pacePending=!pacePending;revision++;return pacePending?!jog:jog}
+let paceEpoch=0,pacePending=false,paceAt=Infinity;
+function actorList(now){let t=clock(now);return actors.map((a,i)=>{if(a.kind!=='walk')return actorState(a,t,i);let base=jog?{...a,kind:'run',travel:1.4}:a,elapsed=t-paceEpoch,cycle=2*(1+base.travel+1.1);if(pacePending&&t>=paceAt){paceEpoch=paceAt;jog=!jog;pacePending=false;base=jog?{...a,kind:'run',travel:1.4}:a;revision++;}return actorState(base,t-paceEpoch,i)})}
+function paceToggle(now){let t=clock(now);actorList(now);pacePending=!pacePending;let a=actors.find(a=>a.kind==='walk');let cycle=2000*(1+(jog?1.4:(a?.travel||2.9))+1.1);paceAt=pacePending?paceEpoch+(Math.floor((t-paceEpoch)/cycle)+1)*cycle:Infinity;revision++;return pacePending?!jog:jog}
 function paceLabel(){return (pacePending?'NEXT: ':'PACE: ')+( (pacePending?!jog:jog)?'RUN':'WALK')}
 function deform(m,T){let P=new Float32Array(m.P.length),N=new Float32Array(m.N.length);
  for(let i=0;i<m.weights.length;i++){let k=i*3,p=m.P.slice(k,k+3),n=Array.from(m.N.slice(k,k+3));
@@ -260,7 +260,7 @@ const meshes=MH2_DATA.map((o,meshIndex)=>{
  return {P,orig,N,faces,weights};
 });
 function load(){MH2_PROVENANCE.textures.forEach((url,k)=>{if(k===0)return;let im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{let c=document.createElement('canvas');c.width=c.height=512;let x=c.getContext('2d');x.drawImage(im,0,0,512,512);tex[k]=x.getImageData(0,0,512,512).data;if(k===2)cleanHair(tex[k]);states[k]='OK'}catch(e){states[k]='fallback'}revision++};im.onerror=()=>{states[k]='fallback';revision++};im.src=url})}
-function setActors(list){actors=list;epoch=null;frozen=0;paceEpoch=0;pacePending=false;jog=false;revision++}
+function setActors(list){actors=list;epoch=null;frozen=0;paceEpoch=0;pacePending=false;paceAt=Infinity;jog=false;revision++}
 function toggle(){enabled=!enabled;revision++;return enabled}
 function material(k,x,y,z,u,v){
  let t=tex[k],rgb;if(t){let res=k===2?512:64,tx=cl(Math.floor(u*res)*512/res,0,511),ty=cl(Math.floor(v*res)*512/res,0,511),j=(ty*512+tx)*4;rgb=[t[j],t[j+1],t[j+2]];
