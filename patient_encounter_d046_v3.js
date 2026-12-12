@@ -188,14 +188,14 @@ const PatientEncounter=(()=>{
   if(!exited){route=[[17.5,19.32]];}
   else{age+=dt;if(seek!==lastSeek||!route.length||age>(seek?1.1:4.0)){route=plan(api,seek);age=0;lastSeek=seek;}}
   if(!route.length)return false;const [tx,ty]=route[0],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
-  if(d<.035){route.shift();return false;}
+  if(d<.012){route.shift();return false;}
   const speed=exited?([.52,.50,.46,.42][step])*(.82+.18*Math.sin(animT*4.2)**2+.20*Math.pow(Math.max(0,Math.sin(animT*2.1)),8)):.48;
   const angle=Math.atan2(dy,dx),wobble=exited?.12*Math.sin(animT*5.7):0;
   for(const off of [wobble,0,.45,-.45,.85,-.85,1.4,-1.4]){let q=angle+off,ds=Math.min(d,speed*dt),x=a.x+Math.cos(q)*ds,y=a.y+Math.sin(q)*ds;if(!valid(x,y))continue;a.x=x;a.y=y;travel+=ds;gait+=ds*2.8/.55;const delta=Math.atan2(Math.sin(q-a.angle),Math.cos(q-a.angle));a.angle+=clamp(delta,-dt*3.5,dt*3.5);return true;}
   if(exited){route=[];age=5;}return false;
  }
  function tick(dt,api){if(done)return;if(!started){wait+=dt;if(wait>=1.1)start(api.open);else return;}if(!api.isOpen())return;
-  animT+=dt;if(!exited&&a.y<=19.34){exited=true;route=[];age=5;t=2.6;}
+  animT+=dt;if(!exited&&a.y<=19.37){exited=true;route=[];age=5;t=2.6;}
   const p=api.player,near=()=>Math.hypot(p.x-a.x,p.y-a.y)<=1.30&&api.lineOfSight(a.x,a.y,p.x,p.y);
   const before=t;held=false;
   if(exited){let next=t+dt;if(step<3&&next>=lineTimes[step]&&!near()){next=Math.min(next,spoken<=step?lineTimes[step]:hits[step]-.035);held=true;}t=next;}else t=Math.min(2.59,t+dt);
