@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>D.U.M.B. | B2 Patient 07 — EARLY-STAGE</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#111416;color:#d8ddd6;font:13px monospace;min-height:100%;}body{display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px}header,footer{width:min(100%,900px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:15px;margin:0;color:#c7dbd1}#stage{width:min(100%,900px);position:relative;display:flex;align-items:center;justify-content:center;background:#262c2c;border:1px solid #66706b;max-height:66dvh;overflow:hidden}canvas{width:100%;height:auto;max-height:66dvh;object-fit:contain;image-rendering:pixelated;touch-action:none;display:block}#controls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}button{color:#dce4da;background:#2e3735;border:1px solid #67736b;padding:9px 12px;font:bold 12px monospace;touch-action:manipulation}button:active,button[aria-pressed=true]{background:#667a70;color:#101614}small{color:#9baaa1}#status{color:#a6c7ae}
+</style></head><body><header><h1>D06.2C.3B.4 // 07 EARLY-STAGE</h1><span id="status">LOADING MESH</span></header><div id="stage"><canvas id="view" width="360" height="256" aria-label="Interactive patient mesh"></canvas></div><div id="controls"><button data-angle="0">FRONT</button><button data-angle="90">SIDE</button><button data-angle="180">REAR</button><button data-angle="-35">3/4</button><button id="zoom" aria-pressed="false">HEAD CLOSE-UP</button><button id="hand" aria-pressed="false">MUTANT HAND</button><button id="spin" aria-pressed="false">ROTATE</button><button id="original" aria-pressed="false">ORIGINAL B1</button></div><footer><small>Drag model to rotate • actual B1-derived mesh / Classic 64 preview • static geometry only • ORIGINAL B1 toggles comparison</small><small id="stats"></small></footer><script src="frank_mh2a_data.js"></script><script src="patient_mesh_d0452.js"></script><script>
+// D06.2C.3B.1 — patient morphology review v1. Derived from the original B1 mesh; no gameplay or rig changes.
+const B2Patient07=(()=>{
+ const defs={early:{label:'07 / EARLY-STAGE',mirror:true,eye:[.90,.96],crown:-.34,width:-.25,asym:0,muscle:0,tint:[14,9,5]}};
+ const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((v,i)=>v-b[i]);
+ const armCenters={human:[[-.207,1.395],[-.245,1.269],[-.264,1.148],[-.273,1.076],[-.279,.982],[-.279,.937]],mutant:[[.207,1.395],[.252,1.255],[.274,1.104],[.299,1.04],[.327,.888],[.345,.796]]};
+ function armCenter(side,y){const rows=armCenters[side];for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];if(y<=a[1]&&y>=b[1])return a[0]+(b[0]-a[0])*(a[1]-y)/(a[1]-b[1]);}return y>rows[0][1]?rows[0][0]:rows.at(-1)[0]}
+ function deform(p,name,d){
+  let [x,y,z]=p;
+  if(name==='head'||name==='eyes'||name.startsWith('hair_')){
+   // A smooth spatial warp is shared by eye and surrounding face vertices.
+   // Radial map has positive slope, and left/right eye regions do not cross the midline.
+   const sign=x<0?-1:1,ax=Math.abs(x),ex=.0418,ey=1.759,ez=.169;
+   const dx=(ax-ex)/.023,dy=(y-ey)/.025,dz=(z-ez)/.035;
+   const r=Math.hypot(dx,dy,dz),k=d.eye[sign<0?0:1];
+   if(r<2.4&&ax>.001&&z>.10){
+    const target=r<=1?k*r:k+(2.4-k)*(r-1)/1.4;
+    const f=r>1e-9?target/r:k;
+    const seam=smooth(.001,.018,ax)*smooth(.10,.13,z);
+    x=sign*(ax+(ex+(ax-ex)*f-ax)*seam);
+    y+=(ey+(y-ey)*f-y)*seam;
+    z+=(ez+(z-ez)*(1+(f-1)*.36)-z)*seam;
+   }
+   const crown=smooth(1.64,1.91,y),sideWeight=smooth(-.055,.085,-x);
+   const asym=d.asym*sideWeight*crown;
+   x*=1+d.width*crown+asym*.58;
+   y+=(y-1.64)*(d.crown*crown+asym);
+   z=.06+(z-.06)*(1+(d.width*.55+asym*.22)*crown);
+   // Common blend leaves the neck junction untouched.
+  }
+  if(d.muscle){
+   const upper=smooth(.82,1.32,y)*(1-smooth(1.48,1.62,y));
+   const leg=(1-smooth(.42,.72,y))*smooth(.08,.22,y);
+   if(name==='human_arm'||name==='mutant_arm'){
+    const side=name.startsWith('human')?'human':'mutant',cx=armCenter(side,y);
+    const bulge=smooth(side==='human'?.97:.84,1.15,y)*(1-smooth(1.32,1.40,y));
+    x=cx+(x-cx)*(1+.22*bulge);
+    z=.025+(z-.025)*(1+.16*bulge);
+   }
+   x*=1+.18*upper+.065*leg;
+   z=.015+(z-.015)*(1+.13*upper+.06*leg);
+  }
+  // Recover more human head proportions while retaining B1 eye sockets and neck join.
+  if(name==='head'||name==='eyes'||name.startsWith('hair_')){
+    const w=smooth(1.63,1.75,y);
+    x*=1-.09*w;
+    const nose=Math.exp(-(((y-1.704)/.034)**2)-((x/.023)**2))*smooth(.105,.16,z);
+    if(name==='head')z+=.012*nose;
+  }
+  // Partial mutation: retain three distinct digits but bring the arm toward human proportions.
+  if(/^mutant_(arm|palm|digit_|nail_)/.test(name)){
+    const t=1-smooth(.78,1.395,y);
+    y+=.095*t+.10*Math.max(0,.742-y);
+    x=.207+(x-.207)*(1-.15*t);
+    z=.06+(z-.06)*(1-.08*t);
+  }
+  if(d.mirror)x=-x;
+  return [x,y,z];
+ }
+ function make(id){
+  const d=defs[id];if(!d)throw Error('Unknown B2 patient variant');
+  const groups=AccelerationPatient.groups.map(g=>{
+   const positions=[];for(let i=0;i<g.positions.length;i+=3)positions.push(...deform(g.positions.slice(i,i+3),g.name,d));
+   const indices=g.indices.slice();if(d.mirror)for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
+   return {name:g.name,material:g.material,positions,indices};
+  });
+  const triangles=[];for(let q=0;q<groups.length;q++){
+   const g=groups[q],src=AccelerationPatient.groups[q];
+   for(let i=0;i<g.indices.length;i+=3){
+    const ids=g.indices.slice(i,i+3),p=ids.map(j=>g.positions.slice(j*3,j*3+3)),base=ids.map(j=>src.positions.slice(j*3,j*3+3));
+    const n=cross(sub(p[1],p[0]),sub(p[2],p[0])),len=Math.hypot(...n);
+    if(len<1e-12)continue;
+    const baseMid=base[0].map((v,k)=>(v+base[1][k]+base[2][k])/3);
+    const color=AccelerationPatient.color(g.material,baseMid).map((v,k)=>clamp(v+(['skin','mutant','head'].includes(g.material)?d.tint[k]/255:0),0,1));
+    triangles.push({p,n:n.map(v=>v/len),material:g.material,group:g.name,color});
+   }
+  }
+  const hand=groups.find(g=>g.name==='mutant_palm'),hp=hand.positions;
+  const focus=[0,1,2].map(k=>{let min=Infinity,max=-Infinity;for(let i=k;i<hp.length;i+=3){min=Math.min(min,hp[i]);max=Math.max(max,hp[i])}return (min+max)/2;});
+  focus[1]-=.05;
+  return {id,label:d.label,groups,triangles,handFocus:focus};
+ }
+ return {make,defs};
+})();
+</script><script>
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const variant=B2Patient07.make('early'),originalMesh=AccelerationPatient.triangles();let original=false,mesh=variant.triangles;const frame=ctx.createImageData(W,H),pixels=frame.data,depth=new Float32Array(W*H);
+let angle=-.35,mode='full',spinning=false,drag=null,last=0;
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+function render(){
+ const co=Math.cos(angle),si=Math.sin(angle);
+ let scale=mode==='head'?505:mode==='hand'?650:114,focus=mode==='head'?(original?[0,1.78,.06]:[0,1.75,.06]):mode==='hand'?(original?[.345,.69,.09]:variant.handFocus):[0,.98,0];
+ const cx=focus[0]*co-focus[2]*si,cz=focus[0]*si+focus[2]*co;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*4,shade=30+13*(1-Math.min(1,Math.hypot((x-W/2)/W,(y-H/2)/H)*1.8));if(mode==='full'&&y>241)shade-=5;pixels[i]=shade;pixels[i+1]=shade+5;pixels[i+2]=shade+5;pixels[i+3]=255;}
+ depth.fill(-Infinity);
+ function project(p){let [x,y,z]=p;return [W/2+(x*co-z*si-cx)*scale,H/2-(y-focus[1])*scale,x*si+z*co-cz];}
+ for(const t of mesh){
+  if(mode==='head'&&!['head','eyes','neck'].includes(t.group)&&!t.group.startsWith('hair_')&&!t.group.includes('gown')&&!t.group.includes('sleeve'))continue;
+  if(mode==='hand'&&!t.group.startsWith('mutant_'))continue;
+  const a=t.p.map(project),[p,q,r]=a,area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(Math.abs(area)<.0001)continue;
+  const x0=Math.max(0,Math.floor(Math.min(p[0],q[0],r[0]))),x1=Math.min(W-1,Math.ceil(Math.max(p[0],q[0],r[0]))),y0=Math.max(0,Math.floor(Math.min(p[1],q[1],r[1]))),y1=Math.min(H-1,Math.ceil(Math.max(p[1],q[1],r[1])));if(x0>x1||y0>y1)continue;
+  let [nx,ny,nz]=t.n,rx=nx*co-nz*si,rz=nx*si+nz*co;if(rz<0){rx=-rx;ny=-ny;rz=-rz;}
+  const light=clamp(.57+.42*Math.max(0,-rx*.42+ny*.65+rz*.62),.55,1);
+  const mid=t.p[0].map((v,i)=>(v+t.p[1][i]+t.p[2][i])/3),col=t.color||AccelerationPatient.color(t.material,mid);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,u=((q[0]-X)*(r[1]-Y)-(q[1]-Y)*(r[0]-X))/area,v=((r[0]-X)*(p[1]-Y)-(r[1]-Y)*(p[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<-.00001)continue;const z=u*p[2]+v*q[2]+w*r[2],i=y*W+x;if(z<=depth[i])continue;depth[i]=z;const grit=(((x*17+y*31)%7)-3)*.66;for(let k=0;k<3;k++)pixels[i*4+k]=clamp(Math.round(col[k]*255*light/3)*3+grit,0,255);}
+ }
+ ctx.putImageData(frame,0,0);
+}
+function setMode(m){mode=mode===m?'full':m;document.getElementById('zoom').setAttribute('aria-pressed',String(mode==='head'));document.getElementById('hand').setAttribute('aria-pressed',String(mode==='hand'));render();}
+document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{spinning=false;document.getElementById('spin').setAttribute('aria-pressed','false');angle=Number(b.dataset.angle)*Math.PI/180;render()});
+document.getElementById('zoom').onclick=()=>setMode('head');document.getElementById('hand').onclick=()=>setMode('hand');
+document.getElementById('spin').onclick=e=>{spinning=!spinning;e.currentTarget.setAttribute('aria-pressed',String(spinning));};
+canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);spinning=false;document.getElementById('spin').setAttribute('aria-pressed','false')});canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;angle+=(e.clientX-drag.x)*.012;drag.x=e.clientX;render()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+document.getElementById('original').onclick=e=>{original=!original;mesh=original?originalMesh:variant.triangles;e.currentTarget.setAttribute('aria-pressed',String(original));document.getElementById('status').textContent=original?'ORIGINAL B1 // STATIC':'VARIANT 07 // STATIC v1';document.getElementById('stats').textContent=mesh.length.toLocaleString()+' triangles • '+AccelerationPatient.groups.length+' mesh groups';render();};
+function loop(t){if(spinning&&t-last>48){angle+=.035;render();last=t}requestAnimationFrame(loop)}
+document.getElementById('status').textContent='VARIANT 07 // STATIC v1';document.getElementById('stats').textContent=mesh.length.toLocaleString()+' triangles • '+AccelerationPatient.groups.length+' mesh groups';render();requestAnimationFrame(loop);
+</script></body></html>
