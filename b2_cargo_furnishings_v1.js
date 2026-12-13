@@ -1,0 +1,38 @@
+/* D06.2E.8B industrial cargo lift kit. Meter-scale, front +z, y-up.
+ * Static models; platform motion and dynamic collision belong to boss integration. */
+const B2CargoKit=(()=>{
+const palette={...B2ScientistKit.palette,cargoConcrete:'#777f76',cargoSteel:'#3d4a40',cargoDeck:'#646e66',cargoRail:'#9da79d',cargoHazard:'#b6a05a',cargoHousing:'#303730',cargoAmber:'#987b43',cargoLight:'#cbd4bc',physioDataChart:'#c3c8b7'};
+const models=[],B=(x,y,z,w,h,d,mat,mark)=>({x,y,z,w,h,d,mat,...(mark?{mark}:{})}),add=(id,label,parts,note)=>models.push({id,label:String(models.length+1).padStart(2,'0')+' • '+label,parts,note}),reuse=(kit,id,label,note)=>add(id,label,kit.models.find(m=>m.id===id).parts.map(p=>({...p})),note);
+function barrier(x=0,z=0,w=2.8){let p=[B(x,.14,z,w,.28,.18,'cargoSteel'),B(x,1.10,z,w,.075,.09,'cargoRail'),B(x,.64,z,w,.07,.075,'cargoSteel')];for(let i=0;i<3;i++)p.push(B(x+(i-1)*(w/2-.075),.57,z,.10,1.14,.12,'cargoSteel'),B(x+(i-1)*(w/2-.075),.045,z,.19,.09,.25,'cargoHousing'));return p}
+add('platform_barrier','Reinforced platform barrier',barrier(),'Modular industrial rail with solid toe guard; no overhead enclosure.');
+function rail(x=0,z=0,h=4.2){let p=[B(x,h/2,z,.25,h,.18,'cargoSteel'),B(x,h/2,z+.11,.13,h,.10,'cargoRail')];for(let y=.3;y<h;y+=1.4)p.push(B(x,y,z-.10,.48,.17,.26,'cargoHousing'),B(x-.17,y,z+.07,.055,.055,.045,'hardware'),B(x+.17,y,z+.07,.055,.055,.045,'hardware'));return p}
+add('shaft_rail','Vertical shaft guide rail',rail(),'4.2 m repeatable section with mounting brackets and steel running face.');
+function wheel(x,y,z,r,t=.12){let p=[];for(let j=-4;j<=4;j++){let h=2*r/9,dy=j*h,w=2*Math.sqrt(Math.max(0,r*r-dy*dy));p.push(B(x,y+dy,z,w,h+.001,t,'cargoHousing'))}p.push(B(x,y,z,r*1.05,r*1.05,t+.07,'cargoRail'),B(x,y,z,r*.45,r*.45,t+.12,'hardware'));return p}
+let guide=[B(0,.56,0,.78,1.12,.38,'cargoSteel'),B(0,.56,.22,.60,.90,.07,'cargoHousing'),...wheel(0,.30,.29,.20),...wheel(0,.82,.29,.20),B(-.29,.56,.22,.08,.90,.12,'cargoRail'),B(.29,.56,.22,.08,.90,.12,'cargoRail')];add('guide_assembly','Platform guide-wheel assembly',guide,'Heavy paired guide rollers mounted to a reinforced housing. Motion deferred.');
+let station=[B(0,.51,0,.49,1.02,.40,'cargoSteel'),B(0,.055,0,.66,.11,.55,'cargoHousing'),B(0,1.07,.035,.67,.19,.47,'cargoRail'),B(0,1.18,.035,.54,.025,.36,'cargoHousing'),B(-.15,1.203,-.035,.10,.035,.09,'green'),B(.15,1.203,-.035,.10,.035,.09,'red'),B(0,1.21,.14,.11,.06,.08,'hardware'),B(0,.78,.215,.31,.10,.017,'paper','LIFT CONTROL')];add('cargo_control','Platform operator control pedestal',station,'Physical up/down and stop controls, deliberately mechanical. Scripted operation later.');
+let panel=[B(0,.53,0,.86,1.06,.19,'cargoHousing'),B(0,.53,.11,.78,.98,.045,'cargoSteel'),B(0,.88,.14,.62,.10,.02,'paper','LIFT SERVICE'),B(.27,.49,.155,.085,.19,.05,'hardware')];for(let y of [.18,.24,.30,.36])panel.push(B(0,y,.142,.51,.022,.016,'cargoHousing'));add('machinery_panel','Industrial machinery access panel',panel,'Heavy service enclosure with vents and latch.');
+let tie=[B(0,.025,0,.25,.05,.23,'cargoSteel'),B(-.085,.07,0,.045,.09,.055,'cargoRail'),B(.085,.07,0,.045,.09,.055,'cargoRail'),B(0,.12,0,.20,.035,.055,'cargoRail')];add('tie_down','Deck cargo tie-down fitting',tie,'Low-profile steel anchor; placement clear of combat routes.');
+let drain=[B(0,.025,0,.42,.05,.30,'cargoHousing'),B(0,.055,0,.39,.025,.27,'cargoRail')];for(let i=0;i<6;i++)drain.push(B(-.145+i*.058,.071,0,.025,.008,.22,'cargoHousing'));add('deck_drain','Recessed deck drain grille',drain,'Flush-mounted drainage module; top surface must sit at deck height.');
+let light=[B(0,.20,0,1.50,.40,.30,'cargoHousing'),B(0,.13,.17,1.36,.20,.045,'cargoLight'),B(-.62,.22,.19,.07,.31,.045,'cargoSteel'),B(.62,.22,.19,.07,.31,.045,'cargoSteel')];add('industrial_light','Caged industrial strip light',light,'Large wall-mounted industrial fixture; emissive behavior during lighting pass.');
+let amber=[B(0,.16,0,.25,.32,.20,'cargoHousing'),B(0,.19,.12,.18,.19,.065,'cargoAmber'),B(0,.31,.13,.25,.07,.10,'cargoSteel'),B(0,.08,.13,.25,.055,.10,'cargoSteel')];for(let x of [-.09,0,.09])amber.push(B(x,.19,.16,.025,.19,.035,'cargoSteel'));add('shaft_amber','Amber shaft marker light',amber,'Repeating amber marker with protective cage.');
+let ladder=[];for(let x of [-.25,.25])ladder.push(B(x,1.50,0,.065,3,.065,'cargoRail'));for(let y=.18;y<3;y+=.28)ladder.push(B(0,y,0,.50,.045,.045,'cargoRail'));for(let x of [-.25,.25])for(let y of [.25,2.75])ladder.push(B(x,y,-.12,.065,.065,.24,'cargoSteel'));add('shaft_ladder','Shaft maintenance ladder section',ladder,'Repeatable service ladder, wall-mounted and outside combat platform.');
+let vent=[B(0,.53,0,1.28,1.06,.17,'cargoHousing'),B(0,.53,.10,1.16,.94,.04,'cargoSteel')];for(let i=0;i<9;i++)vent.push(B(0,.15+i*.095,.135,1.05,.045,.035,'cargoRail'));add('shaft_vent','Heavy shaft ventilation grille',vent,'Recessed-looking industrial grille.');
+let beam=[B(0,1.70,0,.48,3.4,.48,'cargoConcrete'),B(0,3.40,0,2.80,.48,.52,'cargoSteel'),B(0,.12,0,.68,.24,.68,'cargoSteel'),B(0,3.13,.02,.66,.13,.57,'cargoRail')];add('shaft_support','Reinforced shaft support and crossbeam',beam,'Repeatable structural module; final placement must not alter approved open shaft.');
+let threshold=[B(0,.06,0,4.20,.12,.55,'cargoDeck'),B(0,.125,0,4.20,.012,.32,'hazard'),B(0,.14,-.22,4.20,.02,.08,'cargoRail')];add('cargo_threshold','Heavy cargo boarding threshold',threshold,'4.2 m wide safety-marked transition module; actual opening preserved.');
+let door=[B(-2.16,2.25,0,.20,4.5,.40,'cargoSteel'),B(2.16,2.25,0,.20,4.5,.40,'cargoSteel'),B(0,4.39,0,4.52,.22,.40,'cargoSteel')];for(let x of [-1.03,1.03]){door.push(B(x,2.12,0,2.04,4.20,.18,'cargoHousing'),B(x,2.12,.10,1.92,4.05,.04,'cargoSteel'),B(x,.32,.135,1.92,.36,.04,'hazard'));for(let y of [.85,1.65,2.45,3.25])door.push(B(x,y,.135,1.92,.10,.055,'cargoRail'))}add('cargo_gate','Heavy cargo access gate',door,'Two large reinforced leaves; closed review state, moving gate later.');
+reuse(B2PrepKit,'prep_gurney','Patient-transfer bed — reusable cargo cover','Exact approved transport gurney geometry. Three intended instances, off-center; throwable behavior deferred.');
+reuse(B2SecurityKit,'case','Military transport supply case','Approved supply case, limited perimeter use.');
+reuse(B2PrepKit,'medical_cart','Transport equipment trolley','Approved rolling trolley, sparse loading-bay use.');
+// Full platform preview: real 25.2 x 22.4 m dimensions; open top, no shaft roof.
+let platform=[B(0,-.13,0,25.2,.26,22.4,'cargoDeck')];
+for(let x=-11.2;x<12;x+=2.8)platform.push(B(x,.006,0,.025,.012,22.4,'cargoRail'));
+for(let z=-9.8;z<11;z+=2.8)platform.push(B(0,.009,z,25.2,.018,.025,'cargoRail'));
+for(let x=-11.2;x<=11.2;x+=2.8){platform.push(...barrier(x,-11.08,2.8),...barrier(x,11.08,2.8))}
+for(let z=-9.8;z<=9.8;z+=2.8){if(Math.abs(z)<2.0)continue;for(let side of [-1,1])platform.push(...barrier(0,0,2.8).map(p=>({...p,x:side*12.48+p.z,z:z+p.x,w:p.d,d:p.w})))}
+for(let [x,z] of [[-7,-5],[6,-4],[7,6]])platform.push(...B2PrepKit.models.find(m=>m.id==='prep_gurney').parts.map(p=>({...p,x:p.x+x,z:p.z+z})));
+platform.push(...station.map(p=>({...p,x:p.x-10.5,z:p.z+8.7})));
+for(let [x,z] of [[-10,-9],[10,-9],[-10,9],[10,9]])platform.push(...tie.map(p=>({...p,x:p.x+x,z:p.z+z})));
+add('cargo_platform','Full-scale open cargo platform assembly',platform,'25.2 × 22.4 m deck, perimeter barriers with boarding openings, three off-center transfer gurneys, control and tie-downs. Layout concept for fit verification; not yet integrated.');
+reuse(B2ScientistKit,'physio_chart','Corrected physiological data chart','Original muted clinical measurement traces and table markings; no stick figure.');
+return {models,palette};
+})();
