@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>D.U.M.B. | B2 Patient 02 — LARGE-EYED</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#111416;color:#d8ddd6;font:13px monospace;min-height:100%;}body{display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px}header,footer{width:min(100%,900px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:15px;margin:0;color:#c7dbd1}#stage{width:min(100%,900px);position:relative;display:flex;align-items:center;justify-content:center;background:#262c2c;border:1px solid #66706b;max-height:66dvh;overflow:hidden}canvas{width:100%;height:auto;max-height:66dvh;object-fit:contain;image-rendering:pixelated;touch-action:none;display:block}#controls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}button{color:#dce4da;background:#2e3735;border:1px solid #67736b;padding:9px 12px;font:bold 12px monospace;touch-action:manipulation}button:active,button[aria-pressed=true]{background:#667a70;color:#101614}small{color:#9baaa1}#status{color:#a6c7ae}
+</style></head><body><header><h1>D06.2C.3B.1 // 02 LARGE-EYED</h1><span id="status">LOADING MESH</span></header><div id="stage"><canvas id="view" width="360" height="256" aria-label="Interactive patient mesh"></canvas></div><div id="controls"><button data-angle="0">FRONT</button><button data-angle="90">SIDE</button><button data-angle="180">REAR</button><button data-angle="-35">3/4</button><button id="zoom" aria-pressed="false">HEAD CLOSE-UP</button><button id="hand" aria-pressed="false">MUTANT HAND</button><button id="spin" aria-pressed="false">ROTATE</button><button id="original" aria-pressed="false">ORIGINAL B1</button></div><footer><small>Drag model to rotate • actual B1-derived mesh / Classic 64 preview • static geometry only • ORIGINAL B1 toggles comparison</small><small id="stats"></small></footer><script src="frank_mh2a_data.js"></script><script src="patient_mesh_d0452.js"></script><script src="b2_patient_variants_v1.js"></script><script>
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const variant=B2PatientVariants.make('largeeyes'),originalMesh=AccelerationPatient.triangles();let original=false,mesh=variant.triangles;const frame=ctx.createImageData(W,H),pixels=frame.data,depth=new Float32Array(W*H);
+let angle=-.35,mode='full',spinning=false,drag=null,last=0;
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+function render(){
+ const co=Math.cos(angle),si=Math.sin(angle);
+ let scale=mode==='head'?505:mode==='hand'?650:114,focus=mode==='head'?[0,1.78,.06]:mode==='hand'?(original?[.345,.69,.09]:variant.handFocus):[0,.98,0];
+ const cx=focus[0]*co-focus[2]*si,cz=focus[0]*si+focus[2]*co;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*4,shade=30+13*(1-Math.min(1,Math.hypot((x-W/2)/W,(y-H/2)/H)*1.8));if(mode==='full'&&y>241)shade-=5;pixels[i]=shade;pixels[i+1]=shade+5;pixels[i+2]=shade+5;pixels[i+3]=255;}
+ depth.fill(-Infinity);
+ function project(p){let [x,y,z]=p;return [W/2+(x*co-z*si-cx)*scale,H/2-(y-focus[1])*scale,x*si+z*co-cz];}
+ for(const t of mesh){
+  if(mode==='head'&&!['head','eyes','neck'].includes(t.group)&&!t.group.startsWith('hair_')&&!t.group.includes('gown')&&!t.group.includes('sleeve'))continue;
+  if(mode==='hand'&&!t.group.startsWith('mutant_'))continue;
+  const a=t.p.map(project),[p,q,r]=a,area=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(Math.abs(area)<.0001)continue;
+  const x0=Math.max(0,Math.floor(Math.min(p[0],q[0],r[0]))),x1=Math.min(W-1,Math.ceil(Math.max(p[0],q[0],r[0]))),y0=Math.max(0,Math.floor(Math.min(p[1],q[1],r[1]))),y1=Math.min(H-1,Math.ceil(Math.max(p[1],q[1],r[1])));if(x0>x1||y0>y1)continue;
+  let [nx,ny,nz]=t.n,rx=nx*co-nz*si,rz=nx*si+nz*co;if(rz<0){rx=-rx;ny=-ny;rz=-rz;}
+  const light=clamp(.57+.42*Math.max(0,-rx*.42+ny*.65+rz*.62),.55,1);
+  const mid=t.p[0].map((v,i)=>(v+t.p[1][i]+t.p[2][i])/3),col=t.color||AccelerationPatient.color(t.material,mid);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,u=((q[0]-X)*(r[1]-Y)-(q[1]-Y)*(r[0]-X))/area,v=((r[0]-X)*(p[1]-Y)-(r[1]-Y)*(p[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<-.00001)continue;const z=u*p[2]+v*q[2]+w*r[2],i=y*W+x;if(z<=depth[i])continue;depth[i]=z;const grit=(((x*17+y*31)%7)-3)*.66;for(let k=0;k<3;k++)pixels[i*4+k]=clamp(Math.round(col[k]*255*light/3)*3+grit,0,255);}
+ }
+ ctx.putImageData(frame,0,0);
+}
+function setMode(m){mode=mode===m?'full':m;document.getElementById('zoom').setAttribute('aria-pressed',String(mode==='head'));document.getElementById('hand').setAttribute('aria-pressed',String(mode==='hand'));render();}
+document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{spinning=false;document.getElementById('spin').setAttribute('aria-pressed','false');angle=Number(b.dataset.angle)*Math.PI/180;render()});
+document.getElementById('zoom').onclick=()=>setMode('head');document.getElementById('hand').onclick=()=>setMode('hand');
+document.getElementById('spin').onclick=e=>{spinning=!spinning;e.currentTarget.setAttribute('aria-pressed',String(spinning));};
+canvas.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);spinning=false;document.getElementById('spin').setAttribute('aria-pressed','false')});canvas.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;angle+=(e.clientX-drag.x)*.012;drag.x=e.clientX;render()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+document.getElementById('original').onclick=e=>{original=!original;mesh=original?originalMesh:variant.triangles;e.currentTarget.setAttribute('aria-pressed',String(original));document.getElementById('status').textContent=original?'ORIGINAL B1 // STATIC':'VARIANT 02 // STATIC v1';document.getElementById('stats').textContent=mesh.length.toLocaleString()+' triangles • '+AccelerationPatient.groups.length+' mesh groups';render();};
+function loop(t){if(spinning&&t-last>48){angle+=.035;render();last=t}requestAnimationFrame(loop)}
+document.getElementById('status').textContent='VARIANT 02 // STATIC v1';document.getElementById('stats').textContent=mesh.length.toLocaleString()+' triangles • '+AccelerationPatient.groups.length+' mesh groups';render();requestAnimationFrame(loop);
+</script></body></html>
