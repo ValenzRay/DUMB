@@ -26,5 +26,5 @@ async function enterGame(){if(!introWatched)return;show('handoff');film.hidden=t
 film.addEventListener('ended',()=>{if(filmPhase==='startup'){film.hidden=true;filmPhase='';if(audio){audio.master.gain.setValueAtTime(.5,audio.c.currentTime);}show('title');}else if(filmPhase==='intro'){introWatched=true;filmPhase='';enterGame();}});
 film.addEventListener('error',()=>fail('Approved video failed to load.'));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('game').contentWindow&&e.data?.type==='dumb-b2-arrival'){window.DUMB_B1_COMPLETE=true;}});
-Promise.all(Object.keys(urls).map(load)).then(()=>{if(!window.DUMB_RELEASE_MEDIA)throw Error('Approved media bundle has not been uploaded.');clips.startup=makeClip(window.DUMB_RELEASE_MEDIA.startup);clips.intro=makeClip(window.DUMB_RELEASE_MEDIA.intro);gateMessage('D.U.M.B.','Rotate to landscape for the best experience.','POWER ON',boot);requestAnimationFrame(draw);}).catch(fail);
+Promise.all(Object.keys(urls).map(load)).then(()=>{if(!window.DUMB_RELEASE_MEDIA)throw Error('Approved media bundle has not been uploaded.');clips.startup=makeClip(window.DUMB_RELEASE_MEDIA.startup);clips.intro='media/opening.mp4';gateMessage('D.U.M.B.','Rotate to landscape for the best experience.','POWER ON',boot);requestAnimationFrame(draw);}).catch(fail);
 </script></body></html>
