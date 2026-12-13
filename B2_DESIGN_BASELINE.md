@@ -105,3 +105,5 @@ User approves the four-patient concept pass conditionally on matching the actual
 User approves Patient 05 (receding features) and Patient 06 (elongated limbs). Patient 06 has two mutated three-digit hands. Patient 07 early-stage static mesh viewer v1 delivered for review; visual details provisional until approval. Preserve B1 base geometry and Classic 64 rendering. No gameplay or animation integration yet.
 
 Patient 07 v2 patchy scalp hair approved by Ray. Patient 08 specialized psychic medical-storage patient model v1 delivered for review: extreme cranium, pronounced black eyes, purple vascular patterns, frail body and bilateral three-digit mutation. Self-contained viewer with render smoke tests. Combat behavior not yet implemented or approved.
+
+Patient 08 specialized psychic model v1 approved by Ray (Dec 13, 2026). All eight pre-boss patient appearance reviews are approved; preserve the individual viewer geometry and Classic 64 presentation. Patient 08 combat mechanics, animation/rig integration, and the separate cargo elevator boss remain pending.
