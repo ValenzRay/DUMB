@@ -103,3 +103,5 @@ User approves the four-patient concept pass conditionally on matching the actual
 
 ## 20. D06.2C.3B — individual patient review continuation
 User approves Patient 05 (receding features) and Patient 06 (elongated limbs). Patient 06 has two mutated three-digit hands. Patient 07 early-stage static mesh viewer v1 delivered for review; visual details provisional until approval. Preserve B1 base geometry and Classic 64 rendering. No gameplay or animation integration yet.
+
+Patient 07 v2 patchy scalp hair approved by Ray. Patient 08 specialized psychic medical-storage patient model v1 delivered for review: extreme cranium, pronounced black eyes, purple vascular patterns, frail body and bilateral three-digit mutation. Self-contained viewer with render smoke tests. Combat behavior not yet implemented or approved.
