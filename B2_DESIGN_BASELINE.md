@@ -100,3 +100,6 @@ User approves Inworld Realtime TTS-2 Sarah audition for frightened nurse; Sarah 
 
 ## 19. D06.2C.3A / B.1 — B1-derived patient variations
 User approves the four-patient concept pass conditionally on matching the actual B1 patient in-game. All four should share the original B1 gown, human/Gray hybrid visual foundation, muted materials and Classic 64 renderer. First individual geometry review: B1-like, enlarged eyes, moderately enhanced musculature, asymmetric cranium/eyes. Separate interactive viewers requested before integration. Viewer v1 uses original mesh groups and source color logic, smooth vertex warps, original B1 comparison, and static inspection only. Variants 02 and 04 mirror limb mutation side as a proposed design variation; not yet approved. No gameplay or rig modifications. B1 NPC voice remaster v1 approved by user after successful live playtest. Remaining Frank B2 recording deferred; scientist initial four lines recorded, final listening approval pending.
+
+## 20. D06.2C.3B — individual patient review continuation
+User approves Patient 05 (receding features) and Patient 06 (elongated limbs). Patient 06 has two mutated three-digit hands. Patient 07 early-stage static mesh viewer v1 delivered for review; visual details provisional until approval. Preserve B1 base geometry and Classic 64 rendering. No gameplay or animation integration yet.
