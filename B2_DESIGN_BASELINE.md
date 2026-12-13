@@ -182,3 +182,6 @@ Ray directs skipping repeat concept review for remaining B2 departments since th
 
 ## 42. D06.2E.3B — NW medical furnishing assets APPROVED (Dec 13, 2026)
 Ray approves all 20 assets in d062e3b_medical_assets_v1.html (source b2_medical_furnishings_v1.js). User directs continuing to next asset set now, before placement. Batch departmental asset reviews first; retain pending D06.2E.3C integration, and integrate approved assets in later first-person pass(es). Next D06.2E.4B holding ward assets based on approved section 26. No architecture, NPC or gameplay changes.
+
+## 43. D06.2E.4B — Holding ward furnishing assets APPROVED (Dec 13, 2026)
+Ray approves all 18 assets in d062e4b_ward_assets_v1.html (source b2_ward_furnishings_v1.js), conditional on correct physical scale and fit during placement. All departmental furnishings must be checked against Frank's 1.67 m eye height, room dimensions, door clearances, believable furniture heights, walking/strafe routes and intended functions; especially ward 10 beds, privacy tracks and bedside equipment. Do not infer uniform model scale from auto-fit viewer. Ward integration pending along with NW medical. Next D06.2E.5B staff offices, lockers/restroom and shared refuge assets per approved section 27; no repeat concept pass.
