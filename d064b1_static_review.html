@@ -1,0 +1,127 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>D.U.M.B. | D06.4B.1 Static pistol review</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b09;color:#e5ded0;font:12px monospace}iframe{border:0;width:100%;height:100%;position:absolute;inset:0}#panel{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:5px;align-items:center;z-index:9;background:#101211de;padding:5px;border:1px solid #88877d}button{font:bold 11px monospace;color:#ddd;background:#343733;border:1px solid #88877d;padding:8px 10px;touch-action:manipulation}button[aria-pressed=true]{color:#b8d68a;border-color:#b8d68a}#msg{position:absolute;inset:0;display:grid;place-content:center;background:#101211;color:#ddd;text-align:center;padding:20px;z-index:10}#msg[hidden]{display:none}#panel[hidden]{display:none}</style></head>
+<body><iframe id="game" title="Original B1 renderer with static pistol review" src="dumb_b1_release.html"></iframe><div id="panel" hidden><button id="fists" aria-pressed="false">FISTS</button><button id="pistol" aria-pressed="true">PISTOL</button></div><div id="msg">Loading the original B1 scene…</div>
+<script>
+const frame=document.getElementById('game'),msg=document.getElementById('msg'),panel=document.getElementById('panel');
+const fists=document.getElementById('fists'),pistol=document.getElementById('pistol');
+function install(){
+  const doc=frame.contentDocument,w=frame.contentWindow;
+  const s=doc.createElement('script');
+  s.textContent='('+function(){
+    const layer=document.getElementById('handLayer'),right=document.getElementById('rightHand'),left=document.getElementById('leftHand');
+    setHandPose(1);
+    const css=getComputedStyle(right).backgroundImage;
+    let decoded=css;try{decoded=decodeURIComponent(css)}catch(e){}
+    const atlasData=decoded.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/);
+    const overlay=document.createElement('canvas');overlay.width=240;overlay.height=150;overlay.id='d064bPistolArt';
+    overlay.setAttribute('aria-label','Prototype two-handed static pistol pose');
+    Object.assign(overlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',imageRendering:'pixelated',pointerEvents:'none'});
+    layer.append(overlay);
+    const g=overlay.getContext('2d');
+    const defaults=['#57321f','#855033','#ad6c43','#c98955','#e3a36c','#f0bc85'];
+    const tones={skin:defaults.slice(),cloth:['#0f0e12','#19181c','#27262a','#39383c','#4a494d'],cuff:['#777578','#a8a5a5','#d3cfc9','#eeebe2']};
+    function palette(img){
+      const c=document.createElement('canvas');c.width=144;c.height=138;const x=c.getContext('2d');x.drawImage(img,0,0,144,138);
+      const d=x.getImageData(0,0,144,138).data, warm=[], dark=[], neutral=[];
+      for(let i=0;i<d.length;i+=4){let r=d[i],gg=d[i+1],b=d[i+2];if(d[i+3]<230)continue;
+        if(r>gg+13&&gg>b+7&&r>75)warm.push([r,gg,b]);
+        else if(Math.max(r,gg,b)<95&&Math.max(r,gg,b)-Math.min(r,gg,b)<22)dark.push([r,gg,b]);
+        else if(r>100&&Math.max(r,gg,b)-Math.min(r,gg,b)<22)neutral.push([r,gg,b]);
+      }
+      const pick=(a,p)=>{a.sort((u,v)=>(u[0]+u[1]+u[2])-(v[0]+v[1]+v[2]));return p.map(q=>'rgb('+a[Math.min(a.length-1,Math.floor(a.length*q))].join(',')+')')};
+      if(warm.length>100)tones.skin=pick(warm,[.015,.14,.32,.56,.78,.97]);
+      if(dark.length>100)tones.cloth=pick(dark,[.02,.22,.5,.77,.96]);
+      if(neutral.length>60)tones.cuff=pick(neutral,[.03,.25,.65,.97]);
+    }
+    function draw(){
+      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,150);g.setTransform(.75,0,0,.75,0,0);
+      const S=tones.skin,C=tones.cloth,W=tones.cuff;
+      function p(points,fill){g.beginPath();g.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);g.closePath();g.fillStyle=fill;g.fill()}
+      function grad(points,colors,a,b){const z=g.createLinearGradient(a[0],a[1],b[0],b[1]);colors.forEach((v,i)=>z.addColorStop(i/(colors.length-1),v));p(points,z)}
+      // Back layer: custom longer left sleeve, continuing beyond the viewport.
+      p([[118,204],[145,183],[181,154],[198,153],[213,172],[201,201],[198,207]],C[0]);
+      grad([[119,204],[151,177],[183,156],[195,158],[207,171],[193,202]], [C[1],C[3],C[1]],[146,196],[190,173]);
+      p([[126,203],[166,173],[185,161],[174,179],[155,202]],C[2]);
+      p([[175,161],[181,155],[199,156],[211,168],[205,176],[188,165]],W[0]);
+      p([[181,155],[199,153],[210,166],[204,171],[193,161],[177,162]],W[2]);
+      p([[181,155],[197,152],[204,159],[191,158]],W[3]);
+      // Grip silhouette behind the hands.
+      p([[201,126],[221,128],[224,157],[215,170],[201,164],[196,141]],'#121317');
+      p([[203,139],[217,139],[219,160],[211,166],[203,163]],'#25272b');
+      p([[205,145],[214,145],[215,159],[206,158]],'#303238');
+      // Trigger guard, visible at the front edge of the grip.
+      p([[198,129],[209,133],[210,145],[201,151],[192,147],[189,140],[192,133]],'#15171a');
+      p([[195,135],[203,136],[205,143],[201,147],[196,145],[193,140]],'#44454a');
+      p([[196,136],[202,137],[203,142],[200,144],[196,143],[195,139]],'#111316');
+      // Right hand: the back of Frank's firing hand and thumb mound.
+      p([[221,129],[231,135],[239,144],[243,154],[238,168],[225,177],[214,169],[208,156],[204,146],[205,136],[211,130]],S[0]);
+      grad([[220,130],[230,136],[237,144],[239,153],[235,166],[225,173],[217,168],[213,156],[208,145],[209,137],[214,132]], [S[1],S[4],S[3],S[1]],[207,141],[239,157]);
+      p([[217,133],[225,135],[230,141],[230,149],[223,144],[215,142],[211,139]],S[4]);
+      p([[227,145],[236,148],[238,155],[232,164],[228,166],[230,155]],S[2]);
+      p([[214,151],[219,155],[224,168],[221,170],[216,163]],S[1]);
+      // Right index / grip fingers are partly hidden by the pistol.
+      p([[205,134],[211,133],[216,137],[216,142],[211,145],[205,142],[201,139]],S[2]);
+      p([[205,135],[210,135],[213,138],[210,140],[205,139]],S[4]);
+      // Left support palm wraps across the front of the right grip; fingers terminate on it.
+      p([[181,153],[184,143],[191,138],[200,136],[208,139],[212,146],[213,153],[219,160],[215,168],[207,172],[199,165],[187,160]],S[0]);
+      grad([[183,153],[187,144],[193,140],[200,138],[207,141],[210,146],[209,154],[216,161],[211,168],[205,168],[196,162],[187,158]], [S[1],S[4],S[3],S[2]],[185,150],[212,159]);
+      p([[192,140],[197,138],[205,140],[209,143],[208,146],[203,145],[198,142]],S[5]);
+      p([[189,145],[195,143],[203,145],[209,149],[208,152],[202,150],[196,147]],S[3]);
+      p([[190,150],[195,148],[202,151],[209,154],[208,157],[203,156],[196,153]],S[4]);
+      p([[193,155],[199,154],[204,157],[211,160],[210,163],[205,162],[198,159]],S[3]);
+      p([[185,153],[190,151],[193,157],[198,161],[197,163],[188,158]],S[2]);
+      // Right cuff and sleeve, long silhouette continuing below the HUD.
+      p([[218,170],[228,165],[239,161],[250,173],[245,183],[230,187]],W[0]);
+      p([[218,170],[228,166],[239,163],[246,171],[241,177],[228,181]],W[2]);
+      p([[219,170],[228,167],[236,165],[239,168],[230,171],[222,174]],W[3]);
+      p([[230,183],[241,176],[249,171],[270,183],[302,204],[247,208]],C[0]);
+      grad([[231,183],[242,177],[249,173],[269,185],[298,204],[251,204]], [C[1],C[3],C[1]],[241,182],[278,202]);
+      p([[251,177],[266,185],[288,202],[270,201],[258,192]],C[2]);
+      // Pistol body: foreshortened rear three-quarter view, dark service finish.
+      p([[176,111],[182,107],[195,110],[219,121],[230,130],[232,140],[227,147],[216,146],[199,137],[178,122]],'#0d0e11');
+      grad([[177,112],[183,109],[197,113],[221,124],[228,131],[218,134],[178,118]],['#5a5b61','#33343a','#202125'],[181,108],[206,128]);
+      p([[178,119],[218,134],[217,143],[201,137],[177,125]],'#202227');
+      p([[179,120],[198,127],[216,136],[215,140],[201,134],[179,123]],'#34363a');
+      p([[181,111],[185,109],[198,114],[215,122],[217,126],[213,127],[194,117]],'#77787b');
+      p([[182,112],[186,111],[198,116],[211,123],[215,125],[213,127],[196,120]],'#424449');
+      p([[183,114],[187,113],[199,118],[212,124],[215,127],[210,128],[196,121]],'#24262b');
+      // Slide opening and separate barrel highlight; rear face and sight silhouette.
+      p([[186,110],[198,114],[215,122],[219,125],[215,125],[197,117],[186,113]],'#17191d');
+      p([[187,111],[198,115],[212,121],[214,123],[198,117],[187,113]],'#56585d');
+      p([[218,128],[226,127],[231,132],[231,140],[227,146],[217,144],[216,137]],'#3b3c41');
+      p([[220,130],[226,130],[229,133],[229,140],[225,144],[219,142],[218,137]],'#16181d');
+      p([[223,135],[226,135],[227,140],[224,142],[221,141],[221,138]],'#515359');
+      p([[220,127],[224,124],[229,126],[230,130],[226,132],[220,130]],'#191a1d');
+      p([[221,127],[224,127],[224,129],[226,129],[226,127],[229,128],[229,130],[221,130]],'#77797b');
+      p([[181,108],[184,105],[188,107],[188,110],[183,110]],'#1b1d20');
+      p([[183,106],[186,107],[185,108],[183,108]],'#737578');
+      for(let k=0;k<5;k++){const x=205+k*1.8,y=130+k*.8;p([[x,y],[x+1,y+.5],[x+.2,y+4],[x-.8,y+3.5]],'#101216')}
+      p([[181,125],[190,129],[196,132],[197,135],[185,129]],'#44464a');
+      // Restrained low-resolution texture variation, confined to opaque sprite pixels.
+      g.setTransform(1,0,0,1,0,0);const im=g.getImageData(0,0,240,150),d=im.data;
+      for(let y=0;y<150;y++)for(let x=0;x<240;x++){const i=(y*240+x)*4;if(d[i+3]===255){let n=((x*131+y*197+x*y*17)%9)-4;for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,d[i+j]+n))}}
+      g.putImageData(im,0,0);
+    }
+    window.d064bMode=function(armed){
+      setHandPose(1);overlay.hidden=!armed;left.style.visibility=right.style.visibility=armed?'hidden':'visible';
+      playerStatus.weapon=armed?'PISTOL':'UNARMED';playerStatus.ammo=armed?15:null;playerStatus.reserve=armed?30:null;
+      updateHUD();
+    };
+    renderWorld();document.getElementById('hud').textContent='B1 // D06.4B.1 STATIC REVIEW';
+    draw();window.d064bMode(true);
+    if(atlasData){const img=new Image();img.onload=()=>{try{palette(img);draw()}catch(e){console.warn('Palette sample unavailable',e)}};img.src=atlasData[0]}
+  }.toString()+')()';
+  doc.body.append(s);
+  if(typeof w.d064bMode!=='function')throw Error('Static pose installation failed');
+}
+let started=false;const deadline=Date.now()+45000;
+const timer=setInterval(()=>{try{
+ if(started)return;
+ const w=frame.contentWindow;
+ if(w.DUMB_GAME&&w.DUMB_GAME.status().world){install();started=true;clearInterval(timer);msg.hidden=true;panel.hidden=false}
+ else if(Date.now()>deadline)throw Error('Original B1 scene did not load. Refresh to retry.');
+}catch(e){clearInterval(timer);msg.textContent=e.message}},200);
+function select(armed){frame.contentWindow.d064bMode(armed);fists.setAttribute('aria-pressed',String(!armed));pistol.setAttribute('aria-pressed',String(armed))}
+fists.onclick=()=>select(false);pistol.onclick=()=>select(true);
+</script></body></html>
