@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>B2 checkpoint assets v1</title><style>*{box-sizing:border-box}body{margin:0;background:#151d18;color:#dbe3d5;font:14px system-ui}header,main{max-width:950px;margin:auto;padding:10px}h1{font-size:17px;margin:0 0 5px}small,p{color:#b5c2b5}select,button{background:#314638;color:#e4e8df;border:1px solid #748877;border-radius:5px;padding:10px;font:inherit}select{width:100%;margin:5px 0}#stage{width:100%;max-height:65dvh;aspect-ratio:16/10;background:#1c2920;object-fit:contain;image-rendering:pixelated;touch-action:none;display:block}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}p{line-height:1.45}#detail{font-weight:bold}button[aria-pressed=true]{background:#7a917a;color:#102014}</style></head><body><header><h1>D.U.M.B. // D06.2E.2B</h1><small>Security checkpoint furnishings • Classic 64 • asset review v1</small></header><main><select id="picker" aria-label="Choose asset"></select><canvas id="stage" width="480" height="300"></canvas><div class="row"><button id="prev">Previous</button><button id="next">Next</button><button id="left">↶</button><button id="right">↷</button><button id="front">Front</button><button id="top">Top</button><button id="reset">Reset</button><button id="glass" aria-pressed="true">Glass on</button></div><div id="detail"></div><p id="note"></p><small>Drag to rotate and tilt. Select any model independently. No level integration yet.</small></main><script>/* D06.2E.1A — B2 reusable Classic 64 material and architectural module kit.
+   Dimensions in meters. Deterministic RGBA textures, no network dependencies.
+   Geometry descriptors are local-space axis-aligned boxes, not yet game-engine assets. */
+const B2Kit=(()=>{
+const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
+const mod=(v,n)=>((v%n)+n)%n;
+function hash(x,y,s){let a=Math.imul(x+173,374761393)^Math.imul(y+277,668265263)^Math.imul(s+33,1274126177);a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967295}
+function noise(x,y,n,seed,step){let k=n/step,X=x/step,Y=y/step,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);let h=(a,b)=>hash(mod(a,k),mod(b,k),seed);return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v-.5}
+const defs=[
+['paint_ivory','Off-white painted concrete',[174,181,168],64,'paint'],
+['paint_sage','Sage lower wall',[111,145,129],64,'paint'],
+['paint_scuffed','Scuffed sage paint',[111,145,129],64,'scuff'],
+['concrete','Raw structural concrete',[124,133,124],64,'concrete'],
+['tile','Institutional floor tile',[132,145,135],128,'tile'],
+['tile_worn','Worn floor tile',[124,137,128],128,'tilewear'],
+['sealed_floor','Sealed utility concrete',[105,115,107],64,'concrete'],
+['ceiling','Painted ceiling concrete',[137,148,139],64,'paint'],
+['steel','Dark coated steel',[65,79,71],64,'steel'],
+['steel_brushed','Brushed steel',[149,160,153],64,'brushed'],
+['diamond','Industrial diamond plate',[91,104,96],64,'diamond'],
+['kick','Dark kick trim',[53,67,59],64,'kick'],
+['hazard','Muted hazard striping',[177,153,77],64,'hazard'],
+['glass','Reinforced glass tint',[110,143,138],64,'glass'],
+['vent','Vent grille',[83,98,89],64,'vent'],
+['fluorescent','Fluorescent diffuser',[213,224,199],64,'light'],
+['pipe','Utility pipe enamel',[101,119,111],64,'steel'],
+['redpipe','Emergency service pipe',[133,72,62],64,'steel'],
+['indicator_red','Lock indicator red',[184,57,48],32,'light'],
+['indicator_green','Lock indicator green',[70,160,94],32,'light']
+];
+function makeTexture(d){const [id,label,base,n,kind]=d,rgba=new Uint8ClampedArray(n*n*4),seed=defs.indexOf(d)+11;
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){let fine=(hash(x,y,seed)-.5),large=noise(x,y,n,seed,16),mid=noise(x,y,n,seed+13,8),v=large*12+mid*7+fine*5,c=base.slice();
+if(kind==='concrete')v=large*22+mid*12+fine*10;
+if(kind==='scuff'){let scratch=noise(x,y,n,seed+5,8)+noise(x,y,n,seed+6,16);if(scratch>.42)v-=22; if(hash(Math.floor(x/8),y,seed+7)>.975)v-=14;}
+if(kind==='tile'||kind==='tilewear'){let tx=x%32,ty=y%32;v=large*10+mid*5+fine*4+(hash(Math.floor(x/32),Math.floor(y/32),seed)-.5)*10;if(tx===0||ty===0)v-=37;else if(tx===1||ty===1)v+=9;else if(tx===31||ty===31)v-=9;if(kind==='tilewear'){v+=noise(x,y,n,seed+55,32)*19;if(large+mid>.48)v-=12;}}
+if(kind==='steel')v=large*8+fine*5+(y%16===0?-3:0);
+if(kind==='brushed')v=large*8+(hash(0,y,seed)-.5)*13+fine*5;
+if(kind==='diamond'){let u=mod(x+y,16),w=mod(x-y,16);v=large*7+fine*5;if((u===2||u===3)&&w>3&&w<11)v+=24;if((u===4||u===5)&&w>3&&w<11)v-=19;}
+if(kind==='kick')v=large*5+fine*5+(y%16===0?5:0);
+if(kind==='hazard'){if(mod(x+y,32)<16)c=[48,54,48];v=large*10+fine*6;}
+if(kind==='glass'){v=large*8+fine*3;let a=mod(x+y,32),b=mod(x-y,32);if(a===0||b===0)v-=17;}
+if(kind==='vent'){v=(y%8<3?-42:y%8===3?18:0)+fine*5;if(x%32===0)v+=10;}
+if(kind==='light')v=large*4+fine*3+(x%8===0?-11:0);
+let p=(y*n+x)*4;for(let k=0;k<3;k++)rgba[p+k]=clamp(c[k]+v);rgba[p+3]=255;}
+return {id,label,width:n,height:n,rgba,base,kind};}
+const textures=Object.fromEntries(defs.map(d=>[d[0],makeTexture(d)]));
+const box=(x,y,z,w,h,d,mat)=>({x,y,z,w,h,d,mat});
+const modules=[];
+function add(id,label,dim,parts,note){modules.push({id,label,dim,parts,note})}
+const wall=(w=2.8,h=4.1)=>[box(0,.065,0,w,.13,.18,'kick'),box(0,.69,0,w,1.12,.18,'paint_sage'),box(0,(h+1.25)/2,0,w,h-1.25,.18,'paint_ivory')];
+const floor=(w=2.8,d=2.8,mat='tile')=>box(0,-.07,0,w,.14,d,mat);
+const frame=(w,h,d=.24)=>[box(-w/2-.07,h/2,0,.14,h,d,'steel'),box(w/2+.07,h/2,0,.14,h,d,'steel'),box(0,h+.07,0,w+.28,.14,d,'steel')];
+function door(w,h,kind){let p=[...frame(w,h)];if(kind==='double'||kind==='cargo'){for(let s of [-1,1])p.push(box(s*w/4,h/2,0,w/2-.025,h-.03,.16,'steel'),box(s*.12,h*.48,.11,.065,.23,.07,'steel_brushed'));}else{p.push(box(0,h/2,0,w-.04,h-.03,.11,kind==='security'?'steel':'paint_sage'),box(w*.34,h*.46,.085,.12,.28,.05,'steel_brushed'));if(kind==='medical')p.push(box(0,h*.72,.065,.42,.58,.035,'glass'));}if(kind==='security'||kind==='cargo'){p.push(box(w/2+.30,1.45,.15,.17,.32,.10,'steel'),box(w/2+.30,1.52,.21,.07,.07,.025,'indicator_red'));}return p}
+add('wall','Standard corridor wall',[2.8,4.1,.18],wall(),'Separate paint bands and kick trim; compatible with 4.1 m corridor height.');
+add('wall_worn','Scuffed wall variant',[2.8,4.1,.18],wall().map(p=>p.mat==='paint_sage'?{...p,mat:'paint_scuffed'}:p),'Localized scuff variation, not blanket decay.');
+add('window','Observation wall',[2.8,4.1,.24],[box(0,.065,0,2.8,.13,.18,'kick'),box(0,.69,0,2.8,1.12,.18,'paint_sage'),box(0,3.18,0,2.8,1.84,.18,'paint_ivory'),box(-1.15,1.755,0,.5,1.01,.18,'paint_ivory'),box(1.15,1.755,0,.5,1.01,.18,'paint_ivory'),box(0,1.75,0,1.8,1.0,.09,'glass'),box(0,1.24,0,1.9,.10,.25,'steel'),box(0,2.26,0,1.9,.10,.25,'steel'),box(-.95,1.75,0,.10,1.12,.25,'steel'),box(.95,1.75,0,.10,1.12,.25,'steel')],'Steel-framed observation glazing; glass is an opaque preview tint.');
+add('door_standard','Standard institutional door',[1.28,2.55,.24],door(1,2.48,'standard'),'Single painted door and hardware.');
+add('door_medical','Windowed medical door',[1.48,2.55,.24],door(1.2,2.48,'medical'),'Glazed observation insert and steel frame.');
+add('door_security','Reinforced security door',[1.68,2.85,.24],door(1.4,2.78,'security'),'Heavy steel and access indicator.');
+add('door_double','Double patient-transfer door',[2.48,2.85,.24],door(2.2,2.78,'double'),'Wide opening for beds and gurneys.');
+add('door_cargo','Industrial cargo door',[4.48,4.5,.35],[...door(4.2,4.43,'cargo'),box(0,.20,.11,4.15,.28,.04,'hazard')],'Oversized loading access; final platform door dimensions remain provisional.');
+add('floor','Institutional floor module',[2.8,.14,2.8],[floor()],'Four-by-four tile texture, modular repeat.');
+add('floor_utility','Utility floor module',[2.8,.14,2.8],[floor(2.8,2.8,'sealed_floor'),box(0,.01,1.1,2.8,.025,.28,'hazard')],'Sealed concrete with optional threshold marking.');
+add('ceiling','Exposed ceiling assembly',[2.8,.85,2.8],[box(0,.78,0,2.8,.16,2.8,'ceiling'),box(0,.57,0,2.8,.24,.22,'steel'),box(-.65,.40,0,.52,.30,2.8,'steel_brushed'),box(.59,.36,0,.13,.13,2.8,'redpipe'),box(.88,.36,0,.11,.11,2.8,'pipe'),box(0,.06,0,.22,.12,1.35,'fluorescent'),box(0,.18,0,.12,.14,.12,'steel')],'Beam, rectangular duct, service lines and suspended fluorescent.');
+add('vent','Wall vent and utility panel',[1.2,1.15,.22],[box(0,.575,0,1.2,1.15,.15,'steel'),box(0,.73,.09,.97,.61,.035,'vent'),box(0,.19,.10,.94,.20,.04,'steel_brushed')],'Service ventilation and access panel.');
+add('corner','Corridor corner',[2.8,4.1,2.8],[...wall().map(p=>({...p,z:-1.31})),...wall().map(p=>({...p,x:-1.31,z:0,w:.18,d:2.8})),floor()],'Two perpendicular wall modules and floor.');
+add('corridor','Main corridor sample',[2.8,4.1,5.6],[floor(2.8,5.6),...wall(5.6).flatMap(p=>[-1.49,1.49].map(x=>({...p,x,z:0,w:.18,d:5.6}))),box(0,4.15,0,2.8,.10,5.6,'ceiling'),...[-1.4,1.4].flatMap(z=>[box(0,3.91,z,2.8,.25,.20,'steel'),box(-.70,3.65,z,.45,.28,2.8,'steel_brushed'),box(.76,3.60,z,.13,.13,2.8,'redpipe'),box(0,3.52,z,.22,.10,1.30,'fluorescent')])],'Assembled geometry sample; roof and front wall hidden in cutaway viewer.');
+return {textures,modules};
+})();</script><script>/* D06.2E.2B — checkpoint furnishing geometry, meters, y-up, front +z.
+ * Glass is a translucent surface in preview; collision/door state handled later.
+ * All B1-compatible items are new stand-ins pending verified reuse. */
+const B2SecurityKit=(()=>{
+const models=[],palette={sage:'#647b69',laminate:'#a5ada0',frame:'#414f47',crt:'#b0b4a1',glass:'#54776c',screen:'#293d32',olive:'#6a7c60',vinyl:'#526b5a',hardware:'#a9b4a4',dark:'#26352c',paper:'#d0d1bb',red:'#a65347',green:'#8bb47b',yellow:'#b6a05a',white:'#c5cbb9'};
+const B=(x,y,z,w,h,d,mat,mark)=>({x,y,z,w,h,d,mat,...(mark?{mark}:{})});
+const add=(id,label,parts,note)=>models.push({id,label,parts,note});
+function counter(x=0,y=0,z=0,w=2.7,d=.80){let p=[B(x,y+.49,z,w-.08,.98,d-.08,'sage'),B(x,y+.055,z,w,.11,d,'frame'),B(x,y+1.02,z,w+.08,.08,d+.08,'laminate')];for(let i=1;i<Math.round(w/.60);i++)p.push(B(x-w/2+i*w/Math.round(w/.60),y+.53,z+d/2-.035,.016,.83,.018,'frame'));return p}
+add('counter','01 • L-shaped security counter',[...counter(-.45,0,0,3.15,.84),...counter(-1.62,0,-1.04,.80,1.25)],'Heavy counter, laminate overhang, panel seams and protective kick base. Clear central combat space.');
+function crt(x,y,z,w=.44){let h=w*.81,d=w*.89;return [B(x,y+.025,z,w*.67,.05,d*.70,'frame'),B(x,y+.075,z,.14,.10,.15,'crt'),B(x,y+.13+h/2,z,w,h,d,'crt'),B(x,y+.13+h*.53,z+d/2+.008,w*.88,h*.76,.024,'frame'),B(x,y+.13+h*.53,z+d/2+.023,w*.76,h*.64,.012,'screen','CAM'),B(x+w*.32,y+.16,z+d/2+.024,.025,.025,.018,'green')]}
+function keyboard(x,y,z){let p=[B(x,y+.025,z,.44,.05,.17,'crt')];for(let j=0;j<4;j++)for(let i=0;i<12;i++)p.push(B(x-.19+i*.034,y+.055,z-.055+j*.035,.027,.012,.027,'dark'));return p}
+function chair(x=0,y=0,z=0){let p=[B(x,y+.49,z,.46,.11,.46,'vinyl'),B(x,y+.83,z-.20,.43,.43,.10,'vinyl'),B(x,y+.65,z-.22,.075,.30,.075,'hardware'),B(x,y+.24,z,.065,.43,.065,'hardware')];for(let [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])p.push(B(x+a*.19,y+.07,z+b*.19,a?.38:.07,.06,b?.38:.07,'frame'),B(x+a*.34,y+.04,z+b*.34,.085,.08,.085,'dark'));return p}
+let booth=[B(0,.055,0,3.8,.11,2.8,'frame')];
+for(let x of [-1.85,1.85]){booth.push(B(x,.55,0,.10,1.1,2.8,'sage'),B(x,1.76,0,.075,1.32,2.64,'glass'),B(x,2.45,0,.13,.12,2.8,'frame'));for(let z of [-1.35,0,1.35])booth.push(B(x,1.77,z,.13,1.36,.085,'frame'))}
+booth.push(B(0,.55,-1.35,3.7,1.1,.10,'sage'),B(0,1.76,-1.35,3.65,1.32,.075,'glass'),B(0,2.45,-1.35,3.8,.12,.13,'frame'),B(-.45,.55,1.35,2.8,1.1,.10,'sage'),B(-.45,1.76,1.35,2.68,1.32,.075,'glass'),B(-.45,2.45,1.35,2.8,.12,.13,'frame'),B(.98,1.25,1.35,.12,2.5,.12,'frame'),B(1.83,1.25,1.35,.12,2.5,.12,'frame'),B(1.405,2.45,1.35,.85,.12,.12,'frame'),B(-.45,1.1,1.35,2.8,.09,.13,'hardware'),B(-.45,1.77,1.35,.09,1.36,.12,'frame'),B(-.45,2.64,1.35,1.62,.20,.07,'paper','SECURITY PERSONNEL'));
+booth.push(...counter(0,.11,-.70,2.8,.64),...crt(-.83,1.16,-.68),...crt(0,1.16,-.68),...crt(.83,1.16,-.68),...chair(0,.11,.44));
+add('booth','02 • Reinforced security booth',booth,'Open-top inspection model. Green-tinted glazing, framed personnel opening, visible interior console. Door leaf and roof configuration finalized during placement.');
+let station=[B(0,.47,0,2.02,.94,.73,'sage'),B(0,.98,0,2.10,.08,.80,'laminate'),B(0,1.47,-.22,2.02,.08,.58,'frame'),B(-.99,1.50,-.22,.07,1.0,.55,'frame'),B(.99,1.50,-.22,.07,1.0,.55,'frame')];for(let j=0;j<2;j++)for(let i=0;i<3;i++){let p=crt((i-1)*.60,1.02+j*.50,-.20,.54);p.find(b=>b.mark).mark=j===1&&i===2?'NO SIGNAL':'CAM 0'+(j*3+i+1);station.push(...p)}station.push(...keyboard(0,1.02,.25));add('surveillance','03 • Six-screen surveillance console',station,'Six separate CRTs. Static monochrome camera images for review; live feeds and interference deferred.');
+function lockers(n=3){let w=n*.42,p=[B(0,.98,0,w,1.96,.48,'sage'),B(0,.05,0,w+.04,.10,.52,'frame')];for(let i=0;i<n;i++){let x=(i-(n-1)/2)*.42;p.push(B(x,1.03,.251,.397,1.80,.035,'olive'),B(x-.14,1.05,.28,.055,.15,.024,'hardware'));for(let j=0;j<5;j++)p.push(B(x,1.68+j*.034,.272,.25,.013,.012,'dark'));p.push(B(x,1.49,.275,.15,.06,.012,'paper','0'+(i+1)))}return p}
+add('lockers','04 • Military equipment lockers',lockers(),'Three-door bank, individual recessed pulls, vents and numbered labels.');
+let ammo=[B(0,.81,-.025,.84,1.62,.45,'olive'),B(0,.05,0,.88,.10,.50,'frame'),B(0,.83,.23,.78,1.46,.06,'sage'),B(0,1.37,.27,.61,.16,.018,'paper','AMMUNITION'),B(.28,.82,.29,.08,.23,.05,'frame'),B(.28,.82,.32,.035,.035,.018,'hardware')];for(let y of [.28,1.38])ammo.push(B(-.39,y,.27,.07,.15,.045,'hardware'));add('ammo','05 • Ammunition cabinet',ammo,'Closed recognizable cabinet; magazine contents and opening animation deferred.');
+let casep=[B(0,.29,0,.90,.56,.56,'olive'),B(0,.60,0,.93,.10,.59,'olive'),B(0,.53,0,.94,.035,.60,'frame'),B(0,.05,0,.94,.10,.60,'frame')];for(let x of [-.32,.32])casep.push(B(x,.32,.294,.075,.52,.035,'frame'),B(x,.52,.33,.10,.11,.04,'hardware'));casep.push(B(0,.33,.304,.25,.10,.016,'paper','SUPPLIES'),B(0,.62,0,.20,.06,.06,'frame'));add('case','06 • Military supply case',casep,'Olive reusable equipment case with reinforced edges and metal latches.');
+add('workstation','07 • Desktop CRT workstation',[...crt(0,0,-.13,.48),...keyboard(0,0,.24),B(.31,.035,.22,.065,.07,.11,'crt')],'First-pass compatible replacement; exact B1 asset reuse not yet verified.');
+add('scanner','08 • Identification scanner',[B(0,.085,0,.30,.17,.25,'sage'),B(0,.18,0,.27,.03,.22,'hardware'),B(0,.198,.045,.22,.015,.045,'dark'),B(.10,.13,.135,.025,.025,.018,'green'),B(0,.215,-.07,.16,.014,.10,'paper','ID CARD')],'Desktop card scanner with status lamp.');
+let keypad=[B(0,.23,0,.24,.46,.075,'frame'),B(0,.36,.045,.18,.13,.018,'screen','ACCESS')];for(let j=0;j<4;j++)for(let i=0;i<3;i++)keypad.push(B((i-1)*.052,.24-j*.050,.055,.039,.035,.018,'hardware'));keypad.push(B(.08,.445,.048,.025,.025,.015,'red'));add('keypad','09 • Wall access keypad',keypad,'Retro terminal with twelve physical keys and indicator.');
+add('chair','10 • Security swivel chair',chair(),'Government-issue vinyl upholstery, central pedestal and four caster arms. B1-compatible stand-in.');
+let phone=[B(0,.045,0,.26,.09,.19,'frame'),B(-.078,.105,0,.075,.06,.18,'dark'),B(-.078,.14,-.065,.09,.06,.055,'dark'),B(-.078,.14,.065,.09,.06,.055,'dark')];for(let j=0;j<3;j++)for(let i=0;i<3;i++)phone.push(B(.015+i*.036,.098,-.05+j*.04,.027,.014,.027,'hardware'));add('phone','11 • Desk telephone',phone,'Corded desk telephone silhouette; small accessory.');
+add('paperwork','12 • Clipboard and document tray',[B(-.15,.018,0,.23,.035,.32,'frame'),B(-.15,.042,0,.20,.012,.28,'paper','AUTHORIZATION'),B(-.15,.054,-.12,.09,.024,.035,'hardware'),B(.18,.018,0,.27,.035,.34,'sage'),B(.18,.07,.15,.27,.10,.035,'sage'),B(.055,.07,0,.035,.10,.31,'sage'),B(.305,.07,0,.035,.10,.31,'sage'),B(.18,.065,-.01,.22,.06,.26,'paper')],'Small desk accessories; printed text is illustrative.');
+add('signs','13 • Arrival directional signage',[B(0,.78,0,1.32,.30,.06,'frame'),B(0,.78,.04,1.25,.24,.018,'paper','SECURITY  >'),B(0,.35,0,1.32,.30,.06,'frame'),B(0,.35,.04,1.25,.24,.018,'paper','<  ELEVATOR')],'Generic signage, no facility title branding.');
+add('liftpanel','14 • Elevator status and intercom',[B(-.23,.38,0,.30,.76,.10,'frame'),B(-.23,.61,.055,.23,.19,.024,'screen','B2'),B(-.23,.37,.065,.11,.11,.028,'hardware'),B(-.23,.16,.065,.11,.11,.028,'hardware'),B(.20,.32,0,.36,.64,.11,'sage'),B(.20,.47,.064,.29,.17,.026,'dark','INTERCOM'),B(.20,.17,.067,.10,.10,.03,'red')],'Wall-mounted controls and emergency intercom; visual only.');
+add('utility','15 • Wall utility cabinet',[B(0,.43,0,.66,.86,.24,'sage'),B(0,.44,.13,.61,.80,.045,'steel_brushed'),B(.23,.44,.17,.05,.16,.035,'frame'),B(0,.68,.16,.42,.11,.016,'paper','UTILITY')],'Shallow wall-mounted equipment cabinet.');
+let exting=[B(0,.04,0,.25,.08,.22,'frame'),B(0,.29,0,.21,.46,.21,'red'),B(0,.54,0,.14,.12,.14,'red'),B(0,.62,0,.10,.07,.10,'hardware'),B(.06,.67,0,.19,.045,.06,'frame'),B(.13,.43,-.01,.045,.36,.045,'dark'),B(0,.32,.116,.14,.18,.012,'paper','FIRE')];add('extinguisher','16 • Fire extinguisher',exting,'Low-poly emergency equipment for arrival walls.');
+add('clock','17 • Institutional wall clock',[B(0,.18,0,.34,.34,.055,'frame'),B(0,.18,.033,.30,.30,.016,'paper','CLOCK')],'Readable wall clock face; static time.');
+return {models,palette};
+})();</script><script>
+const $=id=>document.getElementById(id),cv=$('stage'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,im=ctx.createImageData(W,H),buf=im.data,depth=new Float32Array(W*H),textures={},models=B2SecurityKit.models;
+let idx=0,yaw=-.65,tilt=.30,glass=true;
+for(const [k,c] of Object.entries(B2SecurityKit.palette)){let rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=new Uint8ClampedArray(64*64*4);for(let y=0;y<64;y++)for(let x=0;x<64;x++){let n=((x*41+y*73+x*y*11)%17-8)*.52,p=(y*64+x)*4;for(let j=0;j<3;j++)a[p+j]=rgb[j]+n;a[p+3]=255}textures[k]={width:64,rgba:a}}
+Object.assign(textures,B2Kit.textures);
+function markTexture(mat,text){let id=mat+'|'+text;if(textures[id])return textures[id];let c=document.createElement('canvas');c.width=128;c.height=64;let x=c.getContext('2d');x.fillStyle=B2SecurityKit.palette[mat]||'#52655a';x.fillRect(0,0,128,64);if(text.startsWith('CAM')){x.strokeStyle='#638270';x.lineWidth=2;x.beginPath();x.moveTo(0,64);x.lineTo(40,35);x.lineTo(88,35);x.lineTo(128,64);x.moveTo(0,0);x.lineTo(40,22);x.lineTo(88,22);x.lineTo(128,0);x.moveTo(40,22);x.lineTo(40,35);x.moveTo(88,22);x.lineTo(88,35);x.stroke();x.fillStyle='#a4bb9e';x.font='bold 12px monospace';x.fillText(text,5,13);}else if(text==='CLOCK'){x.fillStyle='#27332a';x.beginPath();x.arc(64,32,27,0,Math.PI*2);x.strokeStyle='#27332a';x.stroke();for(let i=0;i<12;i++){let a=i*Math.PI/6;x.fillRect(64+Math.sin(a)*23-1,32+Math.cos(a)*23-1,2,2)}x.beginPath();x.moveTo(64,13);x.lineTo(64,32);x.lineTo(79,38);x.stroke()}else{x.fillStyle=mat==='paper'?'#34453a':'#a7c1a8';x.textAlign='center';x.textBaseline='middle';x.font='bold '+Math.min(27,Math.floor(116/(text.length*.65)))+'px monospace';x.fillText(text,64,32)}return textures[id]={width:128,height:64,rgba:x.getImageData(0,0,128,64).data};}
+for(let i=0;i<models.length;i++){let o=document.createElement('option');o.value=i;o.textContent=models[i].label;$('picker').append(o)}
+function select(i){idx=(i+models.length)%models.length;$('picker').value=idx;render()}
+$('picker').onchange=()=>select(+$('picker').value);$('prev').onclick=()=>select(idx-1);$('next').onclick=()=>select(idx+1);$('left').onclick=()=>{yaw-=.4;render()};$('right').onclick=()=>{yaw+=.4;render()};$('front').onclick=()=>{yaw=0;tilt=.05;render()};$('top').onclick=()=>{tilt=1.46;render()};$('reset').onclick=()=>{yaw=-.65;tilt=.30;render()};$('glass').onclick=()=>{glass=!glass;$('glass').textContent='Glass '+(glass?'on':'off');$('glass').setAttribute('aria-pressed',glass);render()};
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;tilt=Math.max(-.40,Math.min(1.50,tilt+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];render()});for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>drag=null);
+function render(){const m=models[idx],co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt),faces=[],all=[];
+function raw(v){let [x,y,z]=v,u=x*co-z*si,d=x*si+z*co;return [u,-y*ct+d*st,y*st+d*ct]}
+for(const p of m.parts){let a=p.w/2,b=p.h/2,c=p.d/2,x=p.x,y=p.y,z=p.z,v=[[x-a,y-b,z-c],[x+a,y-b,z-c],[x+a,y+b,z-c],[x-a,y+b,z-c],[x-a,y-b,z+c],[x+a,y-b,z+c],[x+a,y+b,z+c],[x-a,y+b,z+c]].map(raw);all.push(...v);for(const [ids,shade,show] of [[[0,1,2,3],.78,co<0],[[4,5,6,7],.92,co>=0],[[0,4,7,3],.73,si<0],[[1,5,6,2],.82,si>=0],[[3,2,6,7],1,st>=0],[[0,1,5,4],.67,st<0]])if(show&&(p.mat!=='glass'||glass))faces.push({v:ids.map(i=>v[i]),shade,mat:p.mat,tex:p.mark&&ids[0]===4?markTexture(p.mat,p.mark):textures[p.mat]})}
+let minx=Math.min(...all.map(v=>v[0])),maxx=Math.max(...all.map(v=>v[0])),miny=Math.min(...all.map(v=>v[1])),maxy=Math.max(...all.map(v=>v[1])),s=Math.min(410/Math.max(.01,maxx-minx),250/Math.max(.01,maxy-miny));function proj(v){return [(v[0]-(minx+maxx)/2)*s+W/2,(v[1]-(miny+maxy)/2)*s+H/2,v[2]]}
+depth.fill(-Infinity);for(let i=0;i<buf.length;i+=4){buf[i]=28;buf[i+1]=40;buf[i+2]=32;buf[i+3]=255}
+function tri(a,b,c,tex,shade,alpha,write){let area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<.0001)return;let minX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),maxX=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),minY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),maxY=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1]))),tw=tex.width,th=tex.height||tw;
+for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let X=x+.5,Y=y+.5,wb=((X-a[0])*(c[1]-a[1])-(Y-a[1])*(c[0]-a[0]))/area,wc=((b[0]-a[0])*(Y-a[1])-(b[1]-a[1])*(X-a[0]))/area,wa=1-wb-wc;if(Math.min(wa,wb,wc)<0)continue;let z=wa*a[2]+wb*b[2]+wc*c[2],i=y*W+x;if(z<depth[i])continue;if(write)depth[i]=z;let u=Math.min(tw-1,Math.max(0,Math.floor((wa*a[3]+wb*b[3]+wc*c[3])*tw))),v=Math.min(th-1,Math.max(0,Math.floor((wa*a[4]+wb*b[4]+wc*c[4])*th))),j=(v*tw+u)*4;for(let k=0;k<3;k++)buf[i*4+k]=buf[i*4+k]*(1-alpha)+tex.rgba[j+k]*shade*alpha;}}
+function draw(f){let q=f.v.map(proj),uv=[[0,1],[1,1],[1,0],[0,0]];q=q.map((v,i)=>v.concat(uv[i]));let a=f.mat==='glass'?.24:1;tri(q[0],q[1],q[2],f.tex,f.shade,a,a===1);tri(q[0],q[2],q[3],f.tex,f.shade,a,a===1)}
+faces.filter(f=>f.mat!=='glass').forEach(draw);faces.filter(f=>f.mat==='glass').sort((a,b)=>a.v.reduce((s,v)=>s+v[2],0)-b.v.reduce((s,v)=>s+v[2],0)).forEach(draw);ctx.putImageData(im,0,0);$('detail').textContent=m.label+' • '+m.parts.length+' components';$('note').textContent=m.note;}
+render();</script></body></html>
