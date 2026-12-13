@@ -1,6 +1,6 @@
 # D.U.M.B. — B2 Living Design Baseline
 
-Status: B2 floor plan, encounters, hostile appearances, nine environmental concepts, architectural blockout v1.1 and D06.2E.1A core architectural kit v1 approved December 13, 2026. Next: D06.2E.1B textured first-person corridor review; final integration, animation and gameplay pending.
+Status: B2 floor plan, encounters, hostile appearances, nine environmental concepts, architectural blockout v1.1, core architectural kit v1 and D06.2E.1B corridor sample approved December 13, 2026. Next D06.2E.1C full architectural material integration review; furnishings, animation and gameplay pending.
 
 ## 1. Floor identity
 B2 is a transitional medical intake, evaluation, triage and patient preparation floor within a military-secured underground installation. It bridges the administrative B1 and deeper genetic-horror levels. No large gene accelerators or elaborate experimental machinery at this stage. Cold concrete, pale green institutional walls, exposed conduits, reinforced security doors, medical reception, staff records and computers, and evidence of a containment failure. Dead armed guards establish the military presence. Preserve the retro Classic 64 presentation.
@@ -155,3 +155,6 @@ Ray approves the corner minimap as a future difficulty differentiator: Rookie Ag
 
 ## 33. D06.2E.1A — Core architectural kit v1 APPROVED (Dec 13, 2026)
 Ray inspected and approves the 20 native low-resolution textures and 14 modular geometry previews (87 component boxes) in d062e1a_b2_material_kit_v1.html. Canonical reusable source b2_architectural_kit_v1.js. Preserve material colors, modular wall/trim construction, five door families, exposed ceiling infrastructure and restrained wear. Approval covers the asset review, not in-level lighting or final integration. Next D06.2E.1B textured first-person corridor demonstration; preserve approved B2 blockout and B1.
+
+## 34. D06.2E.1B — Textured corridor v1 APPROVED (Dec 13, 2026)
+Ray approves d062e1b_b2_corridor_v1.html textures, architecture and feel, with small upward ceiling adjustment to differentiate B2 from B1. Integration target: main circulation ceiling 4.4 m (up from 4.1 m; +0.3 m), retain all other approved room dimensions and ceiling relationships. For full B2 material inspection keep developer full minimap, current room/area legend, normal dual joysticks and inspection selector. Full map is review-only; eventual Rookie discovery map / Veteran no map remains deferred. No encounter or B1 changes.
