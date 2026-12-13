@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>D.U.M.B. B2 Blockout v1.1</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#111916;color:#d0d9ca;font:12px system-ui;overscroll-behavior:none;touch-action:none}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{padding:6px 12px;display:flex;justify-content:space-between;gap:5px;background:#202b25;font-weight:700;letter-spacing:.06em}#stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}#view{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;background:#151c17;touch-action:none}#hud{position:absolute;left:10px;top:9px;background:#15231dcc;border:1px solid #647768;padding:7px;pointer-events:none;max-width:67%;font-weight:bold}#hint{font-size:10px;color:#aebcad;font-weight:normal;margin-top:3px}#map{position:absolute;right:8px;top:8px;width:122px;height:118px;image-rendering:pixelated;background:#17241cdd;border:1px solid #7d9180;pointer-events:none}.stick{position:absolute;bottom:22px;width:clamp(76px,27dvh,112px);height:clamp(76px,27dvh,112px);border:2px solid #ffffff44;background:#00000033;border-radius:50%;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}#move{left:max(18px,env(safe-area-inset-left,0px))}#look{right:max(18px,env(safe-area-inset-right,0px))}.knob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);pointer-events:none}.label{position:absolute;width:100%;bottom:-18px;text-align:center;font:10px monospace;text-shadow:1px 1px #000;pointer-events:none} footer{display:flex;gap:6px;padding:5px 8px;background:#202b25;align-items:center;flex-wrap:wrap}footer button,select{font:12px system-ui;background:#35463a;color:#d9e1d1;border:1px solid #71836f;border-radius:4px;padding:5px}select{max-width:55vw}#status{font-size:10px;color:#aab9a7}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#dbe3d1;opacity:.65;pointer-events:none;font-size:19px} @media(orientation:portrait){#stage{max-height:80vw}#view{object-fit:contain}.stick{width:90px;height:90px}#map{width:100px;height:96px}} </style></head><body><header><span>D.U.M.B. // B2</span><span>ARCHITECTURE v1.1 • NO COMBAT</span></header><div id="stage"><canvas id="view" width="480" height="270"></canvas><div id="hud"><div id="loc"></div><div id="hint">Left stick: move • right stick: look</div></div><canvas id="map" width="128" height="124"></canvas><div id="cross">+</div><div class="stick" id="move"><div class="knob"></div><div class="label">MOVE</div></div><div class="stick" id="look"><div class="knob"></div><div class="label">LOOK</div></div></div><footer><button id="reset">Restart</button><button id="toggle">Map</button><select id="jump" aria-label="Inspection jump"></select><button id="go">Inspect</button><span id="status">Review build</span></footer><script>
+"use strict";
+const W=64,H=63,CELL=1.4,grid=Array.from({length:H},()=>Array(W).fill(0));
+const zones=[{name:"Solid wall",h:0,style:0}],rooms=[];
+function zone(name,h,style=0){zones.push({name,h,style});return zones.length-1}
+function rect(id,x0,z0,x1,z1){for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)grid[z][x]=id;}
+function room(name,h,style,x0,z0,x1,z1){let id=zone(name,h,style);rect(id,x0,z0,x1,z1);rooms.push({id,name,x:(x0+x1+1)/2,z:(z0+z1+1)/2,w:(x1-x0+1)*CELL,d:(z1-z0+1)*CELL});return id}
+const main=zone("Main circulation",4.1),door=zone("Doorway",2.55),service=zone("Transfer access",4.7,2),bigDoor=zone("Cargo threshold",4.5,2);
+rect(main,1,1,36,2);rect(main,1,40,36,41);rect(main,1,1,2,41);rect(main,35,1,36,41);rect(main,17,1,18,41);rect(main,1,19,36,20);
+const reception=room("NW • Medical reception",4.4,0,4,4,13,11);
+const closet=room("NW • Supply closet",2.9,1,4,13,7,18);
+const exam=room("NW • Examination",4.0,0,9,13,14,17);
+const ward=room("NE • Patient holding ward",5.2,0,20,4,33,15);
+const offices=room("SW • Staff offices / records",3.4,1,4,22,15,29);
+const lockers=room("SW • Lockers / restroom",3.2,1,4,31,11,36);
+const refuge=room("SW • Staff refuge",3.0,1,13,31,16,36);
+const prep=room("SE • Patient preparation",4.3,0,20,22,25,29);
+const storage=room("SE • Medical storage / Lock 01",4.5,2,27,22,32,29);
+const obs=room("SE • Observation / treatment",4.6,0,20,31,31,38);
+const lift=room("B1 arrival elevator",2.7,2,6,58,10,60);
+const approach=room("B2 • Arrival approach",4.25,0,4,51,13,56);
+const security=room("B2 • Security checkpoint",4.25,2,4,44,13,49);
+const brief=room("Scientist briefing passage",3.9,0,15,44,26,49);
+const scientist=room("Sealed scientist chamber",3.8,1,28,44,33,49);
+const loading=room("Patient-transfer loading bay",6,2,35,44,42,49);
+const cargo=room("Cargo platform / descent shaft",15,2,44,40,61,55);
+const d=(x0,z0,x1,z1)=>rect(door,x0,z0,x1,z1);
+d(3,7,3,8);d(14,7,16,8);d(5,12,6,12);d(10,12,11,12);d(15,15,16,15);d(19,9,19,10);d(34,12,34,13);
+d(3,25,3,26);d(16,26,16,27);d(6,30,7,30);d(3,33,3,34);d(14,30,15,30);d(16,33,16,34);
+d(19,25,19,26);d(22,21,23,21);d(29,21,30,21);d(19,34,19,35);d(25,39,26,39);
+d(7,57,9,57);d(7,50,9,50);d(14,46,14,47);d(24,42,25,43);d(27,46,27,47);d(34,46,34,47);rect(bigDoor,43,46,43,48);
+const beds=[];for(const [x,z] of [[47,43],[56,43],[57,52]]){beds.push({x,z,w:2,d:1});}
+const blocked=(x,z)=>beds.some(b=>x>=b.x&&x<b.x+b.w&&z>=b.z&&z<b.z+b.d);
+const get=(x,z)=>grid[Math.floor(z)]?.[Math.floor(x)]||0;
+const start={x:8.5,z:59.3,a:-Math.PI/2};let px=start.x,pz=start.z,ang=start.a,pitch=0;
+const cv=document.getElementById("view"),ctx=cv.getContext("2d"),mw=document.getElementById("map"),mc=mw.getContext("2d"),VW=cv.width,VH=cv.height;
+const moveStick={x:0,y:0},lookStick={x:0,y:0},stickResets=[];const inspecting=false;function resetSticks(){for(const reset of stickResets)reset();keys.clear()} const keys=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rgb=(a,b,c)=>"rgb("+[a,b,c].map(v=>clamp(Math.round(v),0,255)).join(",")+")";
+function openEdge(a,b){return !!(a&&b&&(a===b||a===door||b===door||a===bigDoor||b===bigDoor))}function pass(x,z){let r=.19,id=get(x,z);return [[r,r],[-r,r],[r,-r],[-r,-r],[0,0]].every(([a,b])=>{let nx=x+a,nz=z+b;return openEdge(id,get(nx,z))&&openEdge(get(nx,z),get(nx,nz))&&openEdge(id,get(x,nz))&&openEdge(get(x,nz),get(nx,nz))&&!blocked(nx,nz)})}
+function move(dx,dz){if(pass(px+dx,pz))px+=dx;if(pass(px,pz+dz))pz+=dz;}
+function ray(dx,dz){let ix=Math.floor(px),iz=Math.floor(pz),sx=dx<0?-1:1,sz=dz<0?-1:1,ddx=Math.abs(1/(dx||1e-12)),ddz=Math.abs(1/(dz||1e-12)),tx=(dx<0?px-ix:ix+1-px)*ddx,tz=(dz<0?pz-iz:iz+1-pz)*ddz,t=0,out=[];
+for(let n=0;n<180;n++){let id=grid[iz]?.[ix]||0;if(!id)break;let end=Math.min(tx,tz),side=tx<tz?0:1;out.push({id,ix,iz,t,end,side,bed:blocked(ix+.5,iz+.5)});t=end;if(side===0){ix+=sx;tx+=ddx}else{iz+=sz;tz+=ddz}if(t>100||!openEdge(id,grid[iz]?.[ix]||0))break;}return out;}
+function render(){let horizon=VH/2+pitch,eye=1.67,proj=VW*.66;ctx.fillStyle="#18231b";ctx.fillRect(0,0,VW,VH);const fov=1.12;
+function col(x,y0,y1,color){let a=clamp(Math.floor(Math.min(y0,y1)),0,VH),b=clamp(Math.ceil(Math.max(y0,y1)),0,VH);if(b>a){ctx.fillStyle=color;ctx.fillRect(x,a,2,b-a)}}
+for(let x=0;x<VW;x+=2){let u=(x+1-VW/2)/proj,ra=ang+Math.atan(u),dx=Math.cos(ra),dz=Math.sin(ra),corr=Math.cos(ra-ang),segments=ray(dx,dz);
+const Y=(h,t)=>horizon-(h-eye)*proj/(Math.max(.035,t)*CELL*corr);
+for(let j=segments.length-1;j>=0;j--){let s=segments[j],z=zones[s.id],next=segments[j+1],n=next?zones[next.id]:null,front=s.t,back=s.end,dist=back*CELL*corr,shade=Math.max(.28,1-dist*.014),floor=s.bed?.88:0,ceil=z.h;let style=z.style,noise=((s.ix*19+s.iz*37)%9)-4;
+let f=style===2?[87,96,89]:style===1?[125,129,116]:[112,127,119],ce=style===2?[68,80,72]:[137,147,135];
+if(s.bed)f=[149,161,150];let seam=(s.ix+s.iz)%2?4:-4;
+col(x,Y(floor,front),Y(floor,back),rgb((f[0]+seam)*shade,(f[1]+seam)*shade,(f[2]+seam)*shade));
+col(x,Y(ceil,front),Y(ceil,back),rgb((ce[0]+noise)*shade,(ce[1]+noise)*shade,(ce[2]+noise)*shade));
+if(!n||n.h<ceil){let bottom=n?n.h:floor,wallShade=shade*(s.side?.79:.94),uWall=s.side===0?(pz+dz*back):(px+dx*back),edge=(uWall-Math.floor(uWall))<.035?.82:1;let k=wallShade*edge;
+let top=style===2?[128,137,126]:[173,180,165],lower=style===2?[83,99,86]:[104,139,123];
+if(bottom<1.25){col(x,Y(bottom,back),Y(Math.min(ceil,1.25),back),rgb(lower[0]*k,lower[1]*k,lower[2]*k));col(x,Y(Math.max(bottom,1.25),back),Y(ceil,back),rgb(top[0]*k,top[1]*k,top[2]*k));if(bottom<.13)col(x,Y(bottom,back),Y(.13,back),rgb(55*k,65*k,59*k));}
+else col(x,Y(bottom,back),Y(ceil,back),rgb(top[0]*k,top[1]*k,top[2]*k));}
+if(next&&next.bed&&!s.bed)col(x,Y(0,back),Y(.88,back),rgb(93*shade,111*shade,105*shade));
+if(next&&n.h>ceil){/* far ceiling rise is occluded by this segment ceiling */}
+if(s.id!==door&&s.id!==bigDoor&&z.h<8&&s.iz%4===0&&Math.abs((s.ix%3)-1)===0){let a=Y(ceil-.08,front+.23),b=Y(ceil-.08,Math.min(back,front+.70));if(back>front+.24)col(x,a,b,rgb(204*shade,218*shade,194*shade));}
+}
+}
+let current=zones[get(px,pz)]||zones[0];document.getElementById("loc").textContent=current.name+" • "+current.h.toFixed(1)+" m ceiling";drawMap();}
+function drawMap(){mc.fillStyle="#17241b";mc.fillRect(0,0,128,124);let scale=1.92;for(let z=0;z<H;z++)for(let x=0;x<W;x++){let id=grid[z][x];if(!id)continue;mc.fillStyle=id===main?"#708c7c":id===door||id===bigDoor?"#c1b379":zones[id].style===2?"#65776d":zones[id].style===1?"#919d87":"#afbcaa";mc.fillRect(x*scale,z*scale,scale+.1,scale+.1);}mc.fillStyle="#c3ad83";for(const b of beds)mc.fillRect(b.x*scale,b.z*scale,b.w*scale,b.d*scale);mc.fillStyle="#f9d17b";mc.beginPath();mc.arc(px*scale,pz*scale,2.2,0,Math.PI*2);mc.fill();mc.strokeStyle="#f9d17b";mc.beginPath();mc.moveTo(px*scale,pz*scale);mc.lineTo((px+Math.cos(ang)*3)*scale,(pz+Math.sin(ang)*3)*scale);mc.stroke();}
+function tick(dt){let f=-moveStick.y+(keys.has("w")?1:0)-(keys.has("s")?1:0),s=moveStick.x+(keys.has("d")?1:0)-(keys.has("a")?1:0),turn=lookStick.x+(keys.has("e")?1:0)-(keys.has("q")?1:0);ang+=turn*2.3*dt;let tilt=-lookStick.y+(keys.has("i")?1:0)-(keys.has("k")?1:0);let pa=Math.atan(pitch/(VW*.66));pa=clamp(pa+tilt*1.65*dt,-Math.PI/3,Math.PI/3);pitch=keys.has("r")?0:Math.tan(pa)*VW*.66;let len=Math.max(1,Math.hypot(f,s));move((Math.cos(ang)*f-Math.sin(ang)*s)*dt*3.2/len,(Math.sin(ang)*f+Math.cos(ang)*s)*dt*3.2/len);}
+function reset(){px=start.x;pz=start.z;ang=start.a;pitch=0;resetSticks();render()}
+function inspect(i){let r=rooms[i];if(!r)return;px=r.x;pz=r.z;ang=-Math.PI/2;pitch=0;resetSticks();render()}
+const mapping={ArrowUp:"w",ArrowDown:"s",ArrowLeft:"q",ArrowRight:"e",w:"w",a:"a",s:"s",d:"d",q:"q",e:"e",i:"i",k:"k",r:"r"};
+document.addEventListener("keydown",e=>{let k=mapping[e.key];if(k){keys.add(k);e.preventDefault()}});document.addEventListener("keyup",e=>keys.delete(mapping[e.key]));
+function joystick(id,state){
+ const el=document.getElementById(id),knob=el.querySelector('.knob');let active=null;
+ function update(e){const rect=el.getBoundingClientRect();let x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;const radius=35,length=Math.hypot(x,y);if(length>radius){x*=radius/length;y*=radius/length;}state.x=x/radius;state.y=y/radius;knob.style.transform='translate(calc(-50% + '+x+'px), calc(-50% + '+y+'px))';}
+ function reset(){const prev=active;active=null;state.x=state.y=0;knob.style.transform='translate(-50%,-50%)';if(prev!==null&&el.hasPointerCapture?.(prev)){try{el.releasePointerCapture(prev);}catch(e){}}}
+ stickResets.push(reset);
+ if('ontouchstart' in window){
+  el.addEventListener('touchstart',e=>{e.preventDefault();if(inspecting)return;const t=e.changedTouches[0];if(t&&active===null){active=t.identifier;update(t);}},{passive:false});
+  window.addEventListener('touchmove',e=>{if(active===null)return;const t=Array.from(e.touches).find(t=>t.identifier===active);if(!t){reset();return;}e.preventDefault();update(t);},{passive:false,capture:true});
+  for(const event of ['touchend','touchcancel'])window.addEventListener(event,e=>{if(active!==null&&!Array.from(e.touches).some(t=>t.identifier===active))reset();},{capture:true});
+ }else{
+  el.addEventListener('pointerdown',e=>{if(inspecting)return;reset();active=e.pointerId;try{el.setPointerCapture(active);}catch(err){}update(e);});
+  window.addEventListener('pointermove',e=>{if(e.pointerId===active){if(e.buttons===0){reset();return;}update(e);}},{capture:true});
+  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{if(e.pointerId===active)reset();},{capture:true});
+  el.addEventListener('lostpointercapture',e=>{if(e.pointerId===active)reset();});
+ }
+}
+joystick('move',moveStick);joystick('look',lookStick);
+for(const ev of ['blur','pagehide','orientationchange','resize'])window.addEventListener(ev,resetSticks);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSticks();});
+
+window.addEventListener("blur",()=>keys.clear());document.getElementById("reset").onclick=reset;document.getElementById("toggle").onclick=()=>{mw.style.display=mw.style.display==="none"?"":"none"};let select=document.getElementById("jump");rooms.forEach((r,i)=>{let o=document.createElement("option");o.value=i;o.textContent=r.name;select.appendChild(o)});document.getElementById("go").onclick=()=>inspect(Number(select.value));let last=0;function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;tick(dt);render();requestAnimationFrame(loop)}render();requestAnimationFrame(loop);
+</script></body></html>
