@@ -44,8 +44,8 @@ function requestGameFullscreen(){
 function boot(){gate.hidden=true;audioOn();try{$('game').contentWindow.DUMB_GAME?.unlock();}catch(e){}show('boot');playFilm('startup');requestGameFullscreen();}
 async function prepareGame(m){gamePreparation=(async()=>{const deadline=Date.now()+30000;let api;while(!(api=$('game').contentWindow.DUMB_GAME)){if(Date.now()>deadline)throw Error('Game engine unavailable');await new Promise(r=>setTimeout(r,100));}await api.prepare(null,m);return api;})();gamePreparation.catch(()=>{});}
 function beginIntro(){if(state!=='opening')return;show('intro');if(audio)audio.master.gain.value=0;playFilm('intro');}
-// Opening narration cue: estimated end of the FBI/CIA/NSA phrase from the approved audio waveform; use film time, not wall-clock time.
-const SKIP_INTRO_CUE=7.6;
+// Verified shot cut: exterior airport to interior terminal at 12.000 seconds in the approved cinematic.
+const SKIP_INTRO_CUE=12.0;
 function syncSkipIntro(){ $('skipIntro').hidden=!(state==='intro'&&filmPhase==='intro'&&film.currentTime>=SKIP_INTRO_CUE); }
 for(const event of ['timeupdate','playing','seeked'])film.addEventListener(event,syncSkipIntro);
 function finishIntro(){if(state!=='intro'||filmPhase!=='intro')return;introWatched=true;filmPhase='';film.pause();film.hidden=true;try{$('game').contentWindow.DUMB_GAME?.unlock();}catch(e){}void enterGame();}
