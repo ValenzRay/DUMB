@@ -27,7 +27,7 @@ const loading=room("Patient-transfer loading bay",6,2,35,44,42,49);
 const cargo=room("Cargo platform / descent shaft",15,2,44,40,61,55);
 const d=(x0,z0,x1,z1)=>rect(door,x0,z0,x1,z1);
 d(3,7,3,8);d(14,7,16,8);d(5,12,6,12);d(10,12,11,12);d(15,15,16,15);d(19,9,19,10);d(34,12,34,13);
-d(3,25,3,26);d(16,26,16,27);d(6,30,7,30);d(3,33,3,34);d(14,30,15,30);
+d(3,25,3,26);d(16,26,16,27);d(6,30,7,30);d(3,33,3,34);d(14,30,15,30);d(16,33,16,34);
 d(19,25,19,26);d(22,21,23,21);d(29,21,30,21);d(19,34,19,35);d(25,39,26,39);
 d(7,57,9,57);d(7,50,9,50);d(14,46,14,47);d(24,42,25,43);d(27,46,27,47);d(34,46,34,47);rect(bigDoor,43,46,43,48);
 const beds=[];for(const [x,z] of [[47,43],[56,43],[57,52]]){beds.push({x,z,w:2,d:1});}
@@ -36,10 +36,10 @@ const get=(x,z)=>grid[Math.floor(z)]?.[Math.floor(x)]||0;
 const start={x:8.5,z:59.3,a:-Math.PI/2};let px=start.x,pz=start.z,ang=start.a,pitch=0;
 const cv=document.getElementById("view"),ctx=cv.getContext("2d"),mw=document.getElementById("map"),mc=mw.getContext("2d"),VW=cv.width,VH=cv.height;
 const keys=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rgb=(a,b,c)=>"rgb("+[a,b,c].map(v=>clamp(Math.round(v),0,255)).join(",")+")";
-function pass(x,z){let r=.19;return [[r,r],[-r,r],[r,-r],[-r,-r],[0,0]].every(([a,b])=>get(x+a,z+b)&&!blocked(x+a,z+b))}
+function openEdge(a,b){return !!(a&&b&&(a===b||a===door||b===door||a===bigDoor||b===bigDoor))}function pass(x,z){let r=.19,id=get(x,z);return [[r,r],[-r,r],[r,-r],[-r,-r],[0,0]].every(([a,b])=>{let nx=x+a,nz=z+b;return openEdge(id,get(nx,z))&&openEdge(get(nx,z),get(nx,nz))&&openEdge(id,get(x,nz))&&openEdge(get(x,nz),get(nx,nz))&&!blocked(nx,nz)})}
 function move(dx,dz){if(pass(px+dx,pz))px+=dx;if(pass(px,pz+dz))pz+=dz;}
 function ray(dx,dz){let ix=Math.floor(px),iz=Math.floor(pz),sx=dx<0?-1:1,sz=dz<0?-1:1,ddx=Math.abs(1/(dx||1e-12)),ddz=Math.abs(1/(dz||1e-12)),tx=(dx<0?px-ix:ix+1-px)*ddx,tz=(dz<0?pz-iz:iz+1-pz)*ddz,t=0,out=[];
-for(let n=0;n<180;n++){let id=grid[iz]?.[ix]||0;if(!id)break;let end=Math.min(tx,tz),side=tx<tz?0:1;out.push({id,ix,iz,t,end,side,bed:blocked(ix+.5,iz+.5)});t=end;if(side===0){ix+=sx;tx+=ddx}else{iz+=sz;tz+=ddz}if(t>100)break;}return out;}
+for(let n=0;n<180;n++){let id=grid[iz]?.[ix]||0;if(!id)break;let end=Math.min(tx,tz),side=tx<tz?0:1;out.push({id,ix,iz,t,end,side,bed:blocked(ix+.5,iz+.5)});t=end;if(side===0){ix+=sx;tx+=ddx}else{iz+=sz;tz+=ddz}if(t>100||!openEdge(id,grid[iz]?.[ix]||0))break;}return out;}
 function render(){let horizon=VH/2+pitch,eye=1.67,proj=VW*.66;ctx.fillStyle="#18231b";ctx.fillRect(0,0,VW,VH);const fov=1.12;
 function col(x,y0,y1,color){let a=clamp(Math.floor(Math.min(y0,y1)),0,VH),b=clamp(Math.ceil(Math.max(y0,y1)),0,VH);if(b>a){ctx.fillStyle=color;ctx.fillRect(x,a,2,b-a)}}
 for(let x=0;x<VW;x+=2){let u=(x+1-VW/2)/proj,ra=ang+Math.atan(u),dx=Math.cos(ra),dz=Math.sin(ra),corr=Math.cos(ra-ang),segments=ray(dx,dz);
