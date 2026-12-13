@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>D.U.M.B. B2 Material Kit v1</title><style>
+*{box-sizing:border-box}body{margin:0;background:#151d18;color:#d8e0d2;font:13px system-ui}header{padding:13px 14px;border-bottom:1px solid #516255;background:#25342a}h1{font-size:17px;margin:0 0 4px}small{color:#aabaaa}main{max-width:1050px;margin:auto;padding:10px}nav{display:flex;gap:6px;position:sticky;top:0;background:#151d18;padding:6px 0;z-index:5}button,select{background:#314638;color:#e4e8df;border:1px solid #748877;border-radius:5px;padding:9px;font:inherit}button[aria-pressed=true]{background:#748b76;color:#111c14}#textures{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tile{border:1px solid #536759;background:#253228;padding:6px;border-radius:5px}.tile canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block}.tile strong{display:block;margin:6px 0 2px}#stage{width:100%;max-height:65vh;aspect-ratio:16/10;image-rendering:pixelated;background:#1c2920;touch-action:none}#moduleControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#picker{flex:1;min-width:180px}#note{line-height:1.5;color:#c8d3c5}#detail{padding:8px 0;font-weight:bold}[hidden]{display:none!important}footer{padding:10px;color:#98ad9a;border-top:1px solid #425547}</style></head><body><header><h1>D.U.M.B. // D06.2E.1A</h1><small>B2 architectural kit • first asset review • Classic 64</small></header><main><nav><button id="texTab" aria-pressed="true">Texture library</button><button id="modTab" aria-pressed="false">3D modules</button><button id="repeat" aria-pressed="false">2× tile test</button></nav><section id="textures"></section><section id="modules" hidden><div id="moduleControls"><select id="picker"></select><button id="left">↶</button><button id="right">↷</button><button id="reset">Reset</button></div><canvas id="stage" width="480" height="300"></canvas><div id="detail"></div><p id="note"></p><small>Drag horizontally to rotate. Corridor is a cutaway; no gameplay or final lighting.</small></section></main><footer>Static asset review • source textures and geometry descriptors are reusable • no B1 or B2 layout changes</footer><script>/* D06.2E.1A — B2 reusable Classic 64 material and architectural module kit.
+   Dimensions in meters. Deterministic RGBA textures, no network dependencies.
+   Geometry descriptors are local-space axis-aligned boxes, not yet game-engine assets. */
+const B2Kit=(()=>{
+const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
+const mod=(v,n)=>((v%n)+n)%n;
+function hash(x,y,s){let a=Math.imul(x+173,374761393)^Math.imul(y+277,668265263)^Math.imul(s+33,1274126177);a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967295}
+function noise(x,y,n,seed,step){let k=n/step,X=x/step,Y=y/step,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);let h=(a,b)=>hash(mod(a,k),mod(b,k),seed);return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v-.5}
+const defs=[
+['paint_ivory','Off-white painted concrete',[174,181,168],64,'paint'],
+['paint_sage','Sage lower wall',[111,145,129],64,'paint'],
+['paint_scuffed','Scuffed sage paint',[111,145,129],64,'scuff'],
+['concrete','Raw structural concrete',[124,133,124],64,'concrete'],
+['tile','Institutional floor tile',[132,145,135],128,'tile'],
+['tile_worn','Worn floor tile',[124,137,128],128,'tilewear'],
+['sealed_floor','Sealed utility concrete',[105,115,107],64,'concrete'],
+['ceiling','Painted ceiling concrete',[137,148,139],64,'paint'],
+['steel','Dark coated steel',[65,79,71],64,'steel'],
+['steel_brushed','Brushed steel',[149,160,153],64,'brushed'],
+['diamond','Industrial diamond plate',[91,104,96],64,'diamond'],
+['kick','Dark kick trim',[53,67,59],64,'kick'],
+['hazard','Muted hazard striping',[177,153,77],64,'hazard'],
+['glass','Reinforced glass tint',[110,143,138],64,'glass'],
+['vent','Vent grille',[83,98,89],64,'vent'],
+['fluorescent','Fluorescent diffuser',[213,224,199],64,'light'],
+['pipe','Utility pipe enamel',[101,119,111],64,'steel'],
+['redpipe','Emergency service pipe',[133,72,62],64,'steel'],
+['indicator_red','Lock indicator red',[184,57,48],32,'light'],
+['indicator_green','Lock indicator green',[70,160,94],32,'light']
+];
+function makeTexture(d){const [id,label,base,n,kind]=d,rgba=new Uint8ClampedArray(n*n*4),seed=defs.indexOf(d)+11;
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){let fine=(hash(x,y,seed)-.5),large=noise(x,y,n,seed,16),mid=noise(x,y,n,seed+13,8),v=large*12+mid*7+fine*5,c=base.slice();
+if(kind==='concrete')v=large*22+mid*12+fine*10;
+if(kind==='scuff'){let scratch=noise(x,y,n,seed+5,8)+noise(x,y,n,seed+6,16);if(scratch>.42)v-=22; if(hash(Math.floor(x/8),y,seed+7)>.975)v-=14;}
+if(kind==='tile'||kind==='tilewear'){let tx=x%32,ty=y%32;v=large*10+mid*5+fine*4+(hash(Math.floor(x/32),Math.floor(y/32),seed)-.5)*10;if(tx===0||ty===0)v-=37;else if(tx===1||ty===1)v+=9;else if(tx===31||ty===31)v-=9;if(kind==='tilewear'){v+=noise(x,y,n,seed+55,32)*19;if(large+mid>.48)v-=12;}}
+if(kind==='steel')v=large*8+fine*5+(y%16===0?-3:0);
+if(kind==='brushed')v=large*8+(hash(0,y,seed)-.5)*13+fine*5;
+if(kind==='diamond'){let u=mod(x+y,16),w=mod(x-y,16);v=large*7+fine*5;if((u===2||u===3)&&w>3&&w<11)v+=24;if((u===4||u===5)&&w>3&&w<11)v-=19;}
+if(kind==='kick')v=large*5+fine*5+(y%16===0?5:0);
+if(kind==='hazard'){if(mod(x+y,32)<16)c=[48,54,48];v=large*10+fine*6;}
+if(kind==='glass'){v=large*8+fine*3;let a=mod(x+y,32),b=mod(x-y,32);if(a===0||b===0)v-=17;}
+if(kind==='vent'){v=(y%8<3?-42:y%8===3?18:0)+fine*5;if(x%32===0)v+=10;}
+if(kind==='light')v=large*4+fine*3+(x%8===0?-11:0);
+let p=(y*n+x)*4;for(let k=0;k<3;k++)rgba[p+k]=clamp(c[k]+v);rgba[p+3]=255;}
+return {id,label,width:n,height:n,rgba,base,kind};}
+const textures=Object.fromEntries(defs.map(d=>[d[0],makeTexture(d)]));
+const box=(x,y,z,w,h,d,mat)=>({x,y,z,w,h,d,mat});
+const modules=[];
+function add(id,label,dim,parts,note){modules.push({id,label,dim,parts,note})}
+const wall=(w=2.8,h=4.1)=>[box(0,.065,0,w,.13,.18,'kick'),box(0,.69,0,w,1.12,.18,'paint_sage'),box(0,(h+1.25)/2,0,w,h-1.25,.18,'paint_ivory')];
+const floor=(w=2.8,d=2.8,mat='tile')=>box(0,-.07,0,w,.14,d,mat);
+const frame=(w,h,d=.24)=>[box(-w/2-.07,h/2,0,.14,h,d,'steel'),box(w/2+.07,h/2,0,.14,h,d,'steel'),box(0,h+.07,0,w+.28,.14,d,'steel')];
+function door(w,h,kind){let p=[...frame(w,h)];if(kind==='double'||kind==='cargo'){for(let s of [-1,1])p.push(box(s*w/4,h/2,0,w/2-.025,h-.03,.16,'steel'),box(s*.12,h*.48,.11,.065,.23,.07,'steel_brushed'));}else{p.push(box(0,h/2,0,w-.04,h-.03,.11,kind==='security'?'steel':'paint_sage'),box(w*.34,h*.46,.085,.12,.28,.05,'steel_brushed'));if(kind==='medical')p.push(box(0,h*.72,.065,.42,.58,.035,'glass'));}if(kind==='security'||kind==='cargo'){p.push(box(w/2+.30,1.45,.15,.17,.32,.10,'steel'),box(w/2+.30,1.52,.21,.07,.07,.025,'indicator_red'));}return p}
+add('wall','Standard corridor wall',[2.8,4.1,.18],wall(),'Separate paint bands and kick trim; compatible with 4.1 m corridor height.');
+add('wall_worn','Scuffed wall variant',[2.8,4.1,.18],wall().map(p=>p.mat==='paint_sage'?{...p,mat:'paint_scuffed'}:p),'Localized scuff variation, not blanket decay.');
+add('window','Observation wall',[2.8,4.1,.24],[box(0,.065,0,2.8,.13,.18,'kick'),box(0,.69,0,2.8,1.12,.18,'paint_sage'),box(0,3.18,0,2.8,1.84,.18,'paint_ivory'),box(-1.15,1.755,0,.5,1.01,.18,'paint_ivory'),box(1.15,1.755,0,.5,1.01,.18,'paint_ivory'),box(0,1.75,0,1.8,1.0,.09,'glass'),box(0,1.24,0,1.9,.10,.25,'steel'),box(0,2.26,0,1.9,.10,.25,'steel'),box(-.95,1.75,0,.10,1.12,.25,'steel'),box(.95,1.75,0,.10,1.12,.25,'steel')],'Steel-framed observation glazing; glass is an opaque preview tint.');
+add('door_standard','Standard institutional door',[1.28,2.55,.24],door(1,2.48,'standard'),'Single painted door and hardware.');
+add('door_medical','Windowed medical door',[1.48,2.55,.24],door(1.2,2.48,'medical'),'Glazed observation insert and steel frame.');
+add('door_security','Reinforced security door',[1.68,2.85,.24],door(1.4,2.78,'security'),'Heavy steel and access indicator.');
+add('door_double','Double patient-transfer door',[2.48,2.85,.24],door(2.2,2.78,'double'),'Wide opening for beds and gurneys.');
+add('door_cargo','Industrial cargo door',[4.48,4.5,.35],[...door(4.2,4.43,'cargo'),box(0,.20,.11,4.15,.28,.04,'hazard')],'Oversized loading access; final platform door dimensions remain provisional.');
+add('floor','Institutional floor module',[2.8,.14,2.8],[floor()],'Four-by-four tile texture, modular repeat.');
+add('floor_utility','Utility floor module',[2.8,.14,2.8],[floor(2.8,2.8,'sealed_floor'),box(0,.01,1.1,2.8,.025,.28,'hazard')],'Sealed concrete with optional threshold marking.');
+add('ceiling','Exposed ceiling assembly',[2.8,.85,2.8],[box(0,.78,0,2.8,.16,2.8,'ceiling'),box(0,.57,0,2.8,.24,.22,'steel'),box(-.65,.40,0,.52,.30,2.8,'steel_brushed'),box(.59,.36,0,.13,.13,2.8,'redpipe'),box(.88,.36,0,.11,.11,2.8,'pipe'),box(0,.06,0,.22,.12,1.35,'fluorescent'),box(0,.18,0,.12,.14,.12,'steel')],'Beam, rectangular duct, service lines and suspended fluorescent.');
+add('vent','Wall vent and utility panel',[1.2,1.15,.22],[box(0,.575,0,1.2,1.15,.15,'steel'),box(0,.73,.09,.97,.61,.035,'vent'),box(0,.19,.10,.94,.20,.04,'steel_brushed')],'Service ventilation and access panel.');
+add('corner','Corridor corner',[2.8,4.1,2.8],[...wall().map(p=>({...p,z:-1.31})),...wall().map(p=>({...p,x:-1.31,z:0,w:.18,d:2.8})),floor()],'Two perpendicular wall modules and floor.');
+add('corridor','Main corridor sample',[2.8,4.1,5.6],[floor(2.8,5.6),...wall(5.6).flatMap(p=>[-1.49,1.49].map(x=>({...p,x,z:0,w:.18,d:5.6}))),box(0,4.15,0,2.8,.10,5.6,'ceiling'),...[-1.4,1.4].flatMap(z=>[box(0,3.91,z,2.8,.25,.20,'steel'),box(-.70,3.65,z,.45,.28,2.8,'steel_brushed'),box(.76,3.60,z,.13,.13,2.8,'redpipe'),box(0,3.52,z,.22,.10,1.30,'fluorescent')])],'Assembled geometry sample; roof and front wall hidden in cutaway viewer.');
+return {textures,modules};
+})();</script><script>
+const $=id=>document.getElementById(id),cache={},tiles=[];let repeated=false;
+for(const t of Object.values(B2Kit.textures)){let cv=document.createElement('canvas');cv.width=t.width;cv.height=t.height;let ctx=cv.getContext('2d'),img=ctx.createImageData(t.width,t.height);img.data.set(t.rgba);ctx.putImageData(img,0,0);cache[t.id]=cv;let item=document.createElement('article');item.className='tile';let p=document.createElement('canvas');p.width=p.height=128;let title=document.createElement('strong');title.textContent=t.label;let sub=document.createElement('small');sub.textContent=t.width+' × '+t.height+' • '+t.id;item.append(p,title,sub);$('textures').append(item);tiles.push({p,t});}
+function drawTiles(){for(const {p,t} of tiles){let c=p.getContext('2d');c.imageSmoothingEnabled=false;let n=repeated?2:1;for(let y=0;y<n;y++)for(let x=0;x<n;x++)c.drawImage(cache[t.id],x*128/n,y*128/n,128/n,128/n);}}
+drawTiles();$('repeat').onclick=()=>{repeated=!repeated;$('repeat').setAttribute('aria-pressed',repeated);drawTiles()};
+function tab(m){$('textures').hidden=m;$('modules').hidden=!m;$('repeat').hidden=m;$('texTab').setAttribute('aria-pressed',!m);$('modTab').setAttribute('aria-pressed',m);if(m)render();}
+$('texTab').onclick=()=>tab(false);$('modTab').onclick=()=>tab(true);
+const cv=$('stage'),ctx=cv.getContext('2d');let idx=0,yaw=-.62;
+for(const [i,m] of B2Kit.modules.entries()){let o=document.createElement('option');o.value=i;o.textContent=m.label;$('picker').append(o);}
+$('picker').onchange=()=>{idx=+$('picker').value;render()};$('left').onclick=()=>{yaw-=.35;render()};$('right').onclick=()=>{yaw+=.35;render()};$('reset').onclick=()=>{yaw=-.62;render()};
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag===null)return;yaw+=(e.clientX-drag)*.012;drag=e.clientX;render()});for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>drag=null);
+function render(){let m=B2Kit.modules[idx],parts=m.parts;if(m.id==='corridor')parts=parts.filter(p=>p.y<4.1&&!(p.w===.18&&p.d===5.6&&p.x>0));let cos=Math.cos(yaw),sin=Math.sin(yaw),tilt=.36,ct=Math.cos(tilt),st=Math.sin(tilt);let corners=parts.flatMap(p=>[-1,1].flatMap(a=>[-1,1].flatMap(b=>[-1,1].map(c=>[p.x+a*p.w/2,p.y+b*p.h/2,p.z+c*p.d/2]))));function raw(v){let [x,y,z]=v;let u=x*cos-z*sin,d=x*sin+z*cos;return [u,-y*ct+d*st,y*st+d*ct]}
+let pts=corners.map(raw),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys),scale=Math.min(400/Math.max(.1,maxx-minx),245/Math.max(.1,maxy-miny));function project(v){let p=raw(v);return [(p[0]-(minx+maxx)/2)*scale+240,(p[1]-(miny+maxy)/2)*scale+150,p[2]]}
+ctx.fillStyle='#1b2921';ctx.fillRect(0,0,480,300);ctx.imageSmoothingEnabled=false;let faces=[];
+for(const p of parts){let [x0,x1]=[p.x-p.w/2,p.x+p.w/2],[y0,y1]=[p.y-p.h/2,p.y+p.h/2],[z0,z1]=[p.z-p.d/2,p.z+p.d/2];let v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(const [ids,shade,visible] of [[[0,1,2,3],.86,cos<0],[[4,5,6,7],.9,cos>=0],[[0,4,7,3],.72,sin<0],[[1,5,6,2],.76,sin>=0],[[3,2,6,7],1,true]]){if(!visible)continue;let q=ids.map(i=>project(v[i]));faces.push({q,shade,mat:p.mat,depth:q.reduce((s,p)=>s+p[2],0)/4});}}
+faces.sort((a,b)=>a.depth-b.depth);for(const f of faces){let [a,b,c,d]=f.q;ctx.save();ctx.setTransform((b[0]-a[0])/64,(b[1]-a[1])/64,(d[0]-a[0])/64,(d[1]-a[1])/64,a[0],a[1]);ctx.imageSmoothingEnabled=false;ctx.drawImage(cache[f.mat],0,0,64,64);ctx.fillStyle='rgba(0,0,0,'+(1-f.shade)+')';ctx.fillRect(0,0,64,64);ctx.restore();}
+$('detail').textContent=m.label+' • '+m.parts.length+' component boxes • '+m.dim.join(' × ')+' m';$('note').textContent=m.note;}
+render();</script></body></html>
