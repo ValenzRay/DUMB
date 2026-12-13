@@ -179,3 +179,6 @@ Ray approves Option A fictional military security floor seal: traditional eagle/
 
 ## 41. Streamlined furnishing workflow (Dec 13, 2026)
 Ray directs skipping repeat concept review for remaining B2 departments since the original environmental concepts are already approved. Proceed directly to production asset viewer based on approved sections 25–30, then integrate after asset approval and obtain first-person review. Preserve existing approvals and deferred signage/decal pass. NW medical reception/examination/supply closet asset review D06.2E.3B next; no new concept approval prerequisite. Checkpoint furnishing review comments limited to deferred signage; no explicit formal closure of D06.2E.2C recorded, retain current integrated checkpoint unchanged.
+
+## 42. D06.2E.3B — NW medical furnishing assets APPROVED (Dec 13, 2026)
+Ray approves all 20 assets in d062e3b_medical_assets_v1.html (source b2_medical_furnishings_v1.js). User directs continuing to next asset set now, before placement. Batch departmental asset reviews first; retain pending D06.2E.3C integration, and integrate approved assets in later first-person pass(es). Next D06.2E.4B holding ward assets based on approved section 26. No architecture, NPC or gameplay changes.
