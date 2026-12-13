@@ -1,6 +1,6 @@
 # D.U.M.B. — B2 Living Design Baseline
 
-Status: B2 architectural shell approved. D06.2E.2A arrival/security furnishing concepts approved; D06.2E.2B asset review underway. Furnishing placement, environmental storytelling, animation and gameplay pending.
+Status: B2 architectural shell approved. Arrival/security concepts and 17 furnishing assets D06.2E.2B approved; D06.2E.2C integration review pending. Other furnishing, environmental storytelling, animation and gameplay pending.
 
 ## 1. Floor identity
 B2 is a transitional medical intake, evaluation, triage and patient preparation floor within a military-secured underground installation. It bridges the administrative B1 and deeper genetic-horror levels. No large gene accelerators or elaborate experimental machinery at this stage. Cold concrete, pale green institutional walls, exposed conduits, reinforced security doors, medical reception, staff records and computers, and evidence of a containment failure. Dead armed guards establish the military presence. Preserve the retro Classic 64 presentation.
@@ -170,3 +170,6 @@ Ray reviewed D06.2E.1C-R2 and approves the revised ceilings and full architectur
 
 ## 38. D06.2E.2A — Arrival/security furnishings concepts APPROVED (Dec 13, 2026)
 Ray directs progression to asset viewer. Three-stage workflow per department: A concepts, B rotatable asset review, C integrated first-person room review. Checkpoint furnishings: substantial L-shaped sage steel processing counter with gray laminate, reinforced booth with visible interior and steel-framed glass, six CRT surveillance displays, equipment lockers, recognizable ammunition cabinet, olive military supply case, desktop CRT/keyboard, ID scanner, access keypad, swivel chair, telephone, forms/clipboard, wall clock, directional signage, elevator status panel, emergency communication, wall utility cabinet and extinguisher. Maintain clear combat space and sparse arrival approach. Reuse B1 assets where suitable; first-pass stand-ins acceptable for review if reuse not yet verified. Intact assets first; damage, bodies, weapon pickup, live camera feeds and encounter scripting deferred. No architecture/progression changes. No in-world facility name or D.U.M.B. branding.
+
+## 39. D06.2E.2B — Security checkpoint asset collection v1 APPROVED (Dec 13, 2026)
+Ray approves all 17 individually inspected furnishing models in d062e2b_security_assets_v1.html; reusable source b2_security_furnishings_v1.js. Proceed to D06.2E.2C placement in existing approved arrival/security shell, clear encounter space and path to briefing, intact furnishings only, static surveillance, no bodies/damage/pistol/AI/interactive cabinet yet. B1-compatible stand-ins remain approved for this stage. Maintain developer map, room legend and dual joysticks.
