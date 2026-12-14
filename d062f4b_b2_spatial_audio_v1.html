@@ -1071,7 +1071,7 @@ const B2Acoustics=(()=>{
  for(const p of unstableFixtures)add('lamp',p.room,p.x,p.z,p.room===ward?6.4:5.2,.70,p);
  const damaged=damagedFixtures.find(p=>p.state==='flicker');if(damaged)add('lamp',damaged.room,damaged.x,damaged.z,5,.64,null);
  add('crt',security,14.10,62.25,5.5,.29); // CRT hiss attenuated ~11 dB from standalone audition.
- for(const [room,x,z] of [[exam,15.1,21.7],[obs,35.5,46.2],[prep,31.8,33.3]])add('medical',room,x,z,5.4,.70);
+ for(const [room,x,z] of [[exam,12.70,20.35],[obs,36.15,45.65]])add('medical',room,x,z,5.4,.70);
  for(const [room,x,z] of [[main,25.2,28],[main,50.4,40],[approach,17.8,76],[loading,56,66],[cargo,74.2,68]])add('metal',room,x,z,room===cargo?25:13,room===cargo?1:.65);
  add('shaft',cargo,74.2,68,30,1);
  const rnd=rng(612412);
@@ -1088,7 +1088,7 @@ const B2Acoustics=(()=>{
   noiseBuffer=noise(4,883);wideBuffer=noise(3.4,1942);ambGain=gain(0);ambLow=filt('lowpass',650);ambLow.connect(ambGain);ambGain.connect(master);ambGain.connect(send);
   loopNoise(noiseBuffer,'lowpass',180,.11,ambLow);loopNoise(wideBuffer,'lowpass',630,.023,ambLow);osc(48,.015,ambLow);osc(73,.011,ambLow);
  }
- async function unlock(){try{init();if(ctx.state!=='running')await ctx.resume();started=ctx.state==='running';if(started){document.removeEventListener('touchstart',unlock,true);document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('keydown',unlock,true);}}catch(e){console.warn('B2 audio unlock:',e)}}
+ async function unlock(){try{init();if(ctx.state!=='running')await ctx.resume();started=ctx.state==='running';if(started){/* Keep gesture fallback for iOS interruptions and resumed tabs. */}}catch(e){console.warn('B2 audio unlock:',e)}}
  document.addEventListener('touchstart',unlock,{capture:true,passive:true});document.addEventListener('pointerdown',unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){started=false;ctx.suspend().catch(()=>{});}else{ctx.resume().then(()=>{started=ctx.state==='running'}).catch(()=>{});}});
  function occlusion(x,z,s){let dx=s.x-x,dz=s.z-z,len=Math.hypot(dx,dz),walls=0,closed=0,was=false;
