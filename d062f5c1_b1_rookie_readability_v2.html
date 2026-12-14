@@ -1416,9 +1416,9 @@ return {begin,register,mark,draw,objects,ids,z,id:key=>map.get(key)||0};}
 return {create,style};})();
 
 const b1Cue=RookieCue.create(W,H),b1CueCanvas=document.getElementById('rookieCue'),b1CueCtx=b1CueCanvas.getContext('2d'),b1CueImage=b1CueCtx.createImageData(W,H),b1CuePrompt=document.getElementById('rookiePrompt');b1CueCanvas.width=W;b1CueCanvas.height=H;
-function b1CueKey(b,mat,face){if(b.terminalId&&mat==='activeCRT')return [b.terminalId,'terminal'];if(mat.startsWith('doc_'))return [mat,'document'];if(['memo','schedule','codeNote'].includes(mat))return [b,'document'];if(b.door)return [b.door,'control'];if(b.securityId)return [b.securityId,'control'];if(b.liftAction)return [b.liftAction,'control'];return null;}
+function b1CueKey(b,mat,face){if(b.terminalId&&mat==='activeCRT')return [b.terminalId,'terminal'];if(mat.startsWith('doc_'))return [mat,'document'];if(['memo','codeNote'].includes(mat))return [b,'document'];if(b.door)return [b.door,'control'];if(b.securityId)return [b.securityId,'control'];if(b.liftAction)return [b.liftAction,'control'];return null;}
 function b1CueFaceIds(b){const d=Math.hypot((b.lo[0]+b.hi[0])/2-player.x,(b.lo[1]+b.hi[1])/2-player.y)*METERS_PER_UNIT;return Array.from({length:8},(_,i)=>{const m=b.faces?.[i]||b.mat||'',p=b1CueKey(b,m,i);return p?b1Cue.register(p[0],p[1],d,b):0;});}
-function b1CueFocus(t){if(!t)return 0;const b=t.b,k=t.key;if(k==='terminal')return b1Cue.id(b.terminalId);if(k.startsWith('doc_'))return b1Cue.id(k);if(['memo','schedule','codeNote'].includes(k))return b1Cue.id(b);if(b.door)return b1Cue.id(b.door);if(b.securityId)return b1Cue.id(b.securityId);if(b.liftAction)return b1Cue.id(b.liftAction);return 0;}
+function b1CueFocus(t){if(!t)return 0;const b=t.b,k=t.key;if(k==='terminal')return b1Cue.id(b.terminalId);if(k.startsWith('doc_'))return b1Cue.id(k);if(['memo','codeNote'].includes(k))return b1Cue.id(b);if(b.door)return b1Cue.id(b.door);if(b.securityId)return b1Cue.id(b.securityId);if(b.liftAction)return b1Cue.id(b.liftAction);return 0;}
 let b1CueLast=-Infinity,b1CueLastFocus=0,b1CueSince=0,b1CueVisible=false;
 function b1CueRefresh(now,force=false){let allowed=releaseDifficulty==='rookie'&&currentLevel===1&&canAct()&&!reveal;let t=allowed?aimTarget:null,id=allowed?b1CueFocus(t):0;if(id!==b1CueLastFocus){b1CueLastFocus=id;b1CueSince=now;}if(!force&&now-b1CueLast<45&&allowed===b1CueVisible)return;b1CueLast=now;b1CueVisible=allowed;
 if(!allowed){b1CuePrompt.hidden=true;b1CueImage.data.fill(0);}else{let focus=now-b1CueSince>=120?id:0,r=b1Cue.draw(depth,focus,METERS_PER_UNIT);b1CueImage.data.set(r.out);b1CuePrompt.hidden=!(focus&&r.seen[focus]);if(!b1CuePrompt.hidden){let o=b1Cue.objects[focus];b1CuePrompt.textContent=o.type==='document'?'READ':o.type==='terminal'?'USE TERMINAL':t.key==='doorLeaf'?(t.b.door?.target?'CLOSE':'OPEN'):'USE';}}
@@ -2081,7 +2081,7 @@ const interactionRules=[
  {id:'door',physical:true,match:k=>k==='doorLeaf',range:1.2,action:t=>toggleDoor(t.b.door)},
  {id:'document',match:k=>k.startsWith('doc_'),range:1.4,action:t=>openInspect(t.key,t.b,t.h.face)},
  {id:'sign',match:k=>k.startsWith('sign_'),range:1.4,action:t=>openInspect(t.key,t.b,t.h.face)},
- {id:'paper',match:k=>['memo','schedule','codeNote','receptionSign'].includes(k),range:1.2,action:t=>openInspect(t.key,t.b,t.h.face)}
+ {id:'paper',match:k=>['memo','codeNote','receptionSign'].includes(k),range:1.2,action:t=>openInspect(t.key,t.b,t.h.face)}
 ];
 function classifyInteraction(key,distance,rules=interactionRules){
  const rule=rules.find(r=>r.match(key));
