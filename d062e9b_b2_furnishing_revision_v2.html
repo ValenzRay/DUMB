@@ -559,8 +559,8 @@ P(S,'locker_bench',8.3,46.7,1);P(S,'locker_bench',8.3,49.2,1);P(S,'coat_hooks',9
 for(let x of [12.2,13.6]){P(S,'sink',x,43.82,0);P(S,'restroom_mirror',x,43.50,0,1.2,false);}
 for(let x of [14.1,15.65]){P(S,'restroom_stall',x,50.8,2);P(S,'toilet',x,51.18,2);}
 // Refuge x18.2..23.8 z43.4..51.8.
-P(S,'refuge_counter',19.65,43.83,0);P(S,'coffee_maker',19.2,43.83,0,.96,false);P(S,'mugs',20.18,43.83,0,.96,false);P(S,'refrigerator',23.32,50.7,3);
-P(S,'refuge_table',20.0,49.1);P(S,'refuge_chair',20.0,48.15,0);P(S,'refuge_chair',20.0,50.05,2);P(S,'refuge_supplies',18.85,45.25);P(S,'clock',22.0,51.70,2,2.0,false);
+P(S,'refuge_counter',18.66,46.6,1);P(S,'coffee_maker',18.66,47.05,1,.96,false);P(S,'mugs',18.66,46.07,1,.96,false);P(S,'refrigerator',23.32,50.7,3);
+P(S,'refuge_table',20.0,49.1);P(S,'refuge_chair',20.0,48.15,0);P(S,'refuge_chair',20.0,50.05,2);P(S,'refuge_supplies',18.86,51.18);P(S,'clock',22.0,51.70,2,2.0,false);
 // Prep x28..36.4 z30.8..42.0.
 P(Pr,'prep_gurney',30.0,34.4);P(Pr,'prep_gurney',34.4,38.9);P(Pr,'prep_counter',29.3,31.30);P(Pr,'gown_id',29.3,31.35,0,.99,false);
 P(Pr,'sink',28.45,39.65,1);P(Pr,'glass_cabinet',35.95,32.3,3);P(Pr,'exam_lamp',33.4,37.6);P(Pr,'iv_stand',30.8,33.5);P(Pr,'instrument_tray',29.6,31.25,0,.99,false);
@@ -606,13 +606,13 @@ for(let z=0;z<H;z++)for(let x=0;x<W;x++){
 // Door leaves swing into the connector, away from furnished rooms. Wide thresholds use two leaves.
 // Cargo and elevator doors slide into side pockets; all doors initially closed/unlocked.
 function leaves(D,amount=D.amount){let count=D.width>1.65?2:1,w=D.width/count,ar=[];
- for(let k=0;k<count;k++){let side=count===1?-1:k===0?-1:1;let hinge=side*D.width/2,theta=(D.kind==='cargo'||D.kind==='elevator')?0:amount*Math.PI*.5;
- let slide=(D.kind==='cargo'||D.kind==='elevator')?side*w*amount:0;
+ for(let k=0;k<count;k++){let side=count===1?-1:k===0?-1:1;let hinge=side*D.width/2,theta=(D.kind==='cargo'||D.kind==='elevator'||(D.kind==='security'&&D.width>3.5))?0:amount*Math.PI*.5;
+ let slide=(D.kind==='cargo'||D.kind==='elevator'||(D.kind==='security'&&D.width>3.5))?side*w*amount:0;
  let A=[hinge+slide,0],B=[hinge-side*w*Math.cos(theta)+slide,-w*Math.sin(theta)];
  ar.push({A,B,w,side});
  }return ar}
 function doorBlocked(x,z){let mx=x*CELL,mz=z*CELL;return levelDoors.some(D=>{if(Math.hypot(mx-D.x,mz-D.z)>D.width+1)return false;let u=(mx-D.x)*(-D.dz)+(mz-D.z)*D.dx,v=(mx-D.x)*D.dx+(mz-D.z)*D.dz;
- if(D.kind==='cargo'||D.kind==='elevator'){return Math.abs(v)<.10&&Math.abs(u)<D.width/2+.08&&Math.abs(u)>D.width*D.amount/2-.04;}
+ if(D.kind==='cargo'||D.kind==='elevator'||(D.kind==='security'&&D.width>3.5)){return Math.abs(v)<.10&&Math.abs(u)<D.width/2+.08&&Math.abs(u)>D.width*D.amount/2-.04;}
  for(let l of leaves(D)){let [a,b]=[l.A,l.B],vx=b[0]-a[0],vy=b[1]-a[1],t=clamp(((u-a[0])*vx+(v-a[1])*vy)/(vx*vx+vy*vy),0,1);if(Math.hypot(u-a[0]-t*vx,v-a[1]-t*vy)<.095)return true;}return false;})}
 function nearbyDoor(){let mx=px*CELL,mz=pz*CELL,ca=Math.cos(ang),sa=Math.sin(ang),best=null;for(let D of levelDoors){let x=D.x-mx,z=D.z-mz,L=Math.hypot(x,z),front=(x*ca+z*sa)/Math.max(.01,L);if(L<2.7&&front>.12&&(!best||L<best.L))best={D,L};}return best?.D||null;}
 function useDoor(){let D=nearbyDoor();if(!D)return false;if(D.target&&Math.abs((px*CELL-D.x)*D.dx+(pz*CELL-D.z)*D.dz)<.65)return false;D.target=D.target?0:1;return true}
@@ -620,7 +620,7 @@ function stepDoors(dt){let changed=false;for(let D of levelDoors){let a=D.amount
 function doorFaces(){let arr=[];function db(D,l,u,y,v,w,h,d,mat,glass=false){let a=l.A,b=l.B,tx=(b[0]-a[0])/l.w,tz=(b[1]-a[1])/l.w;
  function W(X,Y,Z){let U=a[0]+tx*X-tz*Z,V=a[1]+tz*X+tx*Z;return {x:D.x-U*D.dz+V*D.dx,y:Y,z:D.z+U*D.dx+V*D.dz,u:0,v:0}}
  let X=u-w/2,Y=y-h/2,Z=v-d/2,X1=u+w/2,Y1=y+h/2,Z1=v+d/2,vs=[[X,Y,Z],[X1,Y,Z],[X1,Y1,Z],[X,Y1,Z],[X,Y,Z1],[X1,Y,Z1],[X1,Y1,Z1],[X,Y1,Z1]].map(a=>W(...a));for(let [ids,shade] of [[[0,1,2,3],.87],[[4,5,6,7],.94],[[0,4,7,3],.83],[[1,5,6,2],.88],[[3,2,6,7],1],[[0,1,5,4],.78]]){let uv=[[0,.999],[.999,.999],[.999,0],[0,0]];arr.push({verts:ids.map((k,i)=>({...vs[k],u:uv[i][0],v:uv[i][1]})),mat,shade,x:D.x,z:D.z,glass});}}
- for(let D of levelDoors){if(Math.hypot(D.x-px*CELL,D.z-pz*CELL)>35)continue;for(let l of leaves(D)){let w=l.w-.018,h=D.height-.02,mat=D.kind==='medical'||D.kind==='standard'?'paint_sage':'steel';let slide=D.kind==='cargo'||D.kind==='elevator';if(slide&&D.amount>.995)continue;
+ for(let D of levelDoors){if(Math.hypot(D.x-px*CELL,D.z-pz*CELL)>35)continue;for(let l of leaves(D)){let w=l.w-.018,h=D.height-.02,mat=D.kind==='medical'||D.kind==='standard'?'paint_sage':'steel';let slide=D.kind==='cargo'||D.kind==='elevator'||(D.kind==='security'&&D.width>3.5);if(slide&&D.amount>.995)continue;
  if(D.kind==='medical'){let winW=Math.min(.44,w*.45),lo=h*.52,hi=h*.82;db(D,l,w/2,lo/2,0,w,lo,.10,mat);db(D,l,w/2,(hi+h)/2,0,w,h-hi,.10,mat);for(let sign of [-1,1])db(D,l,w/2+sign*(w+winW)/4,(lo+hi)/2,0,(w-winW)/2,hi-lo,.10,mat);db(D,l,w/2,(lo+hi)/2,0,winW,hi-lo,.055,'sec_glass',true);for(let yy of [lo,hi])db(D,l,w/2,yy,0,winW+.04,.045,.13,'steel');}
  else{db(D,l,w/2,h/2,0,w,h,.13,mat);if(D.kind==='cargo'){for(let yy of [.35,1.15,2.15,3.15])db(D,l,w/2,yy,0,w,.12,.17,yy===.35?'hazard':'steel_brushed');}else if(D.kind==='security'||D.kind==='elevator'){for(let yy of [.20,h-.22])db(D,l,w/2,yy,0,w-.05,.14,.17,'steel_brushed');}}
  if(!slide)for(let side of [-1,1])db(D,l,w-.15,1.05,side*.08,.085,.18,.065,'steel_brushed');
