@@ -1,5 +1,5 @@
 # D06.2F.5B.1 — Narrative timeline and patient identities
-Status: PROPOSED for Ray's review, not locked canon. No gameplay edits. Date of draft: 2026-12-14.
+Status: Timeline and hostile patient identities APPROVED by Ray Dec 14, 2026. Restrained survivor must be a woman; proposed revised name pending review. No gameplay edits. Date of draft: 2026-12-14.
 Sources: dumb_b1_release.html (terminalRecords, memoArtwork, narrativeDocuments), b1_dialogue_d042d2.js, B2_DESIGN_BASELINE.md sections 15, 19–21, 26, 51, 59, prior approved character concept descriptions.
 
 ## Timeline
@@ -17,9 +17,12 @@ Program name: Accelerated Development Program. Visiting research personnel remai
 | 06 elongated limbs | 036 | Aaron Bell, 25, college student | Volunteer, misled about medical trial | Unusual limb growth; roaming |
 | 07 early-stage | 037 | Joseph Reyes, 31, grocery clerk | Abducted; involuntary transfer | Still requests discharge; roaming |
 | 08 specialized psychic | 031 | Michael Sloane, 42, telephone repair technician | Abducted; involuntary transfer | Heard sleeping patients without speech; storage |
-| Restrained survivor | 038 | Nathan Ellis, 27, hotel maintenance worker | Abducted; no procedure documented | Not mutated; genuinely nonhostile; optional rescue |
+| Restrained survivor | 038 | Natalie Ellis, 27, hotel maintenance worker (proposed name) | Abducted; no procedure documented | Woman; not mutated; genuinely nonhostile; optional rescue |
 | B1 escapee | 023 | Identity withheld in B2, provisional | Incomplete record | Transfer status unaccounted for; avoid confirming B1 identity early |
 | Cargo boss | restricted transfer file | Identity withheld | Unknown | Do not disclose boss appearance or scripted scientist death in readable records |
 
 Roster discrepancy: prior eight pre-boss (1 checkpoint, 2 assigned ward, 4 unrestricted roamers, 1 storage); later user says three ward enemies. Proposal: one of four roamers (03) starts in ward; 2 assigned + 1 initial roamer, still eight distinct hostiles, exact trigger/behavior pending. If user wants three ward-specific plus four independent roamers, revise population to nine pre-boss. Ward clue completion should not depend on an escaped roaming enemy.
 Eight charts proposal: 01,02,03,04,05,06,08, survivor. 07 intake and transfer terminal records, B1 escapee and boss limited entries; all eight B2 hostile identities can be reflected in intake terminal and records. Subject numbers not sequential by model; cohort numbers predate B2 incident and avoid treating mutation as a universal linear progression. No mandatory reading; no enemy or friendly identity HUD labels or new wristband artwork yet. Nurse and scientist names/dialogue separate review; Frank's private history not disclosed. Review before actual 26-object writing pass.
+
+## Approval and survivor revision (Dec 14, 2026)
+Ray approves the corrected timeline and all proposed patient identities except the restrained survivor, who must be a woman. Proposed Natalie Ellis retains subject 038, age 27, occupation and involuntary intake/no procedure status; name remains pending review. Update survivor model, rig/bed restraint fit, pronouns, voice casting and any recordings as needed before integration. Preserve optional rescue, clue independent of rescue, genuine nonhostility, safe retreat and Frank's existing planned line. No gameplay, model or audio changes in this commit. The ward enemy allocation proposal is still separate from narrative approval.
