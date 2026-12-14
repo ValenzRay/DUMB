@@ -238,3 +238,6 @@ Ray approves the proposed environmental storytelling direction, including humani
 
 ## 60. Canonical game date reconfirmed (Dec 14, 2026)
 Ray explicitly reconfirms October 17, 1997 as the game date already established by the approved cinematic intro (Frank arrives at Denver International Airport and performs the access procedure). June 12, 1997 is the historical B1 emergency elevator memo, issued months earlier. Reject June 19 proposed date. All new B2 documents and terminal records must respect this anchor, and preserve existing B1 incident-log timestamps. Proposed incident chronology and patient identities remain under review in B2_NARRATIVE_TIMELINE_DRAFT.md; no gameplay changes.
+
+## 61. D06.2F.5B.1 — Timeline and patient identity approval (Dec 14, 2026)
+Ray approves corrected timeline and all patient identities except restrained survivor, explicitly directed to be a woman. Subject 038 remains the genuinely unmutated, nonhostile optional rescue; proposed Natalie Ellis, age 27, hotel maintenance worker, pending name review. Preserve independent Lock 02 eyewitness clue and retreat to refuge. Adjust character model, restraint fitting, voice and pronouns in later NPC production; verify prior audio before reuse. No gameplay changed. Next terminal writing D06.2F.5B.2 after revised identity review.
