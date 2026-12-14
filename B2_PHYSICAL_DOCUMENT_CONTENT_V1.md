@@ -1,5 +1,5 @@
 # D06.2F.5B.3 — Physical document content v1
-Status: Written content APPROVED by Ray Dec 14, 2026; visual artwork review pending due to GitHub Pages 404. All text fictional. 8 charts, 5 memos, 4 reports, 3 notes. Canonical date 10/17/97; approved terminal files unchanged. Natalie Ellis remains proposed name from prior step; female survivor locked. Bed numbers are proposed locations, not finalized enemy spawns. Placement coordinates in meters, approximate; collision and inspection reach pending. All readable objects optional, no premature boss/visitor/origin/final-goal reveal. Actual paper artwork drawn by b2_narrative_documents_v1.js using B1 432x558 inspection canvas convention, later mapped onto world props. No gameplay changes.
+Status: Written content and proposed artwork appearance APPROVED by Ray Dec 14, 2026, subject to matching B1 in-game document presentation. All text fictional. 8 charts, 5 memos, 4 reports, 3 notes. Canonical date 10/17/97; approved terminal files unchanged. Natalie Ellis remains proposed name from prior step; female survivor locked. Bed numbers are proposed locations, not finalized enemy spawns. Placement coordinates in meters, approximate; collision and inspection reach pending. All readable objects optional, no premature boss/visitor/origin/final-goal reveal. Actual paper artwork drawn by b2_narrative_documents_v1.js using B1 432x558 inspection canvas convention, later mapped onto world props. No gameplay changes.
 
 ## C01 — PATIENT CHART / 024
 10/15/97 | Daniel Mercer, 38 | Auto mechanic
@@ -49,7 +49,7 @@ Replacement requested.
 ## C04 — PATIENT CHART / 033
 10/16/97 | Martin Voss, 46 | Bus driver
 
-Placement: Ward bed 6 / existing chart holder (30.0, 19.62)
+Placement: Ward bed 6 / fallen chart outside curtain (30.15, 18.25)
 
 Admission: involuntary transfer.
 
@@ -79,7 +79,7 @@ Request declined by attending staff.
 ## C06 — PATIENT CHART / 036
 10/16/97 | Aaron Bell, 25 | College student
 
-Placement: Ward bed 10 / existing chart holder (45.0, 19.62)
+Placement: Ward bed 10 / fallen chart outside curtain (45.10, 18.25)
 
 Admission: volunteer.
 
@@ -213,7 +213,7 @@ Further evaluation pending.
 ## R03 — COGNITIVE RETENTION TEST
 10/09/97 | MEDICAL SERVICES / RESEARCH COPY
 
-Placement: Observation room / added clipboard on counter (41.92, 53.86)
+Placement: Observation room / additional sheet on counter (41.75, 53.77)
 
 Subjects were asked to recall ordinary details of their lives before admission.
 
