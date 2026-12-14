@@ -927,7 +927,7 @@ for(let row=0;row<2;row++)for(let i=0;i<5;i++){let x=30.0+i*3.75,z=row?20.70:7.2
  if(i===1||i===3)P(Wd,'overbed_tray',x+(row?-.56:.56),z+(row?-.16:.16),turn);
 }
 // Staff offices x5.6..22.4 z30.8..42.0. Perimeter and grouped desks, clear center.
-for(let [x,z,t] of [[8.2,32,0],[11.3,32,0],[16,32,0],[19.4,32,0],[8.2,40.4,2],[12.1,40.4,2]]){P(S,'staff_desk',x,z,t);P(S,'workstation',x,z,t===0?2:0,.78,false);P(S,'chair',x,z+(t===0?.95:-.95),t===0?2:0);P(S,'paperwork',x+.42,z,t,.78,false);}
+for(let [x,z,t] of [[8.2,32,0],[11.3,32,0],[16,32,0],[19.4,32,0],[8.2,40.4,2],[12.1,40.4,2]]){P(S,'staff_desk',x,z,t);P(S,'workstation',x,z,t,.78,false);P(S,'chair',x,z+(t===0?.95:-.95),t===0?2:0);P(S,'paperwork',x+.42,z,t,.78,false);}
 P(S,'b1_photo',8.72,32.11,2,.78,false,b1Photo);P(S,'record_forms',15.5,32.17,0,.78,false);
 for(let x of [15.3,16.8,18.3])P(S,'record_shelf',x,41.62,2);P(S,'filing',21.90,34.1,3);P(S,'filing',21.90,35.4,3);
 P(S,'partition',13.8,32.3,1);P(S,'partition',17.7,32.3,1);P(S,'lock02',5.70,39.1,1,1.12,false);P(S,'clock',17.6,30.91,0,2.3,false);
@@ -951,7 +951,7 @@ for(let [x,z] of [[30.6,46.0],[35.1,46.0],[40.1,46.0]]){P(Pr,'treatment_couch',x
 P(Pr,'prep_counter',41.7,54.0,2);P(Pr,'bp_equipment',41.4,54.0,2,.99,false);P(Pr,'neurology_records',42.15,54.0,2,.99,false);P(Pr,'glass_cabinet',44.38,51.7,3);P(Pr,'sink',28.43,52.8,1);
 // Scientist x39.2..47.6 z61.6..70; briefing x21..37.8. Panel on chamber approach wall, window later aperture.
 P(Sc,'sci_interlocks',37.62,68.45,3,1.22,false);P(Sc,'sci_intercom',37.64,69.35,3,1.18,false);
-P(Sc,'staff_desk',42.0,62.3,0);P(Sc,'workstation',42.0,62.3,2,.78,false);P(Sc,'phone',41.45,62.3,2,.78,false);P(Sc,'communications',42.55,62.3,2,.78,false);P(Sc,'chair',42,63.3,2);
+P(Sc,'staff_desk',42.0,62.3,0);P(Sc,'workstation',42.0,62.3,0,.78,false);P(Sc,'phone',41.45,62.3,2,.78,false);P(Sc,'communications',42.55,62.3,2,.78,false);P(Sc,'chair',42,63.3,2);
 P(Sc,'analysis_bench',44.75,63.15,0);P(Sc,'optical_scope',44.25,63.15,0,.94,false);P(Sc,'medical_monitor_error',45.20,63.15,0,.94,false);
 P(Sc,'record_shelf',45.1,62.05);P(Sc,'physio_chart',44.2,61.70,0,1.43,false);P(Sc,'facility_schematic',46.7,69.88,2,1.4,false);
 P(Sc,'lab_coat',40.5,69.84,2,.6,false);P(Sc,'refuge_chair',40.6,64.25,1);P(Sc,'refuge_food',42.45,62.55,0,.78,false);P(Sc,'record_forms',41.85,62.57,0,.78,false);
@@ -1348,9 +1348,9 @@ function deskPaper(id,x,z){nDocFace(id,nInstance('paperwork',x,z),clipboard,4);}
 deskPaper('C01',10.15,8.0);
 nDocFace('C02',nInstance('chart_holder',33.75,8.33),chart,1);
 nPaper('C03',41.25,8.65,.034,.25);
-nDocFace('C04',nInstance('chart_holder',30,19.62),chart,1);
+nPaper('C04',30.15,18.25,.035,.24);
 deskPaper('C05',18.45,18.70);
-nDocFace('C06',nInstance('chart_holder',45,19.62),chart,1);
+nPaper('C06',45.10,18.25,.035,-.15);
 nDocFace('C07',nInstance('neurology_records',42.15,54),folder,4);
 nDocFace('C08',nInstance('chart_holder',41.25,19.62),chart,1);
 deskPaper('M01',11.72,32);
@@ -1444,9 +1444,9 @@ let signReading=false;
 let activeTerminal=null,terminalPage=-1;
 function readDocument(A){const source=narrativeArtwork.get(A.meta);if(!source)return false;let box=document.getElementById('signRead'),c=document.getElementById('signArtwork');c.width=source.width;c.height=source.height;c.getContext('2d').drawImage(source,0,0);const aspect=c.width/c.height;c.style.aspectRatio=c.width+' / '+c.height;c.style.width='min(88vw, '+(84*aspect)+'vh)';c.style.height='min(84vh, '+(88/aspect)+'vw)';c.style.imageRendering='pixelated';c.style.background='transparent';c.setAttribute('aria-label',B2NarrativeDocuments.documents.find(d=>d.id===A.meta).title);box.hidden=false;signReading=true;resetSticks();return true;}
 function refreshTerminal(){const t=B2TerminalRecords[activeTerminal];if(!t)return;document.getElementById('terminalTitle').textContent='B2 / '+t.title;let text=document.getElementById('terminalText');text.textContent=terminalPage<0?'SELECT OPTION:\n\n'+t.files.map((f,i)=>'['+(i+1)+'] '+f[0]).join('\n\n')+'\n\n[0] LOG OFF':t.files[terminalPage][0]+'\n--------------------------------\n\n'+t.files[terminalPage][1];text.scrollTop=0;for(let i=1;i<=3;i++)document.getElementById('term'+i).textContent='['+i+'] '+t.files[i-1][0];document.getElementById('term0').textContent=terminalPage<0?'[0] LOG OFF':'[0] BACK';}
-function openTerminal(A){activeTerminal=A.meta;terminalPage=-1;resetSticks();document.getElementById('terminalPanel').style.display='flex';refreshTerminal();return true;}
+function openTerminal(A){activeTerminal=A.meta;terminalPage=-1;resetSticks();B2Acoustics.terminalKeys(5);document.getElementById('terminalPanel').style.display='flex';refreshTerminal();return true;}
 function closeTerminal(){activeTerminal=null;terminalPage=-1;document.getElementById('terminalPanel').style.display='none';resetSticks();}
-function terminalInput(n){if(activeTerminal===null)return false;if(n===0){if(terminalPage<0){closeTerminal();return true;}terminalPage=-1;}else if(n>=1&&n<=3)terminalPage=n-1;else return false;refreshTerminal();return true;}
+function terminalInput(n){if(activeTerminal===null)return false;B2Acoustics.terminalKeys();if(n===0){if(terminalPage<0){closeTerminal();return true;}terminalPage=-1;}else if(n>=1&&n<=3)terminalPage=n-1;else return false;refreshTerminal();return true;}
 for(let i=0;i<=3;i++)document.getElementById('term'+i).addEventListener('click',()=>terminalInput(i));document.getElementById('terminalExit').addEventListener('click',closeTerminal);
 document.addEventListener('keydown',e=>{if(activeTerminal===null)return;if(e.key==='Escape'){closeTerminal();e.preventDefault();}else if(/^[0-3]$/.test(e.key)){terminalInput(Number(e.key));e.preventDefault();}},true);
 
@@ -1524,7 +1524,17 @@ const B2Acoustics=(()=>{
    else if(s.kind==='crt'||s.kind==='medical'||s.kind==='metal'){if(clock>s.next){pulse(v.input,s.kind,s.kind==='crt'?.025:s.kind==='medical'?.025:.12);s.next=clock+(s.kind==='crt'?4+rnd()*8:s.kind==='medical'?2.1+rnd()*2.3:8+rnd()*16);}}
   }
  }
- return {mix,unlock,occlusion,sources,profiles};
+ let keyboardSeed=0x1997;
+function terminalKeys(count=1){
+ if(!master||!ctx||ctx.state!=='running')return;
+ const c=ctx,sr=24000,rand=()=>{keyboardSeed=(Math.imul(keyboardSeed,1664525)+1013904223)>>>0;return keyboardSeed/4294967296;};
+ const events=[];let at=0;for(let k=0;k<count;k++){events.push({at,release:.045+rand()*.055,weight:.6+rand()*.45,f:510+rand()*290});at+=.11+rand()*.13;}
+ const buf=c.createBuffer(1,Math.ceil(sr*(at+.1)),sr),a=buf.getChannelData(0);
+ for(const e of events){let low=0,mid=0;for(let j=0;j<sr*.15;j++){const i=Math.floor(e.at*sr)+j;if(i>=a.length)break;const t=j/sr,w=rand()*2-1;low=.86*low+.14*w;mid=.52*mid+.48*w;const env=Math.min(1,t*700)*Math.exp(-t*70),q=t-e.release,rel=q>=0?Math.min(1,q*600)*Math.exp(-q*110):0;a[i]+=e.weight*(.38*(mid-low)*env+.18*low*env+.10*Math.sin(2*Math.PI*e.f*t)*Math.exp(-t*125)*Math.min(1,t*700)+.14*(mid-low)*rel);}}
+ const src=c.createBufferSource(),gain=c.createGain();src.buffer=buf;gain.gain.value=.32;src.connect(gain);gain.connect(master);src.onended=()=>{src.disconnect();gain.disconnect();};src.start();
+}
+
+ return {mix,unlock,occlusion,sources,profiles,terminalKeys};
 })();
 
 let last=0;function loop(t){let dt=Math.max(0,Math.min(.05,(t-last)/1000||0));last=t;let prev=[px,pz,ang,pitch];if(!document.hidden){tick(dt);updateInteraction(t);updateHandMotion(px-prev[0],pz-prev[1],ang-prev[2],pitch-prev[3],dt,!!pendingUse||signReading||activeTerminal!==null);let doorChanged=stepDoors(dt);breachClock+=dt;let phase=Math.floor(breachClock*11)%47,flicker=!(phase===14||phase===16||phase===17),lightChanged=flicker!==breachFlickerState;breachFlickerState=flicker;let localChange=advanceUnstable(breachClock);B2Acoustics.mix(dt);if(doorChanged||localChange||(lightChanged&&Math.hypot(px*CELL-10.85,pz*CELL-63.7)<12)||prev.some((v,i)=>v!==[px,pz,ang,pitch][i]))render();else refreshAction();}requestAnimationFrame(loop)}
