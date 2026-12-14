@@ -18,3 +18,7 @@ The V2 gown body is currently a static closed circumferential mesh (10 rows by 2
 - Provide a one-click hosted B1 playtest with model preloaded, not a local GLB selection workflow.
 
 Status: requirements recorded. Rigging, panel deformation, and B1 gameplay verification pending. Do not replace the approved production model until the user approves the retrofit playtest.
+
+## V3 visual review — rejected collapse/gown anatomy
+User correction: V3's added procedural rear hip tubes are unacceptable. Restore the continuous original source mesh (the 768 covered faces removed during the V1 conversion) using the same V2 bind transformations; remove both synthetic rear_hip groups. Fit opaque gown over real anatomy; keep rear seam/ties as cloth geometry. Check shoulder and leg clipping with full body present before acceptance.
+The V3 viewer's simplified head-intact root rotation is also unacceptable as an encounter representation. Reuse the existing `PatientFatalBlocking.sample`, `PatientCollapse.sample` and rupture state from `patient_fatal_d048_voice_v2.js` with the updated rig, maintaining bent knees and loss of tension at rupture, slack limb motion, face-down settled headless remains and delayed natural seam separation. Verify that the visual transition is faithful to approved B1, including the kneeling/buckling read. The previous rig viewer is NOT approved for integration. The original encounter and production model must remain unchanged until a corrected playtest passes.
