@@ -1,5 +1,5 @@
 # D06.2F.5B.2 — Computer terminal content v1
-Status: DRAFT for Ray's creative approval, no gameplay changes. 2026-12-14.
+Status: APPROVED by Ray (Dec 14, 2026), all six terminals / 18 entries. No gameplay changes. 2026-12-14.
 Canonical game date October 17, 1997. B1 incident timestamps preserved. Six existing workstation props, three entries each, 18 entries total. Proposed locations in world meters; final interaction geometry pending. Natalie Ellis retained as provisional name from latest survivor revision; all eight hostile patient identities and timeline approved. Subject 023 link remains implied, not explicit. Scientist terminal available after both locks; no documents disclose visiting personnel identity, material origin, ultimate objectives, boss appearance, or scientist death. File discovery optional; no progression or enemy activation gated by reading. No game title branding in-world. B1 numbered CRT menu and file pages to be reused. The three staff terminal positions are proposed; remaining three non-interactive. Text may need paging/scrolling on mobile. No assets or gameplay modified.
 
 ## Terminal 01 — Checkpoint
