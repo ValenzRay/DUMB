@@ -911,7 +911,7 @@ function installUnstableFixture(room,x,z,kind){
  let diffuser=ceilingAudit.ceilingParts.find(p=>p.id===room&&p.role==='diffuser'&&Math.hypot(p.x-f.x,p.z-f.z)<.02);if(!diffuser)return;
  let selected=faces.filter(a=>a.mat==='fluorescent'&&Math.abs(a.x-diffuser.x)<diffuser.w/2+.03&&Math.abs(a.z-diffuser.z)<diffuser.d/2+.03&&a.verts.every(v=>Math.abs(v.y-diffuser.y)<.06));if(!selected.length)return;
  if(kind==='failed'){wardFailedFixtures.push({room,x:f.x,z:f.z});for(let a of selected)a.mat='breachDeadLamp';return;}
- let i=unstableFixtures.length,R=rng(19021+i*771),p={room,x:f.x,z:f.z,index:i,R,next:room===ward?.5+R()*5:1.5+R()*9,start:-100,duration:.8+R()*.6,loss:0,quant:0};
+ let i=unstableFixtures.length,R=rng(19021+i*771),p={room,x:f.x,z:f.z,index:i,R,next:room===ward?.35+R()*2.8:1.5+R()*9,start:-100,duration:.8+R()*.6,loss:0,quant:0};
  unstableFixtures.push(p);for(let a of selected)a.unstableIndex=i;
 }
 // Selected corridor fixtures only: distinct irregular timing rather than a synchronized effect.
@@ -920,7 +920,7 @@ for(let [x,z] of [[30,8],[38,8],[45,19],[34,19]])installUnstableFixture(ward,x,z
 for(let [x,z] of [[32,14],[43,14],[29.5,11.5],[38,12],[45,10],[39,18]])installUnstableFixture(ward,x,z,'flicker');
 function advanceUnstable(t){let changed=false;
  for(let p of unstableFixtures){
-  if(t>=p.next){p.start=p.next;p.duration=.80+p.R()*.75;p.next=p.start+p.duration+(p.room===ward?1.5+p.R()*5:3.5+p.R()*10);}
+  if(t>=p.next){p.start=p.next;p.duration=.80+p.R()*.75;p.next=p.start+p.duration+(p.room===ward?.9+p.R()*3.2:3.5+p.R()*10);}
   let u=(t-p.start)/p.duration,loss=u>=0&&u<1?(p.room===ward?.96:(.68+.12*Math.sin(p.index*2.1)))*Math.sin(Math.PI*u)**(p.room===ward?.65:1.3):0;
   // Brief power sags rather than rapid high-contrast flashing; no full screen flashes.
   let q=Math.round(loss*6);if(q!==p.quant){p.quant=q;p.loss=q/6;if(Math.hypot(px*CELL-p.x,pz*CELL-p.z)<16)changed=true;}
