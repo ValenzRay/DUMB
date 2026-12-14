@@ -18,7 +18,7 @@ const rigid=n=>[[ids[n],1]],mix=(a,b,t)=>{t=sm(t);return [[ids[a],1-t],[ids[b],t
 function arm(n,y){let m=n==='mutant',e=m?1.125:1.18,w=m?.874:1.032;return blendAt(y,[[w+.012,n+'_wrist'],[w+.085,n+'_elbow'],[e-.068,n+'_elbow'],[e+.068,n+'_shoulder'],[1.42,n+'_shoulder']])}
 function weights(name,p){let [x,y,z]=p,n=x<0?'human':'mutant';
  if(name==='skin_0'){if(y>1.48)return blendAt(y,[[1.48,'chest'],[1.53,'neck'],[1.57,'neck'],[1.62,'head']]);if(y<.75&&Math.abs(x)<.23)return blendAt(y,[[.04,n+'_toes'],[.095,n+'_ankle'],[.16,n+'_ankle'],[.41,n+'_knee'],[.53,n+'_knee'],[.67,n+'_hip'],[.87,'pelvis']]);if(Math.abs(x)<(y>1.28?.145:y>1.12?.14:y>.79?.19:.20)){return blendAt(y,[[.65,n+'_hip'],[.79,n+'_hip'],[.89,'pelvis'],[1.04,'pelvis'],[1.16,'spine'],[1.32,'chest'],[1.49,'chest']])}if(x<-.14&&y<.98){if(y>.925)return rigid('human_wrist');let zc=cl(Math.round((z-.056)/.026),0,3);return blendAt(y,[[.82,'human_tip_'+zc],[.875,'human_tip_'+zc],[.94,'human_finger_'+zc],[.98,'human_wrist']])}return arm(n,y)}
- if(name.startsWith('gown_panel')||name.startsWith('tie_'))return blendAt(y,[[.65,'pelvis'],[1.01,'pelvis'],[1.16,'spine'],[1.31,'chest'],[1.54,'chest']]);
+ if(name.startsWith('gown_panel')||name.startsWith('tie_')){if(y<.90){let a=(1-sm((y-.67)/.23))*.65*sm(Math.abs(x)/.095);return [[ids.pelvis,1-a],[ids[n+'_hip'],a]].filter(q=>q[1]>1e-8)}return blendAt(y,[[.90,'pelvis'],[1.01,'pelvis'],[1.16,'spine'],[1.31,'chest'],[1.54,'chest']]);}
  if(name==='gown_2'||name==='gown_3')return mix('chest',n+'_shoulder',(Math.abs(x)-.12)/.095);
  if(name.startsWith('bracelet'))return rigid('human_wrist');
  if(name.startsWith('rear_hip'))return blendAt(y,[[.655,n+'_hip'],[.73,n+'_hip'],[.84,'pelvis'],[1.04,'pelvis']]);
@@ -35,21 +35,7 @@ function panels(src){let out=[];for(let side of [-1,1]){let P=[],I=[],C=[],meta=
 for(let side of [-1,1])for(let row of [3,6]){let base=Array.from(src.P.slice((row*28+14)*3,(row*28+14)*3+3));let P=[],C=[],I=[0,1,2,1,3,2,2,3,4,3,5,4];for(let k=0;k<3;k++){let x=base[0]+side*(.004+.029*k),y=base[1]-.011*k,z=base[2]-.015-.008*k;for(let q of [-1,1]){P.push(x,y+q*.004,z);C.push(95,119,116)}}let m=mesh('tie_'+side+'_'+row,P,I,C);m.tie={side,j:row};out.push(m)}return out}
 function hips(){let out=[];for(let s of [-1,1]){let P=[],I=[],C=[],rows=[[.655,.085,.025,.072,.058],[.73,.078,.025,.073,.068],[.84,.067,.025,.071,.077],[.91,.065,.025,.069,.079],[.99,.061,.025,.061,.070],[1.04,.052,.02,.053,.056]],n=16;for(let [y,x,z,rx,rz] of rows)for(let k=0;k<n;k++){let a=k/n*2*Math.PI;P.push(s*x+rx*Math.sin(a),y,z+rz*Math.cos(a));C.push(136,125,126)}for(let j=0;j<rows.length-1;j++)for(let k=0;k<n;k++){let a=j*n+k,b=j*n+(k+1)%n;I.push(a,b,a+n,b,b+n,a+n)}out.push(mesh('rear_hip_'+s,P,I,C))}return out}
 
-function restoreBody(raw){
- const skin=raw.find(m=>m.name==='skin_0'),bytes=Uint8Array.from(atob(PatientV4BodyPatch),c=>c.charCodeAt(0));let ix=0;
- function read(){let n=0,shift=0,b;do{if(ix>=bytes.length)throw Error('Body patch truncated');b=bytes[ix++];n|=(b&127)<<shift;shift+=7}while(b&128);return (n>>>1)^-(n&1)}
- let P=Array.from(skin.P),I=Array.from(skin.I),C=Array.from(skin.C),prev=[0,0,0],map=new Map(),ids=[];
- const key=p=>p.map(v=>Math.round(v*10000)).join(',');
- for(let i=0;i<P.length/3;i++)map.set(key(P.slice(i*3,i*3+3)),i);
- for(let i=0;i<421;i++){for(let k=0;k<3;k++)prev[k]+=read();let p=prev.map(v=>v/10000),j=map.get(key(p));if(j===undefined){j=P.length/3;P.push(...p);let tint=2*Math.sin(p[0]*48+p[1]*29);C.push(136+tint,126+tint,128+tint);if(skin.nc===4)C.push(255);map.set(key(p),j)}ids.push(j)}
- let last=0;for(let i=0;i<2304;i++){last+=read();if(last<0||last>=421)throw Error('Bad original body face index');I.push(ids[last])}if(ix!==bytes.length||I.length/3!==3491)throw Error('Source body restore failed');
- // Recompute normals of continuous source skin, sharing coincident vertices across UV seams.
- let N=new Float32Array(P.length),normMap=new Map();for(let i=0;i<I.length;i+=3){let a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,u=sub(P.slice(b,b+3),P.slice(a,a+3)),v=sub(P.slice(c,c+3),P.slice(a,a+3)),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(let z of [a,b,c]){let k=key(P.slice(z,z+3)),r=normMap.get(k)||[0,0,0];for(let j=0;j<3;j++)r[j]+=n[j];normMap.set(k,r)}}
- for(let i=0;i<P.length;i+=3){let n=normMap.get(key(P.slice(i,i+3)))||[0,0,1],l=Math.hypot(...n)||1;for(let k=0;k<3;k++)N[i+k]=n[k]/l}
- Object.assign(skin,{P:Float32Array.from(P),I:Uint32Array.from(I),C:Float32Array.from(C),N});return raw
-}
-
-function init(raw){raw=restoreBody(raw);let ms=raw.flatMap(m=>m.name==='gown_1'?panels(m):[m]);return ms.map(m=>({...m,bindP:Float32Array.from(m.P),bindN:Float32Array.from(m.N),weights:Array.from({length:m.P.length/3},(_,i)=>weights(m.name,Array.from(m.P.slice(i*3,i*3+3))))}))}
+function init(raw){let ms=raw.flatMap(m=>m.name==='gown_1'?panels(m):[m]);return ms.map(m=>({...m,bindP:Float32Array.from(m.P),bindN:Float32Array.from(m.N),weights:Array.from({length:m.P.length/3},(_,i)=>weights(m.name,Array.from(m.P.slice(i*3,i*3+3))))}))}
 function cloth(p,side,j,k,o){let taper=[1,1,1,.86,.51,.20,.025,0,0,0][j],edge=sm((k-5)/9),v=taper*edge*o;p[0]+=side*.105*v;p[2]+=.039*v;p[1]-=.015*v;return p}
 function deform(bound,pose={},growth=0,eye=0){let T=transforms(pose),opening=cl(pose.gownOpening?.[0]||0);return bound.map(m=>{let P=new Float32Array(m.bindP.length),N=new Float32Array(P.length);for(let i=0;i<m.weights.length;i++){let p=Array.from(m.bindP.slice(i*3,i*3+3)),n=Array.from(m.bindN.slice(i*3,i*3+3));if(m.panel){let a=m.panel[i];cloth(p,a.side,a.j,a.k,opening)}if(m.tie)cloth(p,m.tie.side,m.tie.j,14,opening);
  if(m.name==='skin_0'&&p[1]>1.60){let f=sm((p[1]-1.64)/.19),cx=Math.sign(p[0])*.04,cy=1.69,cz=.17,w=(1-sm((Math.abs(p[0]-cx)-.018)/.045))*(1-sm((Math.abs(p[1]-cy)-.015)/.035))*sm((p[2]-.13)/.045);p[0]=cx+(p[0]-cx)*(1+.22*eye*w);p[1]=cy+(p[1]-cy)*(1+.19*eye*w);p[0]*=1+.48*growth*f;p[1]+=.125*growth*f;p[2]+=(p[2]-.065)*.4*growth*f}
