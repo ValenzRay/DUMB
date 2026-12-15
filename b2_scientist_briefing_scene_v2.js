@@ -62,7 +62,7 @@
    if(!ready)return false;
    clock+=dt;const s0=machine.status(),x=px*CELL,z=pz*CELL,inBriefing=get(px,pz)===brief;
    if(!triggered&&inBriefing&&doorDistance(x,z)<=triggerRange)trigger();
-   const p={inBriefing,windowDistance:Math.hypot(x-sciWindow.outerX,z-paneZ),visible:visible(s0,x,z)||(triggered&&inBriefing&&!arrived)};
+   const p={inBriefing,windowDistance:triggered&&!arrived?Math.min(5.4,Math.hypot(x-sciWindow.outerX,z-paneZ)):Math.hypot(x-sciWindow.outerX,z-paneZ),visible:visible(s0,x,z)||(triggered&&inBriefing&&!arrived)};
    const a=machine.tick(dt,p,{audioReady:!!(triggered&&arrived&&buffer&&ac&&ac.state==='running'),audioStarted,audioEnded});
    guide(dt,a);
    if(a.state==='intercom'&&a.age>=.30&&!audioStarted){try{startVoice();}catch(e){setMission('TAP TO ENABLE AUDIO');console.warn(e);}}
