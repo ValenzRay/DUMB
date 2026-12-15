@@ -9,7 +9,8 @@ Updated 2026-12-15. Owner: Ray. This is a living handoff, not a complete design 
 - Assistant handles code, repository edits and handoff. User reviews playtests and makes creative decisions. Keep replies focused on the change, link, and what to test. Never claim a build is tested if not verified.
 - If a new chat is needed, resume from this file rather than asking Ray to repeat prior details. This workflow reduces context overhead but cannot change ChatGPT's platform limits.
 
-## Current checkpoint — B1 V2 true 3D security officer correction; awaiting playtest
+## Current checkpoint — B1 V2 accepted; resume B2 development
+Ray accepted the B1 V2 character integration correction on Dec 15. Treat B1 as approved for now; retain the separate approved playtest and continuous 3D viewer requirement. Next: resume B2 from its existing implementation and verify outstanding tasks before modifying anything. No new gameplay changes in this approval checkpoint.
 V6.2 committed and user playtested: stable silhouette substantially improved and accepted; two action-animation defects remain. Launcher: https://valenzray.github.io/DUMB/playtest_b1_v62_character_integration.html
 Commits: atlas cd982dd3c82522b205f0a17eebbaecc2e41cdbdb; integration c11a1b17c0a6e0d88d64b6832cba4c41964764e3; launcher da0c528b710730c8e11e0d61d2d38b4371633a64.
 Verified underlying V6.1C defect: RGB WebP frames were color-keyed separately and bounding boxes rescaled per frame; scientist instead has geometry-based alpha. V6.2 removes Frank color-key path entirely.
