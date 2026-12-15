@@ -337,7 +337,7 @@ const PatientEncounter=(()=>{
  function start(open){if(started)return false;started=true;seed=(Date.now()>>>0)||1;PatientScene.setEncounter({active:true,visible:true,t:0,motionT:0,animT:0,growth:0,eyes:0,glow:0,burst:0,walking:false,charging:false});open();return true;}
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
  function plan(api,seek){
-  const p=api.player,valid=(x,y)=>api.clear(x,y)&&Math.hypot(x-p.x,y-p.y)>=.31,grid=.25,ix=x=>Math.round(x/grid),pos=i=>i*grid,key=(x,y)=>x+','+y;
+  const p=api.player,valid=(x,y)=>api.clear(x,y)&&(Math.hypot(x-p.x,y-p.y)>=.31||Math.hypot(x-p.x,y-p.y)>Math.hypot(a.x-p.x,a.y-p.y)+.0001),grid=.25,ix=x=>Math.round(x/grid),pos=i=>i*grid,key=(x,y)=>x+','+y;
   const sx=ix(a.x),sy=ix(a.y),q=[[sx,sy]],seen=new Map([[key(sx,sy),null]]);let best=null,score=-Infinity;
   const segment=(x,y,X,Y)=>{const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/.075));for(let i=1;i<=n;i++){const u=i/n;if(!valid(x+(X-x)*u,y+(Y-y)*u))return false;}return true;};
   for(let head=0;head<q.length&&head<4400;head++){
@@ -357,7 +357,7 @@ const PatientEncounter=(()=>{
   const p=api.player,valid=(x,y)=>api.clear(x,y)&&(Math.hypot(x-p.x,y-p.y)>=.31||Math.hypot(x-p.x,y-p.y)>Math.hypot(a.x-p.x,a.y-p.y)+.0001);
   if(!exited){route=[[17.5,19.32]];}
   else{age+=dt;if(seek!==lastSeek||!route.length||age>(seek?1.1:4.0)){route=plan(api,seek);age=0;lastSeek=seek;}}
-  if(!route.length)return false;const [tx,ty]=route[0],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
+  if(!route.length&&exited){const away=Math.atan2(a.y-p.y,a.x-p.x);for(const off of [0,.8,-.8,1.6,-1.6,2.4,-2.4]){const h=away+off,x=a.x+Math.cos(h)*.22,y=a.y+Math.sin(h)*.22;if(valid(x,y)){route=[[x,y]];break;}}}if(!route.length)return false;const [tx,ty]=route[0],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
   if(d<.012){route.shift();return false;}
   const speed=exited?([.52,.50,.46,.42][step])*(.82+.18*Math.sin(animT*4.2)**2+.20*Math.pow(Math.max(0,Math.sin(animT*2.1)),8)):.48;
   const angle=Math.atan2(dy,dx),wobble=exited?.12*Math.sin(animT*5.7):0;
