@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>D.U.M.B. | Security Officer — True 3D V3</title><style>
+*{box-sizing:border-box}body{margin:0;background:#131a17;color:#dce3d6;font:14px monospace;padding:16px;max-width:800px;margin:auto}h1{font-size:20px;margin:0 0 8px}p,small{line-height:1.5;color:#b6c5b7}#stage{position:relative;background:#252e29;touch-action:none;border:1px solid #647464}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#status{position:absolute;top:8px;left:10px;font-size:12px;pointer-events:none}#hint{position:absolute;bottom:8px;right:10px;font-size:11px;pointer-events:none;color:#b6c5b7}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}button{padding:10px 12px;background:#26352b;border:1px solid #687d6b;color:#dce3d6;font:inherit;touch-action:manipulation}button.active{background:#aec49d;color:#152119;font-weight:bold}label{display:flex;gap:6px;align-items:center}input[type=range]{width:130px;accent-color:#aec49d}#error{color:#e9a6a0}a{color:#c5dbb6}</style></head><body>
+<h1>D.U.M.B. / B1 SECURITY OFFICER — TRUE 3D V3</h1><p>Actual V2.3 seated geometry · Classic 64 · continuous perspective orbit</p>
+<div id="stage"><canvas id="view" width="400" height="320"></canvas><div id="status">Loading mesh…</div><div id="hint">DRAG IN ANY DIRECTION TO ORBIT</div></div>
+<div class="controls"><button id="idle" class="active">WOUNDED IDLE</button><button id="talk">DIALOGUE</button><button id="pause">PAUSE</button></div>
+<div class="controls"><button id="front">FRONT</button><button id="side">SIDE</button><button id="player">PLAYER EYE</button><button id="overhead">OVERHEAD</button><button id="reset">RESET</button></div>
+<div class="controls"><label>Yaw <input id="yaw" type="range" min="0" max="360" step="1" value="30"></label><label>Pitch <input id="pitch" type="range" min="-89" max="89" step="1" value="20"></label><label>Zoom <input id="zoom" type="range" min=".75" max="1.5" step=".01" value="1"></label><label><input id="guides" type="checkbox" checked> Floor / wall guides</label></div>
+<p id="error" role="alert"></p><small>This viewer renders the same actual textured triangles and interpolated mesh poses used in B1 V2, with per-pixel depth. It does not use sprites, angle atlases or WebGL. The wire grid shows the real floor and the wall behind the officer; toggle it off for unobstructed inspection. Speaking animation is generic, not phoneme-synced. Original model: Q.SARDOR, CC BY 4.0, modified for D.U.M.B.</small>
+<script src="b1_guard_true3d_v1.js"></script><script>
+(async()=>{
+ const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,frame=ctx.createImageData(W,H),pixels=frame.data,depth=new Float32Array(W*H),bank=await window.B1_GUARD_TRUE3D_READY;
+ let yaw=30,pitch=20,zoom=1,mode='idle',paused=false,elapsed=0,last=performance.now(),lastDraw=-Infinity,dirty=true,drag=null;
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),focal=H*1.65;
+ function render(){
+  const ya=yaw*Math.PI/180,el=pitch*Math.PI/180,cy=Math.cos(ya),sy=Math.sin(ya),ce=Math.cos(el),se=Math.sin(el),dist=2.25/zoom;
+  depth.fill(Infinity);for(let i=0;i<depth.length;i++){pixels[i*4]=36;pixels[i*4+1]=46;pixels[i*4+2]=40;pixels[i*4+3]=255;}
+  function camera(x,y,z){y-=.47;z-=.33;const qx=cy*x-sy*z,qz=sy*x+cy*z,up=ce*y-se*qz,d=dist-(se*y+ce*qz);return [W/2+focal*qx/d,H/2-focal*up/d,d];}
+  function line(a,b,col){const A=camera(...a),B=camera(...b);if(A[2]<.04||B[2]<.04)return;const n=Math.ceil(Math.max(Math.abs(A[0]-B[0]),Math.abs(A[1]-B[1])));for(let j=0;j<=n;j++){const f=j/Math.max(1,n),x=Math.floor(A[0]+(B[0]-A[0])*f),y=Math.floor(A[1]+(B[1]-A[1])*f),z=1/((1-f)/A[2]+f/B[2]);if(x<0||x>=W||y<0||y>=H)continue;let i=y*W+x;if(z>=depth[i])continue;depth[i]=z;pixels.set(col,i*4);}}
+  if($('guides').checked){const col=[65,78,67,255],wall=[78,86,70,255];for(let k=-4;k<=5;k++){let x=k*.2;line([x,0,-.196],[x,0,1.25],col);line([-.8,0,x+.4],[1,0,x+.4],col);}for(let k=0;k<=6;k++){let h=k*.2;line([-.8,h,-.196],[.8,h,-.196],wall);}for(let k=-4;k<=4;k++)line([k*.2,0,-.196],[k*.2,1.2,-.196],wall);}
+  const phase=elapsed/(mode==='idle'?3000:2700)%1;
+  for(const m of bank.pose(mode,phase)){
+   const vs=new Array(m.base.length/3);
+   for(let i=0;i<vs.length;i++){const j=i*3,a=camera(m.p[j],m.p[j+1],m.p[j+2]),nx=m.n[j],ny=m.n[j+1],nz=m.n[j+2],shade=.70+.30*Math.abs((.35*nx+.80*ny+.48*nz)/(Math.hypot(nx,ny,nz)*Math.hypot(.35,.80,.48)||1));vs[i]=[...a,m.uv[i*2],m.uv[i*2+1],m.rest[j],m.rest[j+1],m.rest[j+2],m.mask[i],shade];}
+   for(let t=0;t<m.idx.length;t+=3){const a=vs[m.idx[t]],b=vs[m.idx[t+1]],c=vs[m.idx[t+2]];if(Math.min(a[2],b[2],c[2])<.04)continue;const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<1e-6)continue;
+    const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1]))),ia=1/a[2],ib=1/b[2],ic=1/c[2];if(x0>x1||y0>y1)continue;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,u=((b[0]-X)*(c[1]-Y)-(b[1]-Y)*(c[0]-X))/area,v=((c[0]-X)*(a[1]-Y)-(c[1]-Y)*(a[0]-X))/area,w=1-u-v;if(Math.min(u,v,w)<-1e-5)continue;const A=u*ia,B=v*ib,C=w*ic,z=1/(A+B+C),i=y*W+x;if(z>=depth[i])continue;const get=j=>(A*a[j]+B*b[j]+C*c[j])*z,rgb=m.material(0,get(3),get(4),get(5),get(6),get(7),get(8)),shade=cl(get(9),.7,1);for(let k=0;k<3;k++)pixels[i*4+k]=Math.round(rgb[k]*shade/255*31)/31*255;depth[i]=z;}
+   }
+  }
+  ctx.putImageData(frame,0,0);$('status').textContent=(mode==='idle'?'WOUNDED IDLE':'DIALOGUE')+' · '+Math.round(yaw)+'° / '+Math.round(pitch)+'°'+(paused?' · PAUSED':'');
+ }
+ function set(y,p,z=zoom){yaw=(y%360+360)%360;pitch=cl(p,-89,89);zoom=cl(z,.75,1.5);$('yaw').value=yaw;$('pitch').value=pitch;$('zoom').value=zoom;dirty=true;}
+ function setMode(m){mode=m;elapsed=0;$('idle').classList.toggle('active',m==='idle');$('talk').classList.toggle('active',m==='talk');dirty=true;}
+ $('yaw').oninput=e=>set(+e.target.value,pitch);$('pitch').oninput=e=>set(yaw,+e.target.value);$('zoom').oninput=e=>set(yaw,pitch,+e.target.value);$('guides').onchange=()=>dirty=true;
+ $('idle').onclick=()=>setMode('idle');$('talk').onclick=()=>setMode('talk');$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';dirty=true;};$('front').onclick=()=>set(0,0);$('side').onclick=()=>set(90,0);$('player').onclick=()=>set(0,45,1.25);$('overhead').onclick=()=>set(0,80);$('reset').onclick=()=>set(30,20,1);
+ const stage=$('stage');stage.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};stage.setPointerCapture(e.pointerId)};stage.onpointermove=e=>{if(drag)set(drag.yaw+(e.clientX-drag.x)*.7,drag.pitch+(e.clientY-drag.y)*.5)};stage.onpointerup=stage.onpointercancel=()=>drag=null;stage.onwheel=e=>{e.preventDefault();set(yaw,pitch,zoom-e.deltaY*.001) };
+ function tick(t){requestAnimationFrame(tick);if(!paused)elapsed+=Math.min(100,t-last);last=t;if((dirty||!paused)&&t-lastDraw>= (drag?28:80)){dirty=false;lastDraw=t;render();}}
+ render();requestAnimationFrame(tick);
+ window.guardOrbitReview={set,render,bank,get mode(){return mode}};
+})().catch(e=>{document.getElementById('status').textContent='VIEWER ERROR';document.getElementById('error').textContent=e.message;console.error(e);});
+</script></body></html>
