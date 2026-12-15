@@ -350,7 +350,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),S=2.8,now=()=>performance.now
 const actors=[
  {id:'maintenance',room:'B1-170',name:'FILE CLERK',model:MaintenanceRig,x:5.8+(.65+MaintenanceRig.shelfEdge)/S,y:2.1+(.46+.020-MaintenanceRig.shelfZ)/S,angle:Math.PI/2,radius:.115,line:"Something came up from downstairs. That wasn't a person anymore.",duration:4700,phase:0},
  {id:'research',room:'B1-130',name:'RESEARCH ASSISTANT',model:ResearchRig,x:8.02,y:8.36,angle:-Math.PI*.63,radius:.12,line:"They were never supposed to accelerate the process that quickly.",duration:4500,phase:1800},
- {id:'security',room:'B1-200',name:'SECURITY OFFICER',model:SecurityRig,x:2.68,y:10.93,angle:-Math.PI/2,radius:.14,line:"Check administration. They write their damn access codes on sticky notes.",duration:4800,phase:3600}
+ {id:'security',room:'B1-200',name:'SECURITY OFFICER',model:SecurityRig,x:2.68,y:10.918,angle:-Math.PI/2,radius:.14,line:"Check administration. They write their damn access codes on sticky notes.",duration:4800,phase:3600}
 ];
 const angleDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 const ease01=x=>{x=clamp(x);return x*x*(3-2*x)};
