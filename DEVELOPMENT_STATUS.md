@@ -9,7 +9,8 @@ Updated 2026-12-15. Owner: Ray. This is a living handoff, not a complete design 
 - Assistant handles code, repository edits and handoff. User reviews playtests and makes creative decisions. Keep replies focused on the change, link, and what to test. Never claim a build is tested if not verified.
 - If a new chat is needed, resume from this file rather than asking Ray to repeat prior details. This workflow reduces context overhead but cannot change ChatGPT's platform limits.
 
-## Current checkpoint — Frank HUD V7 targeted visual revision; awaiting review
+## Current checkpoint — Frank HUD V7 accepted; global integration next
+Ray accepted V7 as good enough and explicitly wants to move on, not continue appearance revisions. Preserve V7 artwork and V6 crosshair clearance. Proposed next step: V8 global HUD integration into isolated B1/B2 regression builds, then resume B2 nurse encounter and remaining objectives. Await explicit implementation authorization.
 Ray approved V6 crosshair clearance but requested clearer closed-hand artwork and visible thumb/finger separation. Explicitly authorized V7. Isolated playtest https://valenzray.github.io/DUMB/playtest_frank_hud_v7.html . Four revised pose cells re-rendered from Frank's original rig and mesh with adjusted visual pose and shading; five resting/interaction cells preserved pixel-for-pixel. All nine decoded frames retain bottom sleeve coverage. V6 runtime is unchanged except the unarmed atlas filename; V5 armed atlas, V6 crosshair placement, timing, visual recoil, movement, interaction and reload preserved. Syntax and asset checksum checks passed; iPhone appearance pending Ray's review. No promotion to live B1/B2. Do not implement further revisions without explicit authorization.
 
 ### Prior V6 checkpoint
