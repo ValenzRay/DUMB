@@ -14,9 +14,9 @@
  function render(){
   const ya=yaw*Math.PI/180,el=pitch*Math.PI/180,cy=Math.cos(ya),sy=Math.sin(ya),ce=Math.cos(el),se=Math.sin(el),dist=2.25/zoom;
   depth.fill(Infinity);for(let i=0;i<depth.length;i++){pixels[i*4]=36;pixels[i*4+1]=46;pixels[i*4+2]=40;pixels[i*4+3]=255;}
-  function camera(x,y,z){y-=.47;z-=.33;const qx=cy*x-sy*z,qz=sy*x+cy*z,up=ce*y-se*qz,d=dist-(se*y+ce*qz);return [W/2+focal*qx/d,H/2-focal*up/d,d];}
+  function camera(x,y,z){y-=.42;z-=.33;const qx=cy*x-sy*z,qz=sy*x+cy*z,up=ce*y-se*qz,d=dist-(se*y+ce*qz);return [W/2+focal*qx/d,H/2-focal*up/d,d];}
   function line(a,b,col){const A=camera(...a),B=camera(...b);if(A[2]<.04||B[2]<.04)return;const n=Math.ceil(Math.max(Math.abs(A[0]-B[0]),Math.abs(A[1]-B[1])));for(let j=0;j<=n;j++){const f=j/Math.max(1,n),x=Math.floor(A[0]+(B[0]-A[0])*f),y=Math.floor(A[1]+(B[1]-A[1])*f),z=1/((1-f)/A[2]+f/B[2]);if(x<0||x>=W||y<0||y>=H)continue;let i=y*W+x;if(z>=depth[i])continue;depth[i]=z;pixels.set(col,i*4);}}
-  if($('guides').checked){const col=[65,78,67,255],wall=[78,86,70,255];for(let k=-4;k<=5;k++){let x=k*.2;line([x,0,-.196],[x,0,1.25],col);line([-.8,0,x+.4],[1,0,x+.4],col);}for(let k=0;k<=6;k++){let h=k*.2;line([-.8,h,-.196],[.8,h,-.196],wall);}for(let k=-4;k<=4;k++)line([k*.2,0,-.196],[k*.2,1.2,-.196],wall);}
+  if($('guides').checked){const col=[65,78,67,255],wall=[78,86,70,255];for(let k=-4;k<=5;k++){let x=k*.2;line([x,0,-.23],[x,0,1.25],col);line([-.8,0,x+.4],[1,0,x+.4],col);}for(let k=0;k<=6;k++){let h=k*.2;line([-.8,h,-.23],[.8,h,-.23],wall);}for(let k=-4;k<=4;k++)line([k*.2,0,-.23],[k*.2,1.2,-.23],wall);}
   const phase=elapsed/(mode==='idle'?3000:2700)%1;
   for(const m of bank.pose(mode,phase)){
    const vs=new Array(m.base.length/3);
@@ -31,7 +31,7 @@
  function set(y,p,z=zoom){yaw=(y%360+360)%360;pitch=cl(p,-89,89);zoom=cl(z,.75,1.5);$('yaw').value=yaw;$('pitch').value=pitch;$('zoom').value=zoom;dirty=true;}
  function setMode(m){mode=m;elapsed=0;$('idle').classList.toggle('active',m==='idle');$('talk').classList.toggle('active',m==='talk');dirty=true;}
  $('yaw').oninput=e=>set(+e.target.value,pitch);$('pitch').oninput=e=>set(yaw,+e.target.value);$('zoom').oninput=e=>set(yaw,pitch,+e.target.value);$('guides').onchange=()=>dirty=true;
- $('idle').onclick=()=>setMode('idle');$('talk').onclick=()=>setMode('talk');$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';dirty=true;};$('front').onclick=()=>set(0,0);$('side').onclick=()=>set(90,0);$('player').onclick=()=>set(0,45,1.25);$('overhead').onclick=()=>set(0,80);$('reset').onclick=()=>set(30,20,1);
+ $('idle').onclick=()=>setMode('idle');$('talk').onclick=()=>setMode('talk');$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE';dirty=true;};$('front').onclick=()=>set(0,0);$('side').onclick=()=>set(90,0);$('player').onclick=()=>set(0,45,1);$('overhead').onclick=()=>set(0,80);$('reset').onclick=()=>set(30,20,1);
  const stage=$('stage');stage.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};stage.setPointerCapture(e.pointerId)};stage.onpointermove=e=>{if(drag)set(drag.yaw+(e.clientX-drag.x)*.7,drag.pitch+(e.clientY-drag.y)*.5)};stage.onpointerup=stage.onpointercancel=()=>drag=null;stage.onwheel=e=>{e.preventDefault();set(yaw,pitch,zoom-e.deltaY*.001) };
  function tick(t){requestAnimationFrame(tick);if(!paused)elapsed+=Math.min(100,t-last);last=t;if((dirty||!paused)&&t-lastDraw>= (drag?28:80)){dirty=false;lastDraw=t;render();}}
  render();requestAnimationFrame(tick);
