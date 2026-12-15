@@ -1,0 +1,7 @@
+(function(){let reach=null,seq=0;window.FRANK_HUD_V8_READY=window.FrankHUDV8(now=>{
+ const s=window.FrankHUDCheckpointView();let action=null;
+ if(s.reloading)action={kind:'reload',at:s.releaseAt,token:'r'+s.releaseAt};
+ else if(Number.isFinite(s.shotAt)&&now-s.shotAt<290)action={kind:'fire',at:s.shotAt,token:'f'+s.shotAt};
+ else if(pendingUse){if(!reach)reach={kind:'interact',at:now,side:1,token:'i'+(++seq)};action=reach;}else reach=null;
+ return {position:[px*CELL,pz*CELL,ang],armed:s.armed,run:true,action,visible:window.B2BriefingRuntime.ready&&!s.cut&&s.health>0,flash:!s.reloading&&now-s.shotAt>=0&&now-s.shotAt<65};
+ });})();
