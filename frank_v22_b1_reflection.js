@@ -297,11 +297,17 @@ function draw({W,H,pixels,depth,player,eye,unit,level,sampleLight,time=0,reflect
    let rgb=material(k,get(3),get(4),get(5),get(6),get(7));if(!rgb)continue;
    let normal=cl(get(8),.76,1);
    if(k===1&&rgb[0]>200&&rgb[1]>200)normal=.93;
-   // Skin palette is matched to first-person artwork while retaining scene shadows.
+   // V2.3 environmental skin calibration against the approved first-person hands.
+   // Use rest-mesh coordinates + warm atlas chroma so dark suit, white cuffs,
+   // tie, hair and eye details retain their existing colors and lighting.
+   const sx=Math.abs(get(3)),sy=get(4);
+   const head=smoothstep(1.57,1.62,sy);
+   const hand=smoothstep(.18,.225,sx)*(1-smoothstep(.985,1.045,sy))*smoothstep(.72,.78,sy);
+   const skin=Math.max(head,hand)*smoothstep(12,32,rgb[0]-rgb[2])*smoothstep(5,15,rgb[0]-rgb[1])*smoothstep(70,125,rgb[0]);
+   const warm=[1.43,1.20,.88];
    for(let j=0;j<3;j++){
      let illumination=L[j]*dist*normal;
-     if(k===0)illumination=cl(illumination*1.13,0,1.04);
-     pixels[i*4+j]=cl(rgb[j]*illumination,0,255);
+     pixels[i*4+j]=cl(rgb[j]*illumination*(1+skin*(warm[j]-1)),0,255);
    }
    pixels[i*4+3]=255;depth[i]=z;count++;
   }
