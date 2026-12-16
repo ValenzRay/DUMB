@@ -8,9 +8,10 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
 ## B1 full front-end demo V1 — live, awaiting Ray’s playtest
-- Shareable link https://valenzray.github.io/DUMB/playtest_b1_demo_v1.html. Front end f5eeefb84a4fe49157afc25b2ae09abf66f2ea4a uses the C5 startup, title, difficulty selection, elevator and black hold, then starts dumb_b1_v81.html with the eight V8.1A scripts. No B2 changes.
+- Shareable link https://valenzray.github.io/DUMB/playtest_b1_demo_v1.html?v=846e024. Front end f5eeefb84a4fe49157afc25b2ae09abf66f2ea4a uses the C5 startup, title, difficulty selection, elevator and black hold, then starts dumb_b1_v81.html with the eight V8.1A scripts. No B2 changes.
+- iPhone reported video load error after elevator. Fix 846e024294dacc3b10da96da7d982ae540f7d488 deployed via Pages 49903654293. Active intro media/opening_v4_level40.mp4 corrects H.264 level 6.2 to 4.0 with identical decoded audio/video hashes. Automatic full download retry, tap-to-play and manual retry. Live Chrome Veteran played all 46.506s into reception. Simulated fallback passed. iPhone confirmation pending, root cause unconfirmed.
 - Ray uploaded media/opening_v4_demo.mp4 in 15b7a7216af5f37ca1b7bf79d60f7b4bc1a91ddd. Pages deployment 49696587506 succeeded. Approved V4 Frank hair, green scanner meter with pulse and completion flash, +3 dB demo mix. Keep archived media/opening.mp4 intact. No manual selection needed.
-- Live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
+- Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
 ## Current checkpoint — B2 Restrained Patient V2 appearance approved
