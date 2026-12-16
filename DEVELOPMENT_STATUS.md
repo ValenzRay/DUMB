@@ -7,6 +7,10 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## Pending feedback — next implementation round, no standalone B1 playtest
+- Ray tentatively defers the shareable demo until B3 is complete. Make the restroom No Punching sign open the standard enlarged inspection view.
+- B1 patient exits the elevator and shambles autonomously. Only proximity check is initial activation when Frank is very close. Until then no encounter voice lines or attacks. Once active, time all three bursts, head inflation, rupture and collapse independently of distance and gaze. Prevent psychic attacks from passing through walls. Test approaching late and backing away during inflation.
+
 ## B1 full front-end demo V1 — live, awaiting Ray’s playtest
 - Shareable link https://valenzray.github.io/DUMB/playtest_b1_demo_v1.html?v=846e024. Front end f5eeefb84a4fe49157afc25b2ae09abf66f2ea4a uses the C5 startup, title, difficulty selection, elevator and black hold, then starts dumb_b1_v81.html with the eight V8.1A scripts. No B2 changes.
 - iPhone reported video load error after elevator. Fix 846e024294dacc3b10da96da7d982ae540f7d488 deployed via Pages 49903654293. Active intro media/opening_v4_level40.mp4 corrects H.264 level 6.2 to 4.0 with identical decoded audio/video hashes. Automatic full download retry, tap-to-play and manual retry. Live Chrome Veteran played all 46.506s into reception. Simulated fallback passed. iPhone confirmation pending, root cause unconfirmed.
