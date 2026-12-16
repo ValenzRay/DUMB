@@ -1,5 +1,5 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-15. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in Git.
 
 ## Workflow
 - Read this file first in each development chat. Retrieve only relevant source/ranges, not full chat histories, binary/base64 assets, or verbose logs.
@@ -7,13 +7,11 @@ Updated 2026-12-15. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## B1 full front-end demo V1 — integration candidate
-- Ray approved cinematic V4 visuals/timing and requests moderate loudness boost, no separate visual revision; asks for a shareable full B1 demo with all approved frontend and current B1 content. Local `opening_v4_demo.mp4`: V4 video stream copied unchanged, original mix +3 dB, re-encoded AAC; measured mean -20.6 dBFS, max -3.5 dBFS (sample peak). Public binary upload not completed; required repo path `media/opening_v4_demo.mp4`. Do not replace archived V3.
-- Combined frontend candidate `playtest_b1_demo_v1.html` (commit f5eeefb84a4fe49157afc25b2ae09abf66f2ea4a): reuses C5 approved full-screen startup/title/selection/elevator/black hold/skip-intro at 12s, directs to `dumb_b1_v81.html`, loads all eight V8.1A wrapper scripts in original order and awaits existing ready promises, passes selected difficulty, preserves original B1 engine/encounters. Public URL https://valenzray.github.io/DUMB/playtest_b1_demo_v1.html. All eight script paths verified present; frontend JS syntax parsed. Pages build in progress at check; actual browser/iPhone playthrough unverified. Until new MP4 is published, page explicitly offers local file selection rather than silently substituting V3. Share publicly only after upload and live verification. B2 development state remains unchanged.
-- Ray explicitly requests pushback before unnecessary micro-revisions and diminishing returns; prioritize completed gameplay, defer marginal cosmetics to final polish. Cinematic V4 approved; no additional artwork pass.
-
-## Opening cinematic V4 — local full-length review candidate
-- Ray approved the replacement retinal-scan artwork (black, longer shaggy Frank hair) and requested full intro with animated green meter, subtle pulses and completion flash. Local conversation artifact `DUMB_Opening_Cinematic_V4.mp4`: source library `DUMB_Opening_Cinematic_Audio_v3.mp4` (46.5 s, same byte size as repo media but blob SHA did not match, so repo identity unverified). Replaced all 78 scan-shot frames at 30.75–34.00 s; localized confirmation-screen flash starts at 34.0417 s, aligned to measured tone onset ~34.043 s. Original AAC stream copied and SHA-256 verified identical; 1116 decoded video frames retained, 960×540, H.264. Other shots unchanged editorially, re-encoded for compatibility; sampled resized RGB difference outside edit averaged 0.36/255. Full decode succeeded, scanner stills reviewed; iPhone playback pending. Binary candidate not committed or deployed; existing `media/opening.mp4` untouched. Await Ray full cinematic review before production replacement. B2 checkpoint below remains active.
+## B1 full front-end demo V1 — live, awaiting Ray’s playtest
+- Shareable link https://valenzray.github.io/DUMB/playtest_b1_demo_v1.html. Front end f5eeefb84a4fe49157afc25b2ae09abf66f2ea4a uses the C5 startup, title, difficulty selection, elevator and black hold, then starts dumb_b1_v81.html with the eight V8.1A scripts. No B2 changes.
+- Ray uploaded media/opening_v4_demo.mp4 in 15b7a7216af5f37ca1b7bf79d60f7b4bc1a91ddd. Pages deployment 49696587506 succeeded. Approved V4 Frank hair, green scanner meter with pulse and completion flash, +3 dB demo mix. Keep archived media/opening.mp4 intact. No manual selection needed.
+- Live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
+- Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
 ## Current checkpoint — B2 Restrained Patient V2 appearance approved
 - Ray approved V2 appearance without further changes on Dec 15. Character development paused for the evening; next milestone V3 existing standard B2 bed compatibility review. Preserve approved appearance; no implementation requested yet.
