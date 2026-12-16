@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>D.U.M.B. • B2 / Ward 03 • V3.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5eee6;background:#101817;font:13px ui-monospace,Menlo,monospace;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;overflow:hidden}
+header,footer,nav,section,.pair{display:flex;align-items:center;gap:6px}header,footer{justify-content:space-between;padding:12px 16px}header{border-bottom:1px solid #3e514a}h1{font:bold 15px system-ui;margin:0;letter-spacing:.03em}b{color:#b6dba8}small,.label{font-size:10px;letter-spacing:.11em;color:#9db9af}main{position:relative;min-height:0;flex:1;overflow:hidden;background:#1c2b28}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}button{font:600 12px system-ui;color:#dae6df;border:1px solid #41554e;background:#1c2b28;border-radius:5px;min-height:39px;padding:0 13px;touch-action:manipulation;cursor:pointer}button[aria-pressed=true]{background:#c2dfad;color:#17271e;border-color:#c2dfad}button[data-id]:before{display:inline-block;content:"";width:7px;height:7px;border:1px solid #a5c0ae;border-radius:50%;margin-right:7px}button[data-id][aria-pressed=true]{background:#2d342b;border-color:#776447;color:#f7dbab}button[data-id][aria-pressed=true]:before{background:#e9b46a;border-color:#e9b46a}
+#note,#counter{position:absolute;pointer-events:none;background:#101817d9;padding:6px 9px;border-radius:4px;font-size:11px;left:12px;bottom:10px;color:#c8d5ca}#counter{top:10px;bottom:auto;color:#f7dbab}
+#msg{position:absolute;inset:0;display:grid;place-content:center;background:#14201e;color:#c2dfad;text-align:center;line-height:2}#msg[hidden]{display:none}
+section{position:absolute;bottom:10px;right:12px}section button{font:20px monospace;padding:0;width:40px;background:#14201eee}
+footer{border-top:1px solid #3e514a;flex-wrap:wrap;justify-content:center;gap:14px}.label{margin-right:3px}nav{flex-wrap:wrap;justify-content:center}
+@media(max-width:1050px){header,footer{padding:7px 9px}button{padding:0 9px;min-height:35px}footer{gap:6px}.label{display:none}}
+@media(max-width:720px){header{flex-wrap:wrap;justify-content:center}header small{display:none}button{font-size:11px;padding:0 7px}#note{font-size:9px;max-width:54%}footer nav{width:100%}footer button{flex:1}h1{font-size:13px}.pair{width:100%}.pair button{flex:1}footer nav button[data-id]{padding:0 4px}}
+@media(max-height:500px){header{flex-wrap:nowrap;justify-content:space-between}header small,.label{display:none}h1{font-size:12px}header,footer{padding:4px 7px}button{font-size:11px;padding:0 7px;min-height:34px}.pair,footer nav{width:auto}footer{flex-wrap:nowrap}#note{font-size:9px}#counter{font-size:10px}section button{width:34px}}
+@media(max-width:650px) and (max-height:500px){header h1{display:none}header{justify-content:center}footer button[data-id]{font-size:10px}footer,footer nav,.pair{gap:3px}button{padding:0 4px}}
+@media(max-width:720px){#views{gap:3px}#views button{padding:0 6px;font-size:11px}}
+@media(max-width:420px){#views{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}#views button{padding:0 2px}#views button[data-view=frank]{grid-column:span 2}}
+@media(max-height:500px) and (max-width:760px){header h1{display:none}header{justify-content:center}}
+</style>
+<header><h1><b>B2</b> / HOLDING WARD <small> &nbsp;PATIENT V3.1</small></h1>
+<nav id="views"><button data-view="bed">Bed</button><button data-view="frank">Frank’s view</button><button data-view="top">Overhead</button><button data-view="head">Head</button><button data-view="arms">Wrists</button><button data-view="hem">Hem</button><button data-view="legs">Ankles</button></nav></header>
+<main><canvas aria-label="Interactive patient and hospital bed, drag to rotate"></canvas><span id="counter"></span><span id="note">Drag to orbit · Pinch to zoom</span>
+<section><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset camera">↺</button></section>
+<div id="msg">Loading ward geometry…</div></main>
+<footer><div class="pair"><span class="label">ALL CUFFS</span><button id="closeAll">Closed</button><button id="openAll">Released</button></div>
+<nav><button data-id="0">L wrist</button><button data-id="1">R wrist</button><button data-id="2">L ankle</button><button data-id="3">R ankle</button></nav></footer>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),msg=$('#msg');
+let W,H,frame,pix,depth,models=[],ready=false,scheduled=false;
+const state=[true,true,true,true],views={hem:[0,.847,.166,-.142,.314,.86],bed:[0,.546,0,-1.22,.54,3.14],frank:[0,.774,-.08,-1.5,.685,1.38],top:[0,.71,0,-Math.PI/2,1.569,2.86],head:[0,.91,-.705,-.37,1.10,.74],arms:[0,.76,-.065,-.075,1.45,.895],legs:[0,.78,.695,-.32,1.22,.69]};
+let active='bed',tx,ty,tz,yaw,tilt,dist,zoom;
+function select(name){active=name;[tx,ty,tz,yaw,tilt,dist]=views[name];if(canvas.clientHeight>canvas.clientWidth*1.18&&(name==='bed'||name==='top'))yaw=name==='bed'?-.32:0;zoom=1;mark(name);schedule()}
+function mark(name){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name))}
+function cuffs(){let n=state.filter(Boolean).length;$('#counter').textContent=n+' / 4 CLOSED';$('#closeAll').setAttribute('aria-pressed',n===4);$('#openAll').setAttribute('aria-pressed',n===0);document.querySelectorAll('[data-id]').forEach(b=>{b.setAttribute('aria-pressed',state[b.dataset.id]);b.title=state[b.dataset.id]?'Release':'Close'});schedule()}
+$('#openAll').onclick=()=>{state.fill(false);cuffs()};$('#closeAll').onclick=()=>{state.fill(true);cuffs()};
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{let i=+b.dataset.id;state[i]=!state[i];cuffs()});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>select(b.dataset.view));
+function schedule(){if(ready&&!scheduled){scheduled=true;requestAnimationFrame(draw)}}
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(1.8,Math.sqrt(830000/(w*h)));W=canvas.width=Math.max(1,Math.round(w*r));H=canvas.height=Math.max(1,Math.round(h*r));frame=ctx.createImageData(W,H);pix=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H);if(document.querySelector('[data-view][aria-pressed=true]')&&zoom===1)select(active);schedule()}
+function unpack(s,T){let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)}
+async function load(){
+ const r=await fetch('patient_b2_v31.bin');if(!r.ok)throw Error('Model download '+r.status);
+ let data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()),tex={};
+ await Promise.all(Object.entries(data.tex).map(async ([k,url])=>{
+ let im=new Image();im.src=url;await im.decode();let c=document.createElement('canvas');let w=c.width=im.width,h=c.height=im.height,g=c.getContext('2d');g.drawImage(im,0,0);tex[k]={w,h,map:new Uint32Array(g.getImageData(0,0,w,h).data.buffer)}}));
+ models=data.meshes.map(([k,tag,P,U,T,L])=>{
+ let p=unpack(P,Int16Array),uv=unpack(U,Int16Array),t=unpack(T,Uint16Array),l=unpack(L,Uint8Array);
+ return {p,uv,t,l,tag,tex:tex[k],v:new Float32Array(l.length*6)}});
+ try{hardware=makeRenderer()}catch(e){console.warn(e.message)}
+ ready=true;resize();draw();msg.hidden=true
+}
+// Use a GPU when available. Keep the same orbit and mesh data on software-only devices.
+let hardware=null;
+function makeRenderer(){
+ const surface=document.createElement('canvas'),gl=surface.getContext('webgl2',{alpha:false,antialias:true});
+ if(!gl)return null;
+ function shader(type,src){
+  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+ }
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 attr;
+ uniform vec3 target,rightAxis,upAxis,toward;
+ uniform vec2 scaleXY;uniform float radius;
+ out vec3 uvLight;out vec3 point;
+ void main(){
+ vec3 p=pos-target;float d=radius-dot(p,toward);
+ gl_Position=vec4(dot(p,rightAxis)*scaleXY.x,dot(p,upAxis)*scaleXY.y,d*1.0005-.05,d);
+ uvLight=attr;point=pos;
+ }`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform sampler2D atlas;uniform bool floorPass;
+ in vec3 uvLight;in vec3 point;out vec4 result;
+ void main(){
+ if(floorPass){
+ vec2 p=point.xz;
+ float q=dot(p*p,vec2(1.,.31));
+ float val=(30.-24./(1.+6.*q*q))/(1.+.17*q);
+ vec2 grid=abs(fract(p*2.+.5)-.5);
+ if(min(grid.x,grid.y)<.004)val-=6./(1.+.17*q);
+ result=vec4((vec3(19.,31.,28.)+vec3(val,val,.92*val))/255.,1.);
+ }else{
+ vec4 c=texture(atlas,uvLight.xy);if(c.a<.298)discard;
+ result=vec4(floor(c.rgb*uvLight.z*63.75)/63.75,1.);
+ }
+ }`));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const loc=k=>gl.getUniformLocation(program,k),T=loc('target'),R=loc('rightAxis'),U=loc('upAxis'),V=loc('toward'),S=loc('scaleXY'),D=loc('radius'),F=loc('floorPass');
+ const batches=[],groups=new Map();
+ for(const m of models){
+  if(!groups.has(m.tex))groups.set(m.tex,new Map());
+  const tags=groups.get(m.tex);if(!tags.has(m.tag))tags.set(m.tag,[]);
+  tags.get(m.tag).push(m);
+ }
+ function batch(tag,tex,a){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);
+  for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i)}
+  batches.push({tag,tex,vao,n:a.length/6});
+ }
+ for(const [src,tags] of groups){
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,src.w,src.h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(src.map.buffer));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  for(const [tag,list] of tags){
+   const a=new Float32Array(list.reduce((n,m)=>n+m.t.length*6,0));let j=0;
+   for(const {p,uv,t,l} of list)for(const i of t){
+    a[j++]=p[3*i]/20000;a[j++]=p[3*i+1]/20000;a[j++]=p[3*i+2]/20000;
+    a[j++]=uv[2*i]/7000;a[j++]=uv[2*i+1]/7000;a[j++]=l[i]/190;
+   }
+   batch(tag,tex,a)
+  }
+ }
+ batch('floor',batches[0].tex,new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,z])=>[x,0,z,0,0,1])));
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(.075,.12,.11,1);
+ return (sy,cy,st,ct,f)=>{
+  if(gl.isContextLost())return false;
+  if(surface.width!==W||surface.height!==H){surface.width=W;surface.height=H;gl.viewport(0,0,W,H)}
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform3f(T,tx,ty,tz);gl.uniform3f(R,cy,0,-sy);gl.uniform3f(U,-sy*st,ct,-cy*st);gl.uniform3f(V,sy*ct,st,cy*ct);gl.uniform2f(S,2*f/W,2*f/H);gl.uniform1f(D,dist);
+  for(const b of batches){
+   if(b.tag&&b.tag!=='floor'&&state[+b.tag[0]]!==(b.tag[1]==='c'))continue;
+   gl.uniform1i(F,b.tag==='floor'?1:0);gl.bindVertexArray(b.vao);gl.bindTexture(gl.TEXTURE_2D,b.tex);gl.drawArrays(gl.TRIANGLES,0,b.n)
+  }
+  if(gl.getError()!==gl.NO_ERROR)return false;
+  ctx.drawImage(surface,0,0);return true
+ }
+}
+
+function draw(){
+ scheduled=false;if(!ready)return;
+ let sy=Math.sin(yaw),cy=Math.cos(yaw),st=Math.sin(tilt),ct=Math.cos(tilt),cx=W*.5,cz=H*.5;
+ let f=zoom*Math.min(W*(active==='frank'?.52:1.14),H*(active==='frank'?.84:1.48));
+ if(active==='hem')f=zoom*Math.min(W*1.47,H*1.47);
+ if(active==='top')f=zoom*(H>W*1.18?Math.min(W*2.1,H*1.16):Math.min(W*1.22,H*2.26));
+ if(active==='bed'&&H>W*1.18)f=zoom*Math.min(W*1.55,H*1.12);
+ if(active==='arms'||active==='legs')f=zoom*Math.min(W*1.06,H*1.20);
+ if(active==='head')f=zoom*Math.min(W*1.33,H*1.36);
+ if(hardware){try{if(hardware(sy,cy,st,ct,f))return}catch(e){console.warn(e.message)}hardware=null}
+ depth.fill(0);
+ // Ward tile floor with a soft contact shadow and falloff towards the horizon
+ for(let j=0;j<H;j++){
+  let dy=(cz-j)/f,ray=st-dy*ct,D=(ty+dist*st)/ray,forward=dist*ct+D*(-ct-dy*st);
+  for(let i=0;i<W;i++){
+   let right=(i-cx)*D/f,x=tx+sy*forward+cy*right,z=tz+cy*forward-sy*right;
+   let q=x*x+.31*z*z,base=ray<=0||D<0?0:1/(1+.17*q),shade=1/(1+6*q*q);
+   let val=base*(30-24*shade);
+   if(Math.abs(x*2-Math.round(x*2))<.004||Math.abs(z*2-Math.round(z*2))<.004)val-=6*base;
+   pix[j*W+i]=0xff000000|((28+val*.92)<<16)|((31+val)<<8)|(19+val)
+  }
+ }
+ for(const o of models){
+  if(o.tag&&state[+o.tag[0]]!==(o.tag[1]==='c'))continue;
+  const {p,uv,t,l,v,tex:{w,h,map}}=o;
+  for(let i=0,k=0;i<l.length;i++,k+=6){
+   let x=p[3*i]/20000-tx,y=p[3*i+1]/20000-ty,z=p[3*i+2]/20000-tz,d=x*sy+z*cy,b=1/(dist-d*ct-y*st);
+   v[k]=cx+(x*cy-z*sy)*f*b;v[k+1]=cz-(y*ct-d*st)*f*b;v[k+2]=b;v[k+3]=uv[i*2]*b*w/7000;v[k+4]=uv[i*2+1]*b*h/7000;v[k+5]=l[i]*b/190
+  }
+  for(let ii=0;ii<t.length;ii+=3){
+   let a=t[ii]*6,b=t[ii+1]*6,c=t[ii+2]*6;
+   if(v[a+2]<=0||v[b+2]<=0||v[c+2]<=0)continue;
+   let x=v[a],y=v[a+1],xb=v[b],yb=v[b+1],xc=v[c],yc=v[c+1],
+   lo=Math.max(0,Math.ceil(Math.min(x,xb,xc))),hi=Math.min(W-1,Math.floor(Math.max(x,xb,xc))),top=Math.max(0,Math.ceil(Math.min(y,yb,yc))),bottom=Math.min(H-1,Math.floor(Math.max(y,yb,yc)));
+   if(hi<lo||bottom<top)continue;
+   let det=(xb-x)*(yc-y)-(xc-x)*(yb-y);if(Math.abs(det)<.00001)continue;
+   let dx=(yc-y)/det,dy=(x-xc)/det,ex=(y-yb)/det,ey=(xb-x)/det;
+   for(let j=top;j<=bottom;j++){
+    let u=(lo-x)*dx+(j-y)*dy,vv=(lo-x)*ex+(j-y)*ey;
+    for(let i=lo,m=j*W+lo;i<=hi;i++,m++,u+=dx,vv+=ex){
+     let r=1-u-vv;if(u<-.00001||vv<-.00001||r<-.00001)continue;
+     let z=r*v[a+2]+u*v[b+2]+vv*v[c+2];if(z<=depth[m])continue;
+     let ix=Math.floor((r*v[a+3]+u*v[b+3]+vv*v[c+3])/z)&(w-1),iy=Math.floor((r*v[a+4]+u*v[b+4]+vv*v[c+4])/z)&(h-1);
+     let color=map[iy*w+ix];if((color>>>24)<76)continue;
+     let lum=(r*v[a+5]+u*v[b+5]+vv*v[c+5])/z;
+     pix[m]=0xff000000|((color&255)*lum&252)|((((color>>>8)&255)*lum&252)<<8)|((((color>>>16)&255)*lum&252)<<16);depth[m]=z;
+    }
+   }
+  }
+ }
+ ctx.putImageData(frame,0,0)
+}
+const pointers=new Map();let gap=()=>{let [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+function scale(f){zoom=Math.max(.48,Math.min(5,zoom*f));schedule()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+canvas.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;let d=pointers.size===2?gap():0;pointers.set(e.pointerId,e);
+ if(d)scale(gap()/d);else if(pointers.size===1){yaw-=(e.x-p.x)*.009;tilt=Math.max(Math.asin(Math.max(-.65,(.06-ty)/dist)),Math.min(Math.PI/2,tilt+(e.y-p.y)*.008));mark('');schedule()}};
+for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>pointers.delete(e.pointerId));
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+$('#minus').onclick=()=>scale(.83);$('#plus').onclick=()=>scale(1.2);$('#reset').onclick=()=>select('bed');
+new ResizeObserver(resize).observe(canvas);select('bed');cuffs();load().catch(e=>{msg.textContent='Could not load the ward. '+e.message;console.error(e)});
+</script></html>
