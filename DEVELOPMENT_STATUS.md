@@ -7,6 +7,9 @@ Updated 2026-12-15. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## Opening cinematic V4 — local full-length review candidate
+- Ray approved the replacement retinal-scan artwork (black, longer shaggy Frank hair) and requested full intro with animated green meter, subtle pulses and completion flash. Local conversation artifact `DUMB_Opening_Cinematic_V4.mp4`: source library `DUMB_Opening_Cinematic_Audio_v3.mp4` (46.5 s, same byte size as repo media but blob SHA did not match, so repo identity unverified). Replaced all 78 scan-shot frames at 30.75–34.00 s; localized confirmation-screen flash starts at 34.0417 s, aligned to measured tone onset ~34.043 s. Original AAC stream copied and SHA-256 verified identical; 1116 decoded video frames retained, 960×540, H.264. Other shots unchanged editorially, re-encoded for compatibility; sampled resized RGB difference outside edit averaged 0.36/255. Full decode succeeded, scanner stills reviewed; iPhone playback pending. Binary candidate not committed or deployed; existing `media/opening.mp4` untouched. Await Ray full cinematic review before production replacement. B2 checkpoint below remains active.
+
 ## Current checkpoint — B2 Restrained Patient V2 appearance approved
 - Ray approved V2 appearance without further changes on Dec 15. Character development paused for the evening; next milestone V3 existing standard B2 bed compatibility review. Preserve approved appearance; no implementation requested yet.
 
