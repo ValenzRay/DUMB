@@ -18,7 +18,12 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 hostile patient remaster direction after V1
+## Current checkpoint — B2 hostile patient V2 awaiting Ray’s appearance review
+- https://valenzray.github.io/DUMB/viewer_b2_hostile_v2.html commit 40644c2cfd40e7f8f109b255f30e10da50c52bac, Pages 49935100720. Opens on Pair. All four adds B1 and a simplified standing survivor reference. Solo buttons, Face, Profile, Rear, Gown, drag, pinch, spin. Local rendering checked across 90 combinations. iPhone Safari pending.
+- 06 Aaron Bell uses B1 geometry, elongated limbs and skull, bilateral three-digit hands, black eyes and temple veins. New 09 uses a separate copy of the restrained patient with a distinct face, enlarged cranium, black eyes, swept forelock and two wisps, asymmetric hands and distressed gown. No survivor edits. 09 is additional to 01–08. No new backstory assigned.
+- Isolated static designs only. Rigging, movement and gameplay integration pending. Keep B1 as the other remasters’ default base. Complete roster before full B2 encounter integration.
+
+## B2 hostile patient remaster direction after V1
 - Ray rejected the new male and female foundations for head/neck fit, shoulders and limited differentiation. Use the approved B1 patient as the default base for all eight remasters. Preserve existing variant identities. No further polishing of the two candidates planned.
 - Optional concept from Ray: a separate genetically accelerated female variant derived from a copy of the restrained patient. Preserve the approved survivor and her animations. No roster slot decided. Check animation compatibility separately.
 - Next proposed review: demonstrate variation from B1 before building out the roster.
