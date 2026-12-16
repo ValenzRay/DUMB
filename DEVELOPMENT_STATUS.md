@@ -18,7 +18,11 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 hostile patient V2 awaiting Ray’s appearance review
+## Current checkpoint — B2 patient direction after V2
+- Ray rates Six 99.5% and wants the B1 patient as the base for all remasters. Keep Six as the visual benchmark. Shared Grey features convey genetic convergence. Vary facial structure subtly, silhouettes and mutation patterns individually.
+- Retire the survivor-derived Nine prototype. Gown folds read as stripes, neck fit, flat forehead and eye placement would require extensive rework. Leave survivor intact. No decision on a replacement Nine. V2 viewer archived for comparison.
+
+## B2 hostile patient V2 review
 - https://valenzray.github.io/DUMB/viewer_b2_hostile_v2.html commit 40644c2cfd40e7f8f109b255f30e10da50c52bac, Pages 49935100720. Opens on Pair. All four adds B1 and a simplified standing survivor reference. Solo buttons, Face, Profile, Rear, Gown, drag, pinch, spin. Local rendering checked across 90 combinations. iPhone Safari pending.
 - 06 Aaron Bell uses B1 geometry, elongated limbs and skull, bilateral three-digit hands, black eyes and temple veins. New 09 uses a separate copy of the restrained patient with a distinct face, enlarged cranium, black eyes, swept forelock and two wisps, asymmetric hands and distressed gown. No survivor edits. 09 is additional to 01–08. No new backstory assigned.
 - Isolated static designs only. Rigging, movement and gameplay integration pending. Keep B1 as the other remasters’ default base. Complete roster before full B2 encounter integration.
