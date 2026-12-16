@@ -7,7 +7,11 @@ Updated 2026-12-15. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## Current checkpoint — B2 Nurse V4 approved
+## Current checkpoint — B2 Restrained Patient V1 appearance candidate
+- Ray deferred nurse V5 until B2 character roster is established; Nurse V4 remains approved. Remaster existing hostile patient variants 01–08 using approved B1 patient as base; preserve previously established visual identities; then boss before encounter integration.
+- Uploaded textured female base GLB used for static V1 candidate: original face/hair/skin, cosmetics reduced in facial texture, original B1 procedural gown silhouette and fabric palette refit (not exact latest B1 garment mesh), short sleeves, bare feet, pale patient ID bracelet, Classic 64 nearest-filter preview. 126,232 visible triangles after hair clustering/transparent-face removal and hidden geometry culling; hair remains relatively heavy. Five views rendered via independent software rasterizer; WebGL browser test blocked by graphics initialization. Local conversation artifact viewer_b2_restrained_patient_v1.html and patient_v1_appearance_review.png; not deployed or rigged for gameplay. Await Ray appearance review; no bed changes or encounter scripting. Original GLB rig preserved in upload; V2 bed compatibility and subsequent rigging pending.
+
+## B2 Nurse V4 approved
 - Ray approves V4 appearance, rigging and motion as good enough despite unspecified minor imperfections. No further standalone refinement requested. Next proposed pass: V5 isolated B2 nurse gameplay integration, closet discovery, recorded dialogue, guidance and door interaction; include deferred scientist wave-holster timing. No gameplay changes made by this approval.
 
 ## B2 Nurse V4 rig and motion review
