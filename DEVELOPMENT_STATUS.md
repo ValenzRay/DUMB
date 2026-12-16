@@ -18,7 +18,11 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 restrained patient V3 awaiting Ray's review
+## Current checkpoint — B2 restrained patient V3.1 awaiting Ray's review
+- https://valenzray.github.io/DUMB/viewer_b2_restrained_patient_v31.html and patient_b2_v31.bin. Commit 72b5a54fa9ff54dc1d08c569f52e98b30b4c2338, Pages 49910757280. Ray liked V3 except for solid lower gown. Replaced waist-down portion with shaped open hem, folded seam, shaded underside, uneven drape and shallow center dip. Restored glTF mesh 4 original leg surfaces (+264 triangles). Same upper gown, textures, bed and cuff geometry. No blanket.
+- Hem preset for review. Live Chrome verified loading, orbit, hem, mixed cuffs and reset to closed. Geometry checks matched upper vertices and found no leg/gown intersection. Tested all 16 cuff states locally. iPhone V3.1 pending. Static pose, no gameplay or animated cloth changes. If approved next V4 motion review.
+ 
+## B2 restrained patient V3 baseline
 - https://valenzray.github.io/DUMB/viewer_b2_restrained_patient_v3.html and patient_b2_v3.bin (commit 4a864081e26ac2a2a9b056aee091b77348c25bf4, Pages 49908361583). Standalone 3D only. V2 approval stands. V2 reference viewer only stored angles, so V3 uses recovered V1 textured meshes with rebuilt smooth-union gown, softened cosmetics and clustered hair matched to V2. Posed on exact B2WardKit bedBase with adjusted leather cuffs, buckles, anchors and ID band. Asset is gzipped JSON with quantized posed geometry, textures and cuff tags 0–3 c/o, no live rig.
 - Ray wants free orbit, tilt and zoom, never frame turntables. WebGL2 plus CPU fallback, six camera presets including approximate standing view. Tested live Chrome loading, orbit, grouped and mixed cuff states and Frank camera. All 16 states distinct in local software test. iPhone pending. No gameplay changes. Next if approved: V4 restrained idle, breathing, dialogue and weak struggle. Later release animation and exit.
  
