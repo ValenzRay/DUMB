@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>D.U.M.B. • B2 / Ward 03 • V6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5eee6;background:#101817;font:13px ui-monospace,Menlo,monospace;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;overflow:hidden}
+header,footer,nav,section,.pair{display:flex;align-items:center;gap:6px}header,footer{justify-content:space-between;padding:12px 16px}header{border-bottom:1px solid #3e514a}h1{font:bold 15px system-ui;margin:0;letter-spacing:.03em}b{color:#b6dba8}small,.label{font-size:10px;letter-spacing:.11em;color:#9db9af}main{position:relative;min-height:0;flex:1;overflow:hidden;background:#1c2b28}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}button{font:600 12px system-ui;color:#dae6df;border:1px solid #41554e;background:#1c2b28;border-radius:5px;min-height:39px;padding:0 13px;touch-action:manipulation;cursor:pointer}button[aria-pressed=true]{background:#c2dfad;color:#17271e;border-color:#c2dfad}button[data-id]:before{display:inline-block;content:"";width:7px;height:7px;border:1px solid #a5c0ae;border-radius:50%;margin-right:7px}button[data-id][aria-pressed=true]{background:#2d342b;border-color:#776447;color:#f7dbab}button[data-id][aria-pressed=true]:before{background:#e9b46a;border-color:#e9b46a}
+#note,#counter{position:absolute;pointer-events:none;background:#101817d9;padding:6px 9px;border-radius:4px;font-size:11px;left:12px;bottom:10px;color:#c8d5ca}#counter{top:10px;bottom:auto;color:#f7dbab}
+#msg{position:absolute;inset:0;display:grid;place-content:center;background:#14201e;color:#c2dfad;text-align:center;line-height:2}#msg[hidden]{display:none}
+section{position:absolute;bottom:10px;right:12px}section button{font:20px monospace;padding:0;width:40px;background:#14201eee}
+footer{border-top:1px solid #3e514a;flex-wrap:wrap;justify-content:center;gap:14px}.label{margin-right:3px}nav{flex-wrap:wrap;justify-content:center}
+@media(max-width:1050px){header,footer{padding:7px 9px}button{padding:0 9px;min-height:35px}footer{gap:6px}.label{display:none}}
+@media(max-width:720px){header{flex-wrap:wrap;justify-content:center}header small{display:none}button{font-size:11px;padding:0 7px}#note{font-size:9px;max-width:54%}footer nav{width:100%}footer button{flex:1}h1{font-size:13px}.pair{width:100%}.pair button{flex:1}footer nav button[data-id]{padding:0 4px}}
+@media(max-height:500px){header{flex-wrap:nowrap;justify-content:space-between}header small,.label{display:none}h1{font-size:12px}header,footer{padding:4px 7px}button{font-size:11px;padding:0 7px;min-height:34px}.pair,footer nav{width:auto}footer{flex-wrap:nowrap}#note{font-size:9px}#counter{font-size:10px}section button{width:34px}}
+@media(max-width:650px) and (max-height:500px){header h1{display:none}header{justify-content:center}footer button[data-id]{font-size:10px}footer,footer nav,.pair{gap:3px}button{padding:0 4px}}
+@media(max-width:720px){#views{gap:3px}#views button{padding:0 6px;font-size:11px}}
+@media(max-width:420px){#views{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}#views button{padding:0 2px}#views button[data-view=frank]{grid-column:span 2}}
+@media(max-height:500px) and (max-width:760px){header h1{display:none}header{justify-content:center}}
+:root{color-scheme:dark;--mint:#c2dfad;--line:#344641;--amber:#f2c58c}
+header{padding:9px 12px;gap:10px}header h1{font-size:13px;white-space:nowrap}header small{font:11px monospace}
+button{min-height:36px;padding:0 12px}button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+#views{gap:4px;display:flex;width:auto;flex-wrap:nowrap}
+#views button{padding:0 10px;min-height:34px;font-size:12px}
+#motionBar{padding:8px 12px 10px;display:grid;gap:7px;border-top:1px solid var(--line);background:#101817}
+#clips,#transport{display:flex;align-items:center;justify-content:center;gap:6px;margin:auto;width:100%;max-width:920px}
+#clips button{flex:1;white-space:nowrap;font-size:12px;padding:0 8px;min-height:36px}
+#clips button:first-child{flex:.8}
+#transport button{font-size:12px;min-height:33px;padding:0 10px}
+#pause{min-width:78px}
+#clock{font-size:11px;color:#c6d8d0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#scrub{flex:1;display:flex;align-items:center;min-width:32px;position:relative;height:32px}
+#scrub input{width:100%;min-width:24px;height:32px;accent-color:var(--mint);margin:0;touch-action:none;cursor:pointer}
+#strong{color:var(--amber);border-color:#715f48}
+#cuffToggle{position:absolute;top:9px;right:10px;color:var(--amber);background:#17211fee;min-height:34px;font:11px monospace}
+#cuffPanel{position:absolute;right:10px;top:48px;background:#101817f7;border:1px solid var(--line);border-radius:7px;padding:8px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#cuffPanel[hidden]{display:none}
+#cuffPanel button{font-size:12px;min-height:36px}
+#counter{top:10px;bottom:auto;left:10px;color:var(--mint);border:1px solid var(--line);font-size:11px;letter-spacing:.05em}
+#note{left:10px;bottom:10px;color:#b7cbbf}
+#counter,#note{background:#101917dd}
+section button{width:36px;padding:0;font-size:19px}
+@media(max-width:950px){header small{display:none}header{padding:6px 9px}#views button{padding:0 7px;font-size:11px}#clips button,#transport button{font-size:11px}#clips button{min-height:34px}#motionBar{padding:5px 10px;gap:4px}}
+@media(max-width:790px){header h1{display:none}header{justify-content:center}#views{width:100%}#views button{flex:1;padding:0 4px;white-space:nowrap}#clips{gap:4px}#clips button{padding:0 5px}}
+@media(max-width:570px){
+ header{display:grid;padding:6px 8px;gap:6px;grid-template-columns:1fr}
+ header h1{display:block;font-size:12px;text-align:center}header small{display:inline;font-size:10px}
+ #views{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+ #views button[data-view=frank]{grid-column:auto}
+ #views button{min-height:32px;font-size:11px;padding:0 1px}
+ #clips{display:grid;grid-template-columns:repeat(3,1fr)}
+ #clips button{font-size:11px;padding:0 1px}
+ #motionBar{padding:6px 8px}
+ #transport{display:grid;grid-template-columns:1fr 1fr .78fr 1.24fr;gap:3px}
+ #transport button{font-size:11px;padding:0 2px}#scrub{grid-column:1/4;grid-row:1}#clock{grid-column:4;grid-row:1;text-align:center}
+ #pause{min-width:0}#note{font-size:9px;max-width:52%}
+ #counter,#cuffToggle{font-size:10px}#cuffToggle{padding:0 8px}
+}
+@media(max-height:490px){header{padding:3px 6px}header h1{font-size:11px}#views button{min-height:30px}
+ #motionBar{gap:2px;padding:3px 7px 4px}#clips button,#transport button{min-height:30px}#counter{font-size:10px;left:6px;top:5px}#cuffToggle{top:5px;right:6px;min-height:30px}#cuffPanel{top:37px;right:6px}#note{font-size:9px;bottom:5px}
+ section{right:6px;bottom:5px}section button{min-height:32px;width:32px}
+}
+
+#cuffToggle{border:1px solid #574936;padding:6px 9px;border-radius:4px;min-height:0;pointer-events:auto}
+@media(max-width:570px){#clips{grid-template-columns:repeat(4,1fr)}#clips button:last-child{grid-column:span 2}#clock{font-size:10px}}
+aside{position:absolute;bottom:10px;left:10px;display:flex;gap:4px;align-items:center;font-size:11px;background:#121d1beb;padding:3px;border-radius:7px}aside span{padding:0 6px;color:#b4c9bb;text-transform:uppercase}aside button{min-height:32px;padding:0 9px;font-size:12px}
+#clips{max-width:1000px}#clips button{padding:0 4px}
+@media(max-width:700px){#clips{display:grid;grid-template-columns:repeat(4,1fr)}#clips button:last-child{grid-column:auto}#clips button{min-height:32px}aside span{display:none}aside button{font-size:11px;padding:0 7px}}
+@media(max-height:500px){aside{bottom:4px;left:5px}#clips{display:flex}#clips button{font-size:10px;min-height:29px}}
+@media(max-width:369px){#counter{font-size:9px;padding:6px 4px}#clips button{font-size:10px;padding:0}#clock{font-size:9px}}
+</style>
+<header><h1><b>B2</b> / HOLDING WARD <small> &nbsp;PATIENT V6 • DEPARTURE</small></h1>
+<nav id="views"><button data-view="motion">Follow</button><button data-view="bed">Wide</button><button data-view="frank">Frank</button><button data-view="top">Overhead</button><button data-view="head">Face</button><button data-view="front">Front</button><button data-view="profile">Side</button><button data-view="legs">Feet</button></nav></header>
+<main><canvas aria-label="Interactive patient and hospital bed, drag to rotate"></canvas><span id="counter"></span>
+<button id="cuffToggle" aria-expanded="false" aria-controls="cuffPanel" title="Review one release">4 / 4 CLOSED ▾</button><div id="cuffPanel" hidden><button data-cue="1">R wrist</button><button data-cue="0">L wrist</button><button data-cue="3">R ankle</button><button data-cue="2">L ankle</button></div>
+<aside aria-label="Patient’s exit side"><span>Exit</span><button data-side="-1">Her left</button><button data-side="1">Her right</button></aside><section><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset camera">↺</button></section>
+<div id="msg">Loading ward geometry…</div></main>
+<div id="motionBar">
+ <nav id="clips" aria-label="Animation selection">
+  <button data-clip="-1">Auto</button><button data-clip="0">Release</button><button data-clip="1">Bed exit</button><button data-clip="2">Nod</button><button data-clip="3">First steps</button><button data-clip="4">Look back</button><button data-clip="5">Escape</button><button data-clip="6">Recover</button></nav>
+ <div id="transport">
+  <button id="pause">Pause</button><button id="replay">Replay</button>
+  <div id="scrub"><input type="range" min="0" max="34" value="0" step=".01" id="time" aria-label="Animation position"></div>
+  <span id="clock">13.8s / 34.0s</span>
+  <button id="speed">1×</button><button id="strong">Next clip</button>
+ </div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),msg=$('#msg');
+let W,H,frame,pix,depth,models=[],ready=false,scheduled=false;
+let side=1;const state=[true,true,true,true];
+let active='motion',tx,ty,tz,yaw,tilt,dist,zoom,yawCam,elevation;
+function select(name){active=name;[yawCam,elevation,dist]=v5views[name];zoom=1;mark(name);schedule()}
+function mark(name){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name))}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>select(b.dataset.view));
+function schedule(){if(ready&&!scheduled){scheduled=true;requestAnimationFrame(draw)}}
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(1.8,Math.sqrt((hardware?830000:245000)/(w*h)));W=canvas.width=Math.max(1,Math.round(w*r));H=canvas.height=Math.max(1,Math.round(h*r));frame=ctx.createImageData(W,H);pix=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H);if(document.querySelector('[data-view][aria-pressed=true]')&&zoom===1)select(active);schedule()}
+function unpack(s,T){let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)}
+async function load(){
+ const r=await fetch('patient_b2_v31.bin');if(!r.ok)throw Error('Model download '+r.status);
+ let data=JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()),tex={};
+ await Promise.all(Object.entries(data.tex).map(async ([k,url])=>{
+ let im=new Image();im.src=url;await im.decode();let c=document.createElement('canvas');let w=c.width=im.width,h=c.height=im.height,g=c.getContext('2d');g.drawImage(im,0,0);tex[k]={w,h,map:new Uint32Array(g.getImageData(0,0,w,h).data.buffer)}}));
+ models=data.meshes.map(([k,tag,P,U,T,L])=>{
+ let p=unpack(P,Int16Array),uv=unpack(U,Int16Array),t=unpack(T,Uint16Array),l=unpack(L,Uint8Array);
+ return {p,uv,t,l,tag,tex:tex[k],v:new Float32Array(l.length*6)}});
+ bindPatient();initWard(tex);try{hardware=makeRenderer()}catch(e){console.warn(e.message)}
+ ready=true;resize();msg.hidden=true
+}
+// Use a GPU when available. Keep the same orbit and mesh data on software-only devices.
+let hardware=null;
+function makeRenderer(){
+ const surface=document.createElement('canvas'),gl=surface.getContext('webgl2',{alpha:false,antialias:true});
+ if(!gl)return null;
+ function shader(type,src){
+  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+ }
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 attr;
+ uniform vec3 target,rightAxis,upAxis,toward;
+ uniform vec2 scaleXY;uniform float radius;
+ out vec3 uvLight;out vec3 point;
+ void main(){
+ vec3 p=pos-target;float d=radius-dot(p,toward);
+ gl_Position=vec4(dot(p,rightAxis)*scaleXY.x,dot(p,upAxis)*scaleXY.y,d*1.0005-.05,d);
+ uvLight=attr;point=pos;
+ }`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform vec3 foot;uniform vec4 soleA,soleB;uniform sampler2D atlas;uniform bool floorPass;
+ in vec3 uvLight;in vec3 point;out vec4 result;
+ void main(){
+ if(floorPass){
+ vec2 p=point.xz;
+ float q=dot(p*p,vec2(1.,.31));
+ float val=(30.-24./(1.+6.*q*q))/(1.+.135*p.x*p.x+.022*p.y*p.y);
+ vec2 grid=abs(fract(p*2.+.5)-.5);
+ if(min(grid.x,grid.y)<.004)val-=6./(1.+.025*q);
+ vec2 a=(p-foot.xy)*vec2(4.,5.);
+ float shadow=foot.z*(.17*exp(-dot(a,a))+.14*exp(-.22*dot(a,a)));
+ for(int i=0;i<2;i++){
+  vec4 u=i==0?soleA:soleB;
+  vec2 d=p-u.xy;vec2 dir=vec2(sin(u.z),cos(u.z));
+  vec2 f=vec2(dot(d,dir)/.152,dot(d,vec2(dir.y,-dir.x))/.074);
+  shadow+=u.w*(.48*exp(-dot(f,f))+.12*exp(-.25*dot(f,f)));
+ }
+ result=vec4((1.-shadow)*(vec3(19.,31.,28.)+vec3(val,val,.92*val))/255.,1.);
+ }else{
+ vec4 c=texture(atlas,uvLight.xy);if(c.a<.298)discard;
+ result=vec4(floor(c.rgb*uvLight.z*63.75)/63.75,1.);
+ }
+ }`));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const loc=k=>gl.getUniformLocation(program,k),T=loc('target'),R=loc('rightAxis'),U=loc('upAxis'),V=loc('toward'),S=loc('scaleXY'),D=loc('radius'),F=loc('floorPass'),G=loc('foot'),GA=loc('soleA'),GB=loc('soleB');
+ const batches=[],groups=new Map();
+ for(const m of models){
+  if(!groups.has(m.tex))groups.set(m.tex,new Map());
+  const tags=groups.get(m.tex);if(!tags.has(m.tag))tags.set(m.tag,[]);
+  tags.get(m.tag).push(m);
+ }
+ function batch(tag,tex,a,mesh=null){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,a,mesh?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+  for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i)}
+  if(mesh){
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.t,gl.STATIC_DRAW)
+  }
+  batches.push({tag,tex,vao,n:a.length/6,mesh,buffer,a});
+ }
+ for(const [src,tags] of groups){
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);src.gpu=tex;
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,src.w,src.h,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(src.map.buffer));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  for(const [tag,list] of tags){
+   if(list[0].base){
+    for(let m of list){
+     let a=new Float32Array(m.l.length*6);
+     for(let i=0;i<m.l.length;i++){a[6*i+3]=m.uv[2*i]/7000;a[6*i+4]=m.uv[2*i+1]/7000;a[6*i+5]=m.l[i]/190}
+     batch(tag,tex,a,m)
+    }
+    continue
+   }
+   const a=new Float32Array(list.reduce((n,m)=>n+m.t.length*6,0));let j=0;
+   for(const {p,uv,t,l} of list)for(const i of t){
+    a[j++]=p[3*i]/20000;a[j++]=p[3*i+1]/20000;a[j++]=p[3*i+2]/20000;
+    a[j++]=uv[2*i]/7000;a[j++]=uv[2*i+1]/7000;a[j++]=l[i]/190;
+   }
+   batch(tag,tex,a);if(list[0].bend)batches[batches.length-1].moving=list;
+  }
+ }
+ batch('floor',batches[0].tex,new Float32Array([[-60,-60],[60,-60],[60,60],[-60,-60],[60,60],[-60,60]].flatMap(([x,z])=>[x,0,z,0,0,1])));
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(.075,.12,.11,1);
+ return (sy,cy,st,ct,f)=>{
+  if(gl.isContextLost())return false;
+  if(surface.width!==W||surface.height!==H){surface.width=W;surface.height=H;gl.viewport(0,0,W,H)}
+  for(const {source:q} of shadeMaps){
+   gl.bindTexture(gl.TEXTURE_2D,q.gpu);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,q.w,q.h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(q.map.buffer))
+  }
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform4fv(GA,contacts[0]);gl.uniform4fv(GB,contacts[1]);gl.uniform3f(G,footX,footZ,footAO);gl.uniform3f(T,tx,ty,tz);gl.uniform3f(R,cy,0,-sy);gl.uniform3f(U,-sy*st,ct,-cy*st);gl.uniform3f(V,sy*ct,st,cy*ct);gl.uniform2f(S,2*f/W,2*f/H);gl.uniform1f(D,dist);
+  for(const b of batches){
+   if(b.tag&&b.tag!=='floor'&&state[+b.tag[0]]!==(b.tag[1]==='c'))continue;
+   gl.uniform1i(F,b.tag==='floor'?1:0);gl.bindVertexArray(b.vao);gl.bindTexture(gl.TEXTURE_2D,b.tex);if(b.mesh){
+    const p=b.mesh.p;
+    for(let i=0,k=0;i<p.length;i+=3,k+=6){b.a[k]=p[i]/20000;b.a[k+1]=p[i+1]/20000;b.a[k+2]=p[i+2]/20000}
+    gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.a);
+    gl.drawElements(gl.TRIANGLES,b.mesh.t.length,gl.UNSIGNED_SHORT,0)
+   }else {
+    if(b.moving){let j=0;for(const m of b.moving)for(const i of m.t){for(let k=0;k<3;k++)b.a[j+k]=m.p[3*i+k]/20000;j+=6}
+     gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,b.a)}
+    gl.drawArrays(gl.TRIANGLES,0,b.n)
+   }
+  }
+  if(gl.getError()!==gl.NO_ERROR)return false;
+  ctx.drawImage(surface,0,0);return true
+ }
+}
+
+const straps=[],shadeMaps=[];
+function initWard(tex){
+ for(let n=0;n<4;n++){
+  let sign=n%2?-1:1,X=sign*(n<2?.255:.109),Y=n<2?.758:.767;
+  let items=models.filter(m=>m.tag===n+'c');
+  items.forEach((m,k)=>{
+   m.bend=true;m.rest=new Int16Array(m.p);
+   let avg=(m.p[0]+m.p[3]+m.p[6]+m.p[9])/80000;
+   m.direction=k>=74?sign:avg<X?-1:1;
+   m.buckle=k>=74;
+  });
+  straps.push({items,sign,X,Y,R:n<2?.04:.047})
+ }
+ for(let k of ['mattresstop','linentop']){
+  let b=k==='linentop',source=tex[k];source.w=128;source.h=b?64:256;
+  source.map=new Uint32Array(source.w*source.h);
+  shadeMaps.push({source,b,grid:new Float32Array(source.map.length)})
+ }
+}
+function animateWard(t){
+ let closed=0;
+ straps.forEach(({items,sign,X,Y,R},n)=>{
+  const begin=release[side===1?n:n^1],q=ease(begin,begin+.5,t),part=1-q;
+  state[n]=q<1;
+  if(q<.47)closed++;
+  if(q===1)return;
+  for(const m of items){
+   const s=m.direction,L=s===sign?(n<2?.082:.093):(n<2?.028:.036);
+   const target=atan2(.734-Y,L),p=m.p,O=m.rest;
+   for(let j=0;j<p.length;j+=3){
+    let x=O[j]/2e4,y=O[j+1]/2e4;
+    if(!q){p[j]=O[j];p[j+1]=O[j+1];continue}
+    let u=m.buckle?1:min(1,atan2(y-Y,max(0,(x-X)*s))/HPI);
+    let angle=part*HPI*u,phi=q*target;
+    let arc=lerp(R*HPI,hypot(L,Y-.734),q)*u;
+    let ratio=angle<1e-6?1:sin(angle/2)/(angle/2);
+    let cx=R-arc*ratio*sin(angle*.5-phi),cy=arc*ratio*cos(angle*.5-phi);
+    // Bend from the side of the cuff. Let the leather settle flush on the bed.
+    let fl=q*q*(3-2*q),lift=sin(PI*q)*.015*u;
+    cx=lerp(cx,R+L*u,fl);cy=lerp(cy,(.734-Y)*u,fl)+lift;
+    let dr=hypot(x-X,y-Y)-R;
+    let X1=X+s*cx,Y1=Y+cy;
+    if(m.buckle){X1+=x-X;Y1+=y-Y-R-.005*q}
+    else{X1+=s*dr*cos(angle+q*HPI);Y1+=dr*sin(angle+q*HPI)}
+    p[j]=20000*X1;p[j+1]=20000*Y1
+   }
+  }
+ });
+ const status=$('#cuffToggle'),txt=closed+' / 4 CLOSED ▾';
+ if(status.textContent!==txt)status.textContent=txt;
+ // Reproject soft contact shadows so the patient leaves a clean mattress behind.
+ for(const {source,b,grid} of shadeMaps){
+  const {map,w,h}=source;
+  grid.fill(0);
+  for(let id of [0,2,3,15]){
+   let m=models[id],p=m.p,step=id===15?132:45;
+   for(let j=0;j<p.length;j+=step){
+    let x=p[j]/2e4,y=p[j+1]/2e4-(b?.8:.71),z=p[j+2]/2e4+(b?.7:0);
+    if(y>.52||y<-.095||abs(x)>.56||abs(z)>(b?.31:1.14))continue;
+    let a=(x/(b?.68:.85)+.5)*w,d=(z/(b?.34:1.98)+.5)*h;
+    let r=(id===15?12:8)+max(0,y)*27,weight=.51*(1-ease(0,.52,y))/(1+max(0,y)*5),ir=1/(r*r);
+    for(let k=max(0,Math.floor(d-r));k<=min(h-1,d+r);k++){
+     let sy=1-(k-d)*(k-d)*ir;
+     for(let l=max(0,Math.floor(a-r));l<=min(w-1,a+r);l++){
+      let q=sy-(l-a)*(l-a)*ir;
+      if(q>0)grid[k*w+l]=max(grid[k*w+l],weight*q*q)
+     }
+    }
+   }
+  }
+  for(let k=0;k<map.length;k++){
+   let v=1-grid[k]+.006*sin(k*137.7);
+   map[k]=0xff000000|((b?217:196)*v|0)|(((b?220:201)*v|0)<<8)|(((b?201:185)*v|0)<<16)
+  }
+ }
+}
+const v5views={cuffs:[-.67,.94,1.47],motion:[-1.08,.48,3.64],bed:[-1.24,.46,4.28],frank:[-.96,.57,2.3],top:[-1.5708,1.565,3.95],head:[-.91,.73,1.06],front:[0,.11,3.45],legs:[-1.57,.27,1.95],profile:[-1.57,.105,3.81]};
+function setCam(){
+ const {root,head,yaw:facing}=current,stand=ease(7.39,10.76,playhead),up=ease(10.44,12.58,playhead),walk=ease(19.85,23.62,playhead);
+ let pos=[-.28*side,.79,0],size=1.52,az=yawCam,el=elevation;
+ let target=[root[0],.793,root[2]],travel=ease(21.5,23.8,playhead);
+ if(active==='motion'){
+  pos=[root[0]*lerp(.92,1,walk),.77+.251*ease(5.34,7.83,playhead)-.197*ease(8.21,11.23,playhead),lerp(-.116+.12*stand,root[2]-.11,travel)];
+  dist=3.13+.64*stand-.32*walk;size=1.55;
+  az+=.32*stand-1.28*walk+.91*ease(24,25.28,playhead)-.97*ease(25.83,28.7,playhead)-.6*ease(29.5,33,playhead);el-=.215*stand+.104*walk;
+  if(H>1.17*W){dist-=.38*stand;az+=.59*(1-stand);el+=.43*(1-stand)}
+ }else if(active==='head'){
+  pos=head;size=1.43;az+=side*facing*.58+.54*current.turn-.84*walk+1.24*(current.glance||0);el-=.61*current.sit
+ }else if(active==='cuffs'){pos=[0,.764,-.065];size=1.21}else if(active==='legs'){
+  pos=mix([0,.764,.695],[root[0],.34,root[2]],ease(8.36,10.78,playhead));el+=.63*(1-stand);size=1.48
+ }else if(active==='frank'){
+  pos=mix(root,head,.35);pos[1]+=.071*up;size=1.12;
+  // Hold Frank's viewpoint at the bed once the patient starts walking.
+  const anchor=ease(11.7,16.3,playhead),dx=-1.865-side*pos[0],dz=1.02-pos[2],dy=1.59-pos[1];
+  el+=lerp(-.295*stand,atan2(dy,hypot(dx,dz))-.57,anchor);
+  az+=anchor*(atan2(dx,dz)+.96);
+  dist=lerp(2.3,hypot(dx,dy,dz),anchor)
+ }else if(active==='top'){pos=mix([-.305*side,.765,0],target,travel);size=1.34}
+ else if(active==='profile'){pos=mix([-.33*side,.805,0],target,stand);size=1.58;az+=1.31*(stand-walk)}
+ else if(active==='front'){pos=mix([0,.79,0],target,stand);size=1.44;az+=side*facing+.32*(stand-walk);el+=.46*(1-stand)}
+ else if(active==='bed'){pos=[side*(-.28-.39*walk),.685,root[2]*.5];dist=4.28-1.28*root[2];el+=.43*walk;size=1.52}
+ [tx,ty,tz]=pos;
+ yaw=side*az;tilt=min(1.567,max(Math.asin(max(-.88,(.04-ty)/dist)),el));
+ return zoom*min(W*(active==="motion"?1.22+.23*stand:1.22),H*size)
+}
+
+const cuts=[0,5.7,17.8,20.55,24.24,26.65,30.51,34],clipNames=['Release','Bed exit','Pause & nod','First steps','Look back','Escape','Recovery'];
+const sat=x=>Math.min(1,Math.max(0,x)),smooth=x=>{x=sat(x);return x*x*(3-2*x)},ease=(a,b,t)=>smooth((t-a)/(b-a));
+function pulse(t,start,peak,hold,done){return ease(start,peak,t)*(1-ease(hold,done,t))}
+const {PI,sin,cos,atan2,acos,sqrt,abs,min,max,hypot}=Math,HPI=PI/2,lerp=(a,b,w)=>a+(b-a)*w;
+const mix=(a,b,w)=>a.map((v,i)=>lerp(v,b[i],w)),plus=(a,b)=>a.map((v,i)=>v+b[i]),minus=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(x=>x*s);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>mul(a,1/(hypot(...a)||1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+const yawV=([x,y,z],a)=>[x*cos(a)+z*sin(a),y,z*cos(a)-x*sin(a)];
+const rx=([x,y,z],a)=>[x,y*cos(a)-z*sin(a),z*cos(a)+y*sin(a)];
+const rz=([x,y,z],a)=>[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z];
+function path(t,k){
+ if(t<=k[0])return k[1];
+ for(let i=0;i<k.length-2;i+=2)if(t<k[i+2]){
+  let a=k[i],b=k[i+2],u=(t-a)/(b-a),va=k[i+1],vb=k[i+3],d=vb-va;
+  let m0=i&&d*(va-k[i-1])>0?(vb-k[i-1])*(b-a)/(b-k[i-2]):0;
+  let m1=i+4<k.length&&d*(k[i+5]-vb)>0?(k[i+5]-va)*(b-a)/(k[i+4]-a):0;
+  return lerp(va,vb,smooth(u))+u*(1-u)*((1-u)*m0-u*m1)
+ }
+ return k[k.length-1]
+}
+const release=[1.84,.52,4.25,3.08];
+const U=.024,V=.824,span=.339,shin=Math.hypot(.332,.059),gamma=Math.atan2(.059,.332);
+function releasePose(t){
+ const E=(a,b)=>ease(a,b,t),P=(a,b,c,d)=>pulse(t,a,b,c,d),K=(...a)=>path(t,a);
+ let breath=.5-.5*cos(t*1.99),sit=E(5.47,7.89),swivel=E(7.86,10.42),slide=E(10.86,12.06),stand=E(12.05,13.62),settle=P(13.37,13.99,14.14,15.24),turn=E(15.07,16.85);
+ let roll=-.077*P(5.4,6.1,6.35,7.8)+.067*P(8,8.9,9.28,10.37)-.104*settle+.046*P(14.12,14.7,14.83,15.76);
+ let lean=K(0,0,5.24,0,5.7,.135,6.23,.47,6.58,.52,7.43,1.23,7.92,1.355,8.4,1.31,9.76,1.54,10.35,1.68,10.76,1.60,11.45,1.94,12.05,2.16,12.38,2.12,13.52,1.585,14,1.78,14.83,1.645,15.75,1.6,17.8,1.59);
+ let yaw=-HPI*swivel,twist=.105*P(7.34,8.08,8.45,9.72)+.38*turn+.068*settle;
+ let root=[-K(0,0,7.64,0,8.66,.095,9.73,.241,10.4,.304,10.89,.313,11.51,.459,12.05,.568,12.58,.705,13.58,.79,14.05,.817,15.14,.785,17.8,.799),
+ K(0,V,7.25,V,8.1,.83,8.83,.834,9.64,.831,10.47,.827,11.4,.824,11.72,.758,12.05,.646,12.28,.642,13.53,.791,14.08,.753,14.93,.78,15.9,.789,17.8,.784),
+ U-.035*swivel+.044*settle-.017*P(14.11,14.8,14.96,15.64)];
+ let resp=.42*P(.65,1.15,1.45,2.47)+.31*P(2,2.58,2.82,3.51)+.72*P(5.08,5.98,6.36,7.42);
+ let blink=0;for(const a of [1.19,3.31,5.3,6.51,8.45,10.61,11.85,13.91,15.51,17.19])blink=max(blink,P(a,a+.088,a+.14,a+.29));
+ blink=max(blink,P(13.83,13.99,14.19,14.55));
+ let headTurn=K(0,.51,1,.55,1.69,.23,2.6,.39,4.21,.24,5.87,.11,7.67,.21,8.38,.38,10.02,.02,11.93,-.1,13.3,.05,14.22,-.075,15,.08,15.82,-.62,16.99,-.38,17.8,-.39);
+ posePatient({turn:headTurn,pitch:.065+.135*resp+.32*P(5.16,6.19,7.46,8.16)+.19*P(8.23,9.67,11.43,12.44)-.21*P(11.22,12,12.56,13.43)+.16*settle+.022*breath,lean:.045*headTurn+.039*settle,lift:.045*resp+.007*breath,
+ breath,eyes:-.145*E(14.99,15.45)+.103*(1-sit),eyesDown:.176*(1-sit)+.14*P(8.1,9.18,11,12.4),blink,brow:.21+.3*resp-.43*settle,jaw:.1*breath+.13*resp+.18*settle,round:0,
+ winded:resp,left:0,right:0,kickL:0,kickR:0,shrug:0,shake:0,slump:0,strain:0,gesture:0,lag:0,grip:.08+.09*resp});
+ function upper(x,y,z){return rz(yawV(rx([x,y-V,z-U],lean),twist),roll)}
+ const legs=[],arms=[];
+ let strong=E(10.47,12.05);
+ for(let n=0;n<2;n++){
+  const s=n?-1:1,armFree=release[n]+.42,legFree=release[n+2]+.42;
+  const lead=n?0:.27;
+  // Foot targets become world-locked when weight transfers off the mattress.
+  let ankleX=n?-.769:-.828,ankleZ=n?-.118:.097;
+  let fwd=root[0]-ankleX,drop=root[1]-.125,sep=ankleZ-root[2]-s*.095;
+  let radius=Math.min(span+shin-.0001,Math.hypot(fwd,drop,sep)),ang=atan2(drop,fwd);
+  let ikA=ang-acos(sat((radius*radius+span*span-shin*shin)/(2*span*radius)));
+  let ikB=atan2(drop-span*sin(ikA),fwd-span*cos(ikA));
+  let legResponse=P(legFree,legFree+.41,legFree+.62,legFree+1.5);
+  let bend=E(6.12+lead,8.78+lead),down=E(8.75+lead,10.29+lead);
+  let a=-.13*legResponse-.33*bend+.39*down;
+  let b=gamma+.103*legResponse+.238*bend+(1.53-gamma-.238)*down;
+  let foot=.10*legResponse+.103*bend+1.33*down;
+  let plant=E(11.06+lead*.24,11.94);
+  a=lerp(a,ikA,plant);b=lerp(b,ikB,plant);foot=lerp(foot,HPI,plant);
+  const kY=V-span*sin(a),kZ=U+span*cos(a);
+  let aY=kY-shin*sin(b),aZ=kZ+shin*cos(b);
+  let xAdd=(sep-s*.014)*plant;
+  let kX=.095*s+.46*xAdd+s*.018*bend*(1-stand);
+  let aX=.109*s+xAdd;
+  legs.push({s,a,b,foot,kX,kY,kZ,aX,aY,aZ,ca:cos(a),sa:sin(a),cb:cos(b-gamma),sb:sin(b-gamma),cf:cos(foot),sf:sin(foot)});
+  // Brace, pivot and push from the mattress. The hand path is solved separately from the elbow.
+  const S=upper(s*.17,.79,-.454);
+  const lift=P(armFree,armFree+.53,armFree+.84,armFree+1.55),bendArm=E(armFree,armFree+1.28);
+  const brace=E(4.37+lead,5.62+lead);
+  const press=E(10.9,11.97);
+  let hang=E(11.75+lead,13.29+lead);
+  let x=s*(.255+.052*lift+.041*bendArm),y=.758+.109*lift+.042*bendArm,z=-.065-.103*bendArm;
+  let side=s*(.283-.041*swivel);
+  x=lerp(x,side,brace);y=lerp(y,.754+(V-root[1])+.039*P(7.64+lead,8.43+lead,8.87+lead,9.8+lead),brace);
+  z=lerp(z,-.285+.222*swivel,brace);
+  let hand=[x,y-V,z-U];
+  // At the push, leave the palm behind at the near edge.
+  hand[2]=lerp(hand[2],root[0]+.307,E(10.09,11.51));
+  let off=E(11.34+lead*.54,12.38+lead*.5);
+  let catchBalance=P(13.24,13.94,14.27,15.56);
+  let loose=[S[0]+s*(.074+.144*catchBalance+.07*P(11.9,12.47,12.8,13.19)),S[1]-.432+.129*catchBalance+.164*P(11.58,12.21,12.7,13.45),S[2]+.076+.103*catchBalance+.128*P(11.78,12.52,12.77,13.23)];
+  let W=mix(hand,loose,off);
+  W[1]+=.071*P(11.37+lead*.5,11.79+lead*.4,11.89,12.31);
+  W[2]+=.061*P(11.22,11.68,11.88,12.22);
+  let d=minus(W,S),len=hypot(...d),axis=unit(d);
+  let pole=[s*(.97-.52*off),-.44*(1-sit)+.26*lift-.97*press,-.68-.64*sit+.70*press];
+  let u=unit(minus(pole,mul(axis,dot(pole,axis))));
+  let reach=.419+.064*sit;
+  let height=Math.sqrt(max(.0008,reach*reach-len*len))*.5;
+  let elbow=plus(mix(S,W,.53),mul(u,height));
+  let weight=E(armFree,armFree+.48);
+  let palm=brace*(1-off);
+  let loosePitch=1.39-.55*catchBalance-.57*P(11.82,12.52,12.8,13.19);
+  let handPitch=lerp(-.35*lift+.13*bendArm,.233,brace)*(1-off)+off*loosePitch+.48*P(11.51,11.85,12.07,12.39);
+  arms.push({S,W,elbow,weight,palm,handPitch,s,grip:lift*.35+.08*bendArm*(1-brace)+.17*hang});
+ }
+ return {root,yaw,lean,twist,roll,legs,arms,upper,sit,stand,swivel,turn,breath}
+}
+function makeFrame(fn){
+ let p=fn(0,0,0),u=minus(fn(1,0,0),p),v=minus(fn(0,1,0),p),w=minus(fn(0,0,1),p);
+ return [...u,...v,...w,...p]
+}
+function segment(o,e,a,b){
+ let from=minus(e,o),to=minus(b,a),sf=hypot(...to)/hypot(...from),i=unit(from),j=unit(to);
+ let axis=cross(i,j),q=1/(1+dot(i,j)+1e-7);
+ return makeFrame((x,y,z)=>{
+  const p=minus([x,y,z],o),c=cross(axis,p);
+  return plus(a,plus(plus(p,c),plus(mul(cross(axis,c),q),mul(j,dot(p,i)*(sf-1)))))
+ })
+}
+
+// World-space heel strikes. The final stride shortens before the recovery.
+// time, side, X, Z, heading, swing duration, clearance
+const steps=[
+ [21.96,-1,-.937,-.312,-2.43,.66,.044],
+ [22.76,1,-1.249,-.377,-2.75,.58,.056],
+ [23.47,-1,-1.176,-.745,-2.94,.54,.059],
+ [24.08,1,-1.416,-1.110,-3.07,.48,.064],
+ [24.65,-1,-1.277,-1.528,-3.13,.46,.071],
+ [25.23,1,-1.456,-1.91,-3.13,.465,.066],
+ [25.85,-1,-1.306,-2.254,-3.16,.49,.059],
+ [26.44,1,-1.465,-2.624,-3.18,.47,.063],
+ [26.96,-1,-1.302,-3.056,-3.15,.42,.076],
+ [27.41,1,-1.437,-3.526,-3.12,.37,.087],
+ [27.80,-1,-1.298,-4.018,-3.14,.333,.101],
+ [28.17,1,-1.436,-4.522,-3.14,.315,.109],
+ [28.54,-1,-1.300,-5.025,-3.15,.314,.108],
+ [28.92,1,-1.442,-5.512,-3.15,.32,.105],
+ [29.36,-1,-1.294,-5.926,-3.12,.359,.085],
+ [29.94,1,-1.498,-6.146,-3.06,.451,.065],
+ [30.51,-1,-1.258,-6.063,-3.24,.422,.042]
+];
+const stance=[[0,1,-.828,.097,-HPI],[0,-1,-.769,-.118,-HPI]];
+const xKeys=[17.8,-.799,18.84,-.817,20.09,-.781,21.14,-.806],zKeys=[17.8,-.011,18.84,-.026,20.09,.004,21.23,.033];
+let prevStep=stance[0];
+for(let k of steps){
+ xKeys.push(k[0],(prevStep[2]+k[2])*.5);
+ zKeys.push(k[0],(prevStep[3]+k[3])*.5);
+ prevStep=k
+}
+const walkPhase=[21.15,-.5];steps.forEach(([t],i)=>walkPhase.push(t,i));walkPhase.push(31.16,16.55);
+function sole(t,n){
+ const sign=n?-1:1;
+ let old=stance[n],next=null;
+ for(const k of steps)if(k[1]===sign){if(t<k[0]){next=k;break}old=k}
+ let u=next?sat((t-next[0])/next[5]+1):0,
+  blend=smooth(u),speed=next?sat((next[6]-.04)/.069):0,
+  land=old[0]?(.066+old[6]*.75)*(1-ease(old[0],old[0]+.105,t)):0,
+  push=next?ease(next[0]-next[5]-.082,next[0]-next[5]+.087,t)*(1-ease(.27,.77,u)):0,
+  heel=next?ease(.58,.99,u)*(.066+next[6]*.75):0;
+ if(!next)next=old;
+ const tip=(.133+.35*speed)*push-land-heel;
+ const angle=lerp(old[4],next[4],smooth(sat(u*1.23)));
+ const toe=tip>0?.152:-.05, advance=toe*(1-cos(tip))+.125*sin(tip);
+ const lift=.68*(next[6]||0)*sin(PI*u)**2;
+ const ankle=plus([lerp(old[2],next[2],blend),.125*cos(tip)+toe*sin(tip)+lift,lerp(old[3],next[3],blend)],yawV([sign*.028*sin(u*PI)**2,0,advance],angle));
+ return {ankle,angle,tip,lift,u}
+}
+function departure(t){
+ const E=(a,b)=>ease(a,b,t),P=(a,b,c,d)=>pulse(t,a,b,c,d),K=(...a)=>path(t,a);
+ const nod=P(19.26,19.66,19.74,20.16),glance=P(24.43,25.3,25.77,26.68),hurry=P(26.34,27.92,28.69,30.25),rest=P(29.68,30.69,31.25,33.97);
+ const travel=P(21.06,22.82,29.4,30.84),shift=P(20.77,21.52,21.7,22.33);
+ const phase=path(t,walkPhase)*PI, stride=sin(phase)*travel, swing=cos(phase-.14)*travel;
+ const breath=.5-.5*cos(t*1.99+2.9*hurry+max(0,t-29.25)*1.56);
+ const root=[path(t,xKeys),.784-.006*nod-.023*shift-.025*travel+.016*travel*(-cos(phase*2-.93))-.012*hurry-.024*rest,path(t,zKeys)];
+ const yaw=K(17.8,-HPI,21.04,-HPI,21.95,-2.26,22.8,-2.84,23.91,-3.09,25.13,-3.13,30.3,-PI,34,-PI)+.078*swing;
+ const weight=plus(root,yawV([-.038*stride+.021*shift+.022*rest+.012*E(30,31.3)*sin(2.1*t),0,0],yaw));
+ root[0]=weight[0];root[2]=weight[2];
+ let feet=[sole(t,0),sole(t,1)];
+ // Limit pelvic height to each leg's available reach while transferring weight.
+ for(let n=0;n<2;n++){
+  let A=yawV(minus(feet[n].ankle,root),-yaw);
+  let hi=feet[n].ankle[1]+sqrt(max(.01,(span+shin-.001)**2-(A[0]-(n?-.095:.095))**2-A[2]**2));
+  root[1]-=.5*(root[1]-hi+hypot(root[1]-hi,.009))*E(17.8,18.5)
+ }
+ const twist=.38*(1-E(20.37,21.68))-.24*P(20.78,21.89,22.18,23.33)-(.16+.076*hurry)*swing+.605*glance+.086*rest;
+ const lean=1.59+.026*nod+.046*shift+.062*travel+.124*hurry+.26*rest+.019*E(17.8,18.7)*breath+.011*stride;
+ const roll=.029*stride-.064*shift+.056*rest-.022*nod+.036*P(22.51,22.96,23.03,23.65);
+ const look=K(17.8,-.39,18.43,-.401,19.25,-.364,20.19,-.39,21.03,.69,21.5,.735,22.25,.21,23.41,.04,24.32,0,25.16,-1.185,25.76,-1.206,26.48,.115,27.36,-.02,29.61,.048,30.78,.084,32,-.094,33.55,.173,34,.16);
+ let blink=0;for(let a of [18.58,19.49,20.57,22.76,24.75,26.12,28.58,30.38,31.52,33.7])blink=max(blink,P(a,a+.08,a+.135,a+.269));
+ const pitch=.065+.022*breath+.237*nod+.137*P(21.16,21.99,22.55,23.79)-.131*glance-.16*hurry+.052*rest-.059*E(32.1,33.65);
+ posePatient({turn:look,pitch,lean:.045*look+.084*P(18.16,18.81,19.1,19.49),lift:.007*breath,breath,eyes:-.145*(1-E(20.27,20.93))+.14*shift-.221*P(24.29,24.74,25.71,26.25),eyesDown:.07*nod+.151*shift,blink,brow:.21+.14*nod+.22*glance-.314*rest,jaw:.1*breath+.144*rest+.09*hurry,round:0,winded:.49*rest+.25*hurry,left:0,right:0,kickL:0,kickR:0,shrug:0,shake:0,slump:0,strain:0,gesture:0,lag:.62*stride-.69*glance,grip:.08+.21*hurry});
+ function upper(x,y,z){return rz(yawV(rx([x,y-V,z-U],lean),twist),roll)}
+ let legs=[],arms=[];
+ for(let n=0;n<2;n++){
+  let s=n?-1:1,ft=feet[n],pt=yawV(minus(ft.ankle,root),-yaw);
+  let [aX,dy,dz]=pt,drop=-dy,sep=aX-s*.095;
+  let rad=hypot(drop,dz),ang=atan2(drop,dz);
+  let a=ang-acos(sat((rad*rad+span*span-shin*shin)/(2*span*rad)));
+  let kY=V-span*sin(a),kZ=U+span*cos(a),kX=s*.095+.46*sep+s*(.006*travel+.016*shift);
+  let b=atan2(drop-span*sin(a),dz-span*cos(a)),foot=HPI+ft.tip;
+  legs.push({s,a,b,kX,kY,kZ,aX,aY:V+dy,aZ:U+dz,ca:cos(a),sa:sin(a),cb:cos(b-gamma),sb:sin(b-gamma),cf:cos(foot),sf:sin(foot),toe:ft.angle-yaw,ft});
+  const S=upper(s*.17,.79,-.454),forward=s*(.12+.075*hurry)*swing,
+   ready=E(17.8,18.93),balance=shift+.43*P(22,22.55,22.89,23.4),fatigue=.128*rest,
+   flex=.076-.046*ready+forward+.052*balance+.065*hurry+fatigue+.037*nod,
+   out=.074-.013*ready+.055*balance+.026*hurry+.017*rest+.009*s*stride,
+   fall=.432+.022*ready-.043*hurry-.058*balance-.043*rest-.015*nod;
+  let W=plus(S,[s*out,-sqrt(max(.032,fall*fall+.076**2-flex*flex)),flex]);
+  let d=minus(W,S),len=hypot(...d),axis=unit(d),pole=[s*.45,-.97,-.62];
+  let u=unit(minus(pole,mul(axis,dot(pole,axis))));
+  let elbow=plus(mix(S,W,.53),mul(u,.5*sqrt(max(.0008,.483**2-len**2))));
+  arms.push({s,S,W,elbow,palm:0,weight:1,handPitch:1.39+.07*ready-1.38*forward-.17*hurry-.21*rest,grip:.17+.14*hurry})
+ }
+ return {root,yaw,lean,twist,roll,legs,arms,upper,sit:1,stand:1,swivel:1,turn:1,breath,travel,hurry,stride,phase,glance}
+}
+// Reflect the joint targets and joint rotations, keeping mesh, UVs and bracelet anatomical.
+function mirrorPose(r){
+ const reflect=([x,y,z])=>[-x,y,z],fn=r.upper;
+ r.root=reflect(r.root);r.yaw=-r.yaw;r.upper=(x,y,z)=>reflect(fn(-x,y,z));
+ r.legs.reverse().forEach(l=>{l.s*=-1;l.aX*=-1;l.kX*=-1;l.toe=-(l.toe||0)});
+ r.arms.reverse().forEach(a=>{a.s*=-1;a.S=reflect(a.S);a.W=reflect(a.W);a.elbow=reflect(a.elbow)});
+ return r
+}
+
+function solve(t){
+ const r=t<=17.8?releasePose(t):departure(t);
+ if(side<0)mirrorPose(r);
+ const {root,yaw,lean,legs,arms,upper,sit}=r,c=cos(yaw),s=sin(yaw);
+ const chest=makeFrame(upper);
+ const sides=legs.map((L,n)=>{
+  const {ca,sa,cb,sb,cf,sf,kX,kY,kZ,aX,aY,aZ}=L,side=L.s;
+  const thigh=makeFrame((x,y,z)=>[x+(kX-.095*side)*(z-U)/span,(y-V)*ca-(z-U)*sa,(y-V)*sa+(z-U)*ca]);
+  const calf=makeFrame((x,y,z)=>[x+(kX-.095*side)+((aX-.109*side)-(kX-.095*side))*(z-.363)/.332,kY-V+(y-V)*cb-(z-.363)*sb,kZ-U+(y-V)*sb+(z-.363)*cb]);
+  const foot=makeFrame((x,y,z)=>plus([aX,aY-V,aZ-U],yawV([x-.109*side,(y-.763)*cf-(z-.695)*sf,(y-.763)*sf+(z-.695)*cf],L.toe||0)));
+  let {S,elbow,W,palm,handPitch,grip}=arms[n];
+  const sh=[side*.17,.79,-.454],el=[side*.224,.758,-.242],wr=[side*.255,.758,-.065];
+  const arm=segment(sh,el,S,elbow),fore=segment(el,wr,elbow,W);
+  const hand=makeFrame((x,y,z)=>plus(W,rx(rz([x-wr[0]-side*.195*(z-wr[2])*palm,y-wr[1]+.072*(z-wr[2])*palm,z-wr[2]],side*1.08*palm),handPitch)));
+  return {thigh,calf,foot,arm,fore,hand,grip}
+ });
+ let follow=[];
+ for(let id=0;id<17;id++){
+  let m=models[id],p=m.p,B=m.base;
+  for(let i=0;i<p.length;i+=3){
+   let x=p[i]/20000,y=p[i+1]/20000,z=p[i+2]/20000,ax=abs(x),n=x<0?1:0,F=sides[n],a=chest,b=chest,w=0,dx=0,dy=0,dz=0;
+   if(id===3||id===4&&ax<.19){
+    // Seat the covered upper thighs into the hip bend.
+    y-=.041*ease(.18,.024,z)*ease(.82,.91,y)*ease(.35,1.45,lean-legs[n].a);
+    if(z<.52){a=F.thigh;b=F.calf;w=ease(.294,.423,z)}
+    else{a=F.calf;b=F.foot;w=ease(.624,.733,z)}
+   }else if(id===2||id===16||id===4){
+    if(z<-.152){a=F.arm;b=F.fore;w=ease(-.301,-.18,z)}
+    else{a=F.fore;b=F.hand;w=ease(-.114,-.021,z)}
+    if(z>.02){
+     let len=z-.02,curvature=F.grip*len;
+     x-=(n?-1:1)*curvature*.87;y+=curvature*.38;z-=curvature*.35
+    }
+   }else if(id===15){
+    // Keep the top on the rib cage, carry the hem on the legs and round the hip fold.
+    if(z<-.244){
+     b=F.arm;w=ease(.095,.222,ax)*ease(-.503,-.346,z)*arms[n].weight*(1-(r.travel||0)*.42*ease(-.366,-.249,z));
+    }else{
+     let d=ease(-.222,.196,z),bend=Math.max(0,lean-legs[n].a),compression=ease(.15,1.67,bend);
+     a=chest;b=F.thigh;w=d;
+     if(d>0&&d<1){
+      let gusset=4*d*(1-d)*compression,front=ease(.778,.962,y);
+      let bulge=lerp(-.057,.044,front)*gusset;
+      // Hold the shaded lining inside the bend, clear of the outer fabric.
+      if(m.l[i/3]<86){let q=ease(.169,.073,z)*ease(.15,1.34,bend);x*=1-.4*q;y=lerp(y,V,q*.64);bulge*=1-q;}
+      let flatten=ease(.875,.965,y)*gusset;
+      y-=.005*flatten;
+      
+      let mid=(lean+legs[n].a)*.5;
+      dy+=bulge*cos(mid);dz+=bulge*sin(mid);
+      dx+=(n?-1:1)*.011*gusset*ease(.065,.16,ax)
+     }
+     if(d>0){
+      let swing=ease(.045,.259,z),shape=swing*(.003*sin(35*x+2*t)+.004*sin(62*x-4*t))*ease(.4,1,lean);
+      if(r.travel){
+       let hem=ease(.058,.259,z)*r.travel;
+       shape+=hem*(.006*sin(31*x-r.phase+.55)+.014*ease(.779,.87,y));
+       dx+=hem*(.009*sin(r.phase-.72)+.011*ease(.04,.145,ax)*(n?-1:1))
+      }
+      dy+=shape*F.thigh[4];dz+=shape*F.thigh[5];
+      let middle=1-ease(0,.09+.047*(r.travel||0),ax),other=sides[1-n].thigh;
+      if(r.travel){
+       // Drape across the advancing knee on the front panel and the trailing knee on the back.
+       let forward=ease(.729,.892,y),lead=other[8]-b[8],panel=(2*forward-1)*lead;
+       let drift=ease(.012,.47,panel)*(1-ease(.01,.175,ax));
+       middle=lerp(middle,lerp(1-ease(.002,.078,ax),1.24,drift),r.travel);
+       dz+=r.travel*(.026*abs(lead)+.010)*(2*forward-1)*ease(-.066,.17,z);
+       dx+=r.travel*.012*(n?-1:1)*ease(.045,.165,ax)*ease(-.16,.045,z)
+      }
+      dy+=(other[4]*y+other[7]*z+other[10]-b[4]*y-b[7]*z-b[10])*middle*d*.5;
+      dz+=(other[5]*y+other[8]*z+other[11]-b[5]*y-b[8]*z-b[11])*middle*d*.5
+     }
+    }
+   }
+   let X=a[0]*x+a[3]*y+a[6]*z+a[9],Y=a[1]*x+a[4]*y+a[7]*z+a[10],Z=a[2]*x+a[5]*y+a[8]*z+a[11];
+   if(w){
+    X=lerp(X,b[0]*x+b[3]*y+b[6]*z+b[9],w);
+    Y=lerp(Y,b[1]*x+b[4]*y+b[7]*z+b[10],w);
+    Z=lerp(Z,b[2]*x+b[5]*y+b[8]*z+b[11],w)
+   }
+   if(id===2||id===16||id===4&&ax>.19){
+    let u=arms[n].weight;
+    X=lerp(x,u?X:x,u);Y=lerp(y-V,Y,u);Z=lerp(z-U,Z,u)
+   }
+   X+=dx;Y+=dy;Z+=dz;
+   let xx=root[0]+X*c+Z*s,yy=root[1]+Y,zz=root[2]+Z*c-X*s;
+   if(abs(xx)<.425&&yy<.711&&abs(zz)<.99)yy=.71+.08*(yy-.71);
+   p[i]=xx*20000;p[i+1]=yy*20000;p[i+2]=zz*20000;
+  }
+ }
+ r.head=plus(root,yawV(upper(0,.915,-.69),yaw));
+ r.knee=plus(root,yawV([0,legs[0].kY-V,legs[0].kZ-U],yaw));
+ r.hand=plus(root,yawV(arms[1].W,yaw));return r
+}
+
+// Shared pose space in metres. X crosses the mattress, +Y up, +Z towards the feet.
+const rigData={"jaw":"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","lid0":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL4AAH9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wUR/wQTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT1AAXwAAbtAAT0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbuAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/AAL5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wEl/gQfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT0AATzAAbtAAbvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAfsAAbuAAXwAAXzAAP5AAT1AAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAXxAAT0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbsAAL6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfrAAXvAAT4AAP6//0fAPwPAAP8AP8EAAXzAAXwAAXyAAL/AP0MAAP4//4m/gA1/QVB//8w//0iAPwa/gA6//4oAAXxAAbvAAjlAAjkAAfoAAbtAAAAAAAAAAjnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfqAAXxAAAA/g43/gopAAAAAAAA/RM3/REsAAAAAAAA/gwtAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAH+AAAAAAAAAAAAAAAA/wkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL5AP4KAAAA/gQs/gQsAAAAAAAAAAL6AAAA/QZHAAjmAAjkAAjkAAfp/QdO/QlP/QlJAAbsAP0N//0d//0d/QRI/QZOAAP5AAbwAAEA/QVO/gFCAAT1AP0MAPwTAPwTAAT3AAT2AAT1AAL6AAT0AAL6AAL8AAP4AAXyAAP5AAL7AAXwAAT3AAT3AAXzAAP4AAP7AAXwAAbvAAXzAAT1AAL+AAL/AP4KAP4KAPwPAPwRAPwYAPwbAP0NAPwQAAP6AAL/AAP6AAT1AAEDAAL9AAAFAAEBAP0LAPwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","lid5":"AAPyAAP0AAL4AAPzAAboAAbpAAbpAAboAATwAAXtAAXsAATxAAbpAAbpAAXqAAXqAATvAATvAAXqAAboAAboAAXqAAL3AAL2AAAAAAAAAAAAAAAAAAAAAAL6AAL2AAAAAAXpAAXqAATuAAXtAAXpAAXqAAboAAboAAPzAAP0AATvAAXrAAXrAATuAAXrAATuAAP0AAL2AATuAATuAAPyAAXtAAXsAATxAATxAAboAAboAAboAAboAAboAAboAAboAAbpAAP1AAL4AAH+AAAAAAAAAAAAAAPyAAboAAbpAATvAAXtAAPzAATxAATxAAXrAAXtAAXqAAXqAAboAAboAAXpAAXtAATvAATuAAAAAAAAAAP2AAP0AAP0AAPyAATwAATxAAXrAATu/wITAAL3AAH9/wEZ//lF//w0//o9//hL//hQ//dI//lB//dMAAL6/wIU/wAZAAAAAAD/AAL3AAAAAAL2AAAAAAAAAAAAAAAAAAAAAAAAAAL4AAAA/wIR/wAW/wIS//hJ//lS//lF//pB/wAc//pC//hL//g+//pI//k7//0t//8m//s5/wAi//0u//wpAP8K//sqAAAAAAABAAAA//1H//s5//slAAAAAAboAAXq//wy/wAe//xS//tQ/wBN//9S//xN/wE9//0+//0t//o+//w3//4p//w5//4q//lF//wz//hO//o6AAAAAP8W//wk//8gAP8E//5Q//k///lO//hSAAH8//hE//dRAAL4AAL4AAPzAAbpAAbpAAboAAboAATwAATxAAXqAAXqAATuAATvAAL3AAAAAAAAAAAAAAAAAAL3AAH7AAAAAAAAAAXqAATuAAXqAAXpAAboAAboAAPyAAXrAAXsAATvAATvAATuAAXrAAL2AAP1AAXsAAXtAAPzAATxAAboAAboAAboAAboAAboAAboAAboAATuAAP1AAL3AAH9AAAAAAbpAAboAATvAAPyAAPz//o9//4n/wAh//s2//lO//lP//o9//lA//0t//0o/wMN/wIR//pS//hSAATwAAL3AAboAAbpAATuAATu/wIRAAD///dJ//hR//lR//hMAAH8AAABAAH9/wIU/wAbAAAA//w1//lF//dM//pA//dI//hQ//dL//lAAAD+AP8C/wAZ/wEVAAAAAAL3AAABAAL5AAAAAAAAAAACAAAAAAAAAAAAAAAAAAL5/wAY//8a/wAc//lS//hM//lF//lG//4l//lF//hP//k8//k6//lH//0r//s6//8k/wAi//0vAAAA//spAAAA//soAAABAAAA//o5//xGAAAA//wj//tQ//xS/wBN//xN//9S/wA9//w+//4r//0s//s6//o+//0u//s8//s4//lIAAAAAP8Y//sl//5Q//k9//lOAAAB/wIR//0t//lA//lO//pS//lR//hM//o9//4n/wIRAATuAAPyAATuAAXqAAboAAboAAbpAAXrAATuAATwAAL3AAPyAATvAATxAAP1AAPyAAboAAboAAbpAAbpAATvAATxAAXsAAXsAAbpAAbpAAXqAATuAATvAAXqAAXqAAbpAAboAAboAAP1AAL2AAAAAAAAAAD+AAAAAAAAAAAAAAP0AAL4AAbpAAXtAAXtAAXpAAbpAAboAAboAAbpAAPyAAP0AATuAAXtAAXqAAXrAAXqAAXtAATuAAP1AAPzAAXtAATxAATvAAXrAAXsAATvAAboAAboAAboAAboAAboAAboAAboAAbpAAP0AAL3AAH6AAAAAAAAAAAAAATxAAboAAbpAATuAAXtAAPyAAXrAATxAATxAAXtAAXqAAboAAboAAbpAAbpAAXtAAXtAATuAAAAAAPzAAP1AAAAAAPyAATvAATuAATwAAXqAAXs/wEMAAH9/wEZ//4j//o///w1//lE//dL//lA//hI//lQ//dM/wAb/wEXAAH7AAD/AAACAAL4AAH6AAP1AP8DAAAAAAAAAAAAAAAAAAAAAAL2AAAA/wIR/wEV/wMT//pS//hM//pD//lF/wAe//pC//hL//pH//g9//k6//0u//s5//4o//4o//wz//ssAP4S//srAAAAAAAAAAAA//1G//s4//slAAAAAAboAAXr//4m//s3//xS//xQ//9S/wBN//1O/wA+//0///0u//4q//w5//pB//4r//w4//w1//lD//o7//hMAAEPAP4c//sn/wMQ//8i//5P//lB//pO//hS/wEN//dQ//hFAAH8AAL2AATxAAbpAAboAAboAAbpAATwAATvAATuAAXqAAXqAATvAAL2AAAAAAAAAAAAAAAAAAP1AAAAAAAAAAL5AAXpAAXtAAboAAbpAAbpAAboAAPyAAXrAAXtAATuAAXrAAXqAAXtAAPzAAP1AAXrAATvAATxAAXsAAboAAboAAboAAboAAboAAboAATuAAbpAAP0AAL2AAL5AAAAAAboAAbpAATuAATxAAPy//hB//k9//4o//0r//hN//lA//o+//hP//0u/wEX/wIS//4o//lS//lSAAL2AATuAAboAAboAATuAATu/wEO/wES//dI//dM//hR//dR/wMMAAAAAAAB/wEN//4k/wAc//w3//lD//dN//lF//hI//lC//dM//lQ/wAa//8dAAABAP8DAAH6AAL5/wMLAAP2AAAAAAAAAP8DAAAAAAAAAAAAAAL2AAAA//8c/wAZ/wEa//hQ//pS//lG//lH//8i//hP//lF//pG//k5//k9//o4//ww//o8//0v//o6AP4N//stAAAA//soAAAAAAAA//o3//xFAAAA//wj//tP//xS//xO/wBN//9S//w//wA+//0u//pB//s7//0u//s7//0v//lG//s4AP4dAAER//sp//5P//lA//lO/wMM/wEX//0u//lA//hN//lS//hR//dM//hB//0r/wESAATxAATuAATuAAXrAAboAAboAAboAAXqAAXsAATuAAL2AATx","finger2":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQUFBQAAAAAAAAAAAAAAAAAAAAAAAAAAAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQMDBAMDAwECAgEAAAIDAwQAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDAgICAAACAgAAAQEBAQEBAAAAAAQEAQMDAwQDAwACAgICAgQEBAAABAAAAAAEBAMDAwQEBQUFBQAAAAABBAQAAAAAAAAAAAAAAQEBAQQEBAQAAAAAAAAEBAMDBAMDAgIAAgIFBQUFAgUFBQUFBQUFBQUEAAAFBQQBBQUAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAACAAAAAAQAAAAAAQEBAQAEBQAABQEBAAAABAEBBAQAAAAAAAAAAAAAAAQEAAAAAAAAAAEAAAAAAAAAAAAAAAABAQUFAwMDAAAAAAAAAAAABQUFAAAFAAQFBQUFAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUFBQUAAAADAAAAAAAFBQUFBQUAAAAAAAAAAAUFAAAAAAAAAAAAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAAFBQUFAAAAAAAABQUFBQAABQUABQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFAAAAAAUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAAAAAEBQUCBQUFBQUCAAMDBQAAAAAFAQAAAAAAAAUFBQUFAgIFBQACBQUFAAAFBQUFBQUFAAUFBQAFBQUAAAUFBQAAAAUAAAUFAAUAAAAAAAACAgUAAAMDAwMDAwAEAAUAAAAABAAAAAUAAAAAAAAAAAAAAAAAAAAAAAQDAwICAgMFAgEABAQCAgECAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBQUFAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBAMDAwMDAgIBAQAAAgMEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMCAgIAAAICAAABAQEBAQEAAAAABAQBAwMDBAMDAAICAgICBAQEAAAEAAAAAAQEAwMDBAQFBQUFAAAAAAEEBAAAAAAAAAAAAAABAQEBBAQEBAAAAAAAAAQEAwMEAwMCAgACAgUFBQUCBQUFBQUFBQUFBQQAAAUFBAEFBQAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAIAAAAAAAAEAAABAQEBBAAFBQAAAQEAAAQAAQEEBAAAAAAAAAAAAAAAAAQEAAAAAAAAAAABAAAAAAAAAAAAAAEBBQUDAwMAAAAAAAAAAAAFBQUAAAUABAUFBQUDAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQUFBQAAAAMAAAAAAAUFBQUFBQAAAAAAAAAABQUAAAAAAAAAAAAABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAAAUFBQUAAAAAAAAFBQUFAAAFBQAFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUAAAAABQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAAAAAQFBQIFBQUFBQIAAwMFAAAAAAUBAAAAAAAABQUFBQUCAgUFAAIFBQUAAAUFBQUFBQUABQUFAAUFBQAABQUFAAAABQAABQUABQAAAAAAAAICBQAAAwMDAwMDAAAEBQAAAAAEAAAABQAAAAAAAAAAAAAAAAAAAAAABAMDAgICAwUCAQAEBAICAQIAAAAEAAAAAAA=","finger4":"BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUCAgUFBQUFBQQEBAQEBAMDAwMDAwICAgICAgEBAQEBAQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAgIFBQUFBQUEBAQEBAQDAwMDAwMCAgICAgIBAQEBAQE="};
+function bindPatient(){
+ for(const key in rigData)if(typeof rigData[key]==='string')rigData[key]=unpack(rigData[key],key.startsWith('lid')?Int8Array:Uint8Array);
+ for(let id=0;id<=16;id++){
+  let m=models[id];m.base=Float32Array.from(m.p,n=>n/20000);m.p=new Float32Array(m.p);m.w=new Float32Array(m.l.length*4);
+  let {base:P,w}=m;
+  for(let j=0,i=0,k=0;i<P.length;i+=3,j++,k+=4){
+   let x=P[i],y=P[i+1],z=P[i+2],a=Math.abs(x);
+   if(id===15){
+    w[k]=ease(-.06,-.39,z)*ease(-.593,-.49,z)*ease(.745,.92,y)*(1-.57*ease(.10,.21,a));
+    w[k+1]=ease(-.07,-.535,z);w[k+2]=ease(.105,.02,Math.abs(z+.348))*ease(.105,.214,a);
+    w[k+3]=ease(.046,.29,z);
+   }else if(id===2||id===16||(id===4&&a>.19)){
+    w[k]=ease(-.109,-.351,z);w[k+1]=ease(-.106,-.238,z)*ease(-.429,-.25,z);
+    w[k+2]=ease(-.025,.038,z);
+    w[k+3]=rigData['finger'+id]?.[j]||0;
+   }else if(id===3||id===4){
+    w[k]=ease(.04,.34,z)*ease(.647,.36,z);w[k+1]=ease(.737,.797,z)
+   }else{
+    w[k]=id===1?0:id===0?ease(-.541,-.628,z):1;
+    w[k+1]=id>=9?ease(.942,.802,y)*ease(-.8,-.575,z):0;
+    w[k+2]=id===0?ease(.932,.957,y)*ease(.062,.024,a)*ease(.031,.008,Math.abs(z+.746)):0;
+    w[k+3]=id===0?ease(.931,.955,y)*ease(.032,.012,a)*ease(.023,.006,Math.abs(z+.657)):0;
+   }
+  }
+ }
+}
+function posePatient(r){
+ if(side<0){r.turn*=-1;r.lean*=-1;r.eyes*=-1;r.lag*=-1}
+ const turn=r.turn,ct=Math.cos(turn),st=Math.sin(turn),cp=Math.cos(r.pitch),sp=Math.sin(r.pitch),cl=Math.cos(r.lean),sl=Math.sin(r.lean);
+ let shoulder=.043*r.shrug+.0038*r.breath+.004*r.winded;
+ const sideShift=.019*(r.left-r.right)-.008*r.gesture+.002*r.shake;
+ let ej=Math.sin(r.eyes),ec=Math.cos(r.eyes),ed=Math.sin(r.eyesDown),eu=Math.cos(r.eyesDown);
+ let jaw=Math.sin(.126*r.jaw),jawCos=Math.cos(.126*r.jaw);
+ for(let id=0;id<17;id++){
+  const {base:P,w,p}=models[id],lid=rigData['lid'+id];
+  for(let j=0,i=0,k=0;i<P.length;i+=3,j++,k+=4){
+   let x=P[i],y=P[i+1],z=P[i+2],side=x<0?-1:1,ax=x*side,L=side>0?r.left:r.right,K=side>0?r.kickL:r.kickR;
+   const A=w[k],B=w[k+1],C=w[k+2],D=w[k+3];
+   if(id===15){
+    // Shared shoulder line and sleeve motion. Lower fabric follows the underlying thigh.
+    let shift=sideShift*B;
+    x+=shift+side*(.0038*r.breath*A+.022*C*L-.008*B*r.shrug);
+    y+=A*(.015*r.breath+.009*r.winded+.007*r.strain)+B*(shoulder+.014*L)*(.58+.42*ease(.71,.81,y))+C*(.024*L+.002*r.shake);
+    z+=B*(.018*r.shrug+.004*r.gesture)+C*.011*L+.002*A*r.breath;
+    if(D>0){
+     let q=(r.kickL+r.kickR)*.5+(r.kickL-r.kickR)*.5*Math.min(1,ax/.07)*side;
+     y+=D*.044*q*(.32+.68*ease(.703,.842,y));
+     x+=side*D*.011*q;z-=D*.007*q;
+    }
+   }else if(id===2||id===16||(id===4&&ax>.19)){
+    // The wrist zone stays seated in the cuff. Bend the elbow and curl fingers past it.
+    x+=A*(sideShift-side*.008*r.shrug)+side*B*(.039*L+.006*r.gesture);
+    y+=A*(shoulder+.013*L)+B*(.047*L+.004*r.gesture+.002*r.shake);
+    z+=A*(.018*r.shrug+.004*r.gesture)+B*.010*L;
+    if(z>-.029){
+     let grip=Math.min(1,.88*L+r.grip+.03*r.breath);
+     let palm=(.22*L+.075*r.gesture+.108*r.grip+.024*r.breath)*C;
+     if(D>0&&D<5){
+      // Constant-curvature bend after each knuckle. Rotate the cross-section as well as its centre.
+      let root=D===1?.021:D===2?.026:.032;
+      let q0=D===1?.293:D===2?.285:D===3?.279:.266;
+      let h0=D===1?.729:D===2?.741:D===3?.753:.764;
+      let length=Math.max(0,z-root),curv=grip*(D===1?23.4:20.4);
+      if(length>0&&curv>.0001){
+       let theta=length*curv,si=Math.sin(theta),co=Math.cos(theta);
+       let dx=ax-q0-.20*length,dy=y-h0+.145*length;
+       let shift=(1-co)/curv+(.945*dx-.326*dy)*(1-co);
+       let along=si/curv-length+(.945*dx-.326*dy)*si;
+       x+=side*(-.945*shift+.20*along);y+=.326*shift-.145*along;z+=along+.21*shift
+      }
+     }else if(D===5){
+      let bend=grip*ease(-.008,.048,z);x+=side*.018*bend;y-=.009*bend;z-=.004*bend
+     }
+     let hh=y-.753,zz=z+.026;
+     y+=zz*Math.sin(palm)+hh*(Math.cos(palm)-1);z+=zz*(Math.cos(palm)-1)-hh*Math.sin(palm);
+    }
+   }else if(id===3||id===4){
+    let q=K*A;
+    x+=side*.012*q;y+=.043*q;z-=.007*q;
+    let toe=B*(.12*K+.026*r.strain+.006*r.breath);
+    z-=toe*(y-.767);y+=toe*(z-.77)*.42;
+   }else{
+    if(id===0||id===5){
+     x+=lid[i]*.0001*r.blink;y+=lid[i+1]*.0001*r.blink;z+=lid[i+2]*.0001*r.blink;
+     if(id===0){
+      let wt=rigData.jaw[j]/255,dy=y-.896,dz=z+.69;
+      y+=wt*((jawCos-1)*dy-jaw*dz)+.0025*D*r.round;
+      z+=wt*(jaw*dy+(jawCos-1)*dz)-C*.0036*r.brow;
+      x-=side*(.002*C*r.brow+.0028*D*r.round);
+     }
+    }else if(id===6||id===7){
+     let cx=id===6?-.0345:.0234,cy=id===6?.940:.949,dx=x-cx,dy=y-cy,dz=z+.717;
+     x=cx+dx*ec-dy*ej;y=cy+(dx*ej+dy*ec)*eu-dz*ed;z=-.717+(dx*ej+dy*ec)*ed+dz*eu;
+     y-=r.blink*.006
+    }
+    let dx=x,dy=y-.896,dz=z+.692;
+    let X=dx*ct-dy*st,Y=dy*ct+dx*st;
+    let a=X*cl-dz*sl,b=Y*cp-(dz*cl+X*sl)*sp,c=Y*sp+(dz*cl+X*sl)*cp;
+    let neckY=shoulder+.007*(r.left+r.right);
+    x+=(a-dx-.017*turn)*A+sideShift+.014*B*r.lag;
+    y+=(b-dy+r.lift)*A+neckY*(1-A);
+    z+=(c-dz+.029*r.strain+.014*r.pitch)*A+.018*r.shrug*(1-A);
+    if(id>=8){
+     // Compress loose strands against the pillow, with a small lag at their ends.
+     y-=B*.28*r.lift;
+     let bed=.711+.086*ease(-.524,-.554,z);
+     if(y<bed)y=bed+.08*(y-bed);
+    }
+   }
+   p[i]=x*20000;p[i+1]=y*20000;p[i+2]=z*20000
+  }
+ }
+}
+
+function draw(){
+ scheduled=false;if(!ready)return;tick();let f=setCam();
+ let sy=Math.sin(yaw),cy=Math.cos(yaw),st=Math.sin(tilt),ct=Math.cos(tilt),cx=W*.5,cz=H*.5;
+ if(hardware){try{if(hardware(sy,cy,st,ct,f))return}catch(e){console.warn(e.message)}hardware=null;resize();return}
+ depth.fill(0);
+ // Ward tile floor with a soft contact shadow and falloff towards the horizon
+ const floorFeet=contacts.map(([x,z,a,w])=>[x,z,sin(a),cos(a),w]);
+ for(let j=0;j<H;j++){
+  let dy=(cz-j)/f,ray=st-dy*ct,D=(ty+dist*st)/ray,forward=dist*ct+D*(-ct-dy*st);
+  for(let i=0;i<W;i++){
+   let right=(i-cx)*D/f,x=tx+sy*forward+cy*right,z=tz+cy*forward-sy*right;
+   let q=x*x+.31*z*z,base=ray<=0||D<0?0:1/(1+.135*x*x+.022*z*z),shade=1/(1+6*q*q);
+   let val=base*(30-24*shade);
+   if(Math.abs(x*2-Math.round(x*2))<.004||Math.abs(z*2-Math.round(z*2))<.004)val-=6*base;
+   if(footAO>0){let q=(x-footX)**2*16+(z-footZ)**2*25;val-=footAO*(8/(1+q*q)+5/(1+q));
+    for(let n=0;n<2;n++){
+     const v=floorFeet[n],dx=x-v[0],dz=z-v[1];if(abs(dx)>.39||abs(dz)>.39)continue;
+     let d=((dx*v[2]+dz*v[3])/.152)**2+((dx*v[3]-dz*v[2])/.074)**2;val-=v[4]*(18/(1+d*d)+5/(1+d))
+    }
+    val=max(-16,val)}pix[j*W+i]=0xff000000|((28+val*.92)<<16)|((31+val)<<8)|(19+val)
+  }
+ }
+ for(const o of models){
+  if(o.tag&&state[+o.tag[0]]!==(o.tag[1]==='c'))continue;
+  const {p,uv,t,l,v,tex:{w,h,map}}=o;
+  for(let i=0,k=0;i<l.length;i++,k+=6){
+   let x=p[3*i]/20000-tx,y=p[3*i+1]/20000-ty,z=p[3*i+2]/20000-tz,d=x*sy+z*cy,b=1/(dist-d*ct-y*st);
+   v[k]=cx+(x*cy-z*sy)*f*b;v[k+1]=cz-(y*ct-d*st)*f*b;v[k+2]=b;v[k+3]=uv[i*2]*b*w/7000;v[k+4]=uv[i*2+1]*b*h/7000;v[k+5]=l[i]*b/190
+  }
+  for(let ii=0;ii<t.length;ii+=3){
+   let a=t[ii]*6,b=t[ii+1]*6,c=t[ii+2]*6;
+   if(v[a+2]<=0||v[b+2]<=0||v[c+2]<=0)continue;
+   let x=v[a],y=v[a+1],xb=v[b],yb=v[b+1],xc=v[c],yc=v[c+1],
+   lo=Math.max(0,Math.ceil(Math.min(x,xb,xc))),hi=Math.min(W-1,Math.floor(Math.max(x,xb,xc))),top=Math.max(0,Math.ceil(Math.min(y,yb,yc))),bottom=Math.min(H-1,Math.floor(Math.max(y,yb,yc)));
+   if(hi<lo||bottom<top)continue;
+   let det=(xb-x)*(yc-y)-(xc-x)*(yb-y);if(Math.abs(det)<.00001)continue;
+   let dx=(yc-y)/det,dy=(x-xc)/det,ex=(y-yb)/det,ey=(xb-x)/det;
+   for(let j=top;j<=bottom;j++){
+    let u=(lo-x)*dx+(j-y)*dy,vv=(lo-x)*ex+(j-y)*ey;
+    for(let i=lo,m=j*W+lo;i<=hi;i++,m++,u+=dx,vv+=ex){
+     let r=1-u-vv;if(u<-.00001||vv<-.00001||r<-.00001)continue;
+     let z=r*v[a+2]+u*v[b+2]+vv*v[c+2];if(z<=depth[m])continue;
+     let ix=Math.floor((r*v[a+3]+u*v[b+3]+vv*v[c+3])/z)&(w-1),iy=Math.floor((r*v[a+4]+u*v[b+4]+vv*v[c+4])/z)&(h-1);
+     let color=map[iy*w+ix];if((color>>>24)<76)continue;
+     let lum=(r*v[a+5]+u*v[b+5]+vv*v[c+5])/z;
+     pix[m]=0xff000000|((color&255)*lum&252)|((((color>>>8)&255)*lum&252)<<8)|((((color>>>16)&255)*lum&252)<<16);depth[m]=z;
+    }
+   }
+  }
+ }
+ ctx.putImageData(frame,0,0)
+}
+const pointers=new Map();let gap=()=>{let [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+function scale(f){zoom=Math.max(.48,Math.min(5,zoom*f));schedule()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+canvas.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;let d=pointers.size===2?gap():0;pointers.set(e.pointerId,e);
+ if(d)scale(gap()/d);else if(pointers.size===1){yawCam-=side*(e.x-p.x)*.009;elevation=max(-.65,min(1.83,elevation+(e.y-p.y)*.008));mark('');schedule()}};
+for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>pointers.delete(e.pointerId));
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};
+$('#minus').onclick=()=>scale(.83);$('#plus').onclick=()=>scale(1.2);$('#reset').onclick=()=>select('motion');
+const contacts=[new Float32Array(4),new Float32Array(4)];let footX=0,footZ=0,footAO=0;let current=null;let clip=-1,start=0,end=34,playhead=0,playing=true,rate=1,stamp=0,seeking=false,resume=false;
+const scrub=$('#time'),pauseBtn=$('#pause'),clock=$('#clock'),label=$('#counter');
+function stampTime(t){return t.toFixed(1)+'s'}
+function refresh(){
+ const i=Math.min(6,clip>=0?clip:cuts.findIndex(x=>x>playhead)-1);
+ let cue=clipNames[i<0?6:i];
+ if(playhead>=5.25&&playhead<17.8)cue=playhead<8.45?'Sit up':playhead<11?'Legs over':playhead<13.8?'Stand':'Steady & turn';
+ if(playhead>=22.82&&playhead<24.24)cue='Walk';
+ if(playhead<5.25){let idx=release.findIndex(v=>playhead>=v&&playhead<=v+.68);if(idx>=0)cue=['Left wrist','Right wrist','Left ankle','Right ankle'][side===1?idx:idx^1]}
+ if(label.textContent!==cue.toUpperCase())label.textContent=cue.toUpperCase();
+ let str=stampTime(playhead-start)+' / '+stampTime(end-start);
+ if(clock.textContent!==str)clock.textContent=str;
+ if(!seeking)scrub.value=playhead-start;
+ const caption=playing?'Pause':playhead>=end?'Play again':'Play';if(pauseBtn.textContent!==caption)pauseBtn.textContent=caption
+}
+function chooseClip(n,at){
+ if(active==='cuffs'||(active==='legs'&&clip===0&&n<1))select('motion');
+ clip=n;start=n<0?0:cuts[n];end=n<0?34:cuts[n+1];playhead=at??start;
+ document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.clip===n));
+ playing=true;stamp=0;seeking=false;scrub.max=end-start;refresh();schedule()
+}
+function togglePlay(){
+ if(playhead>=end)playhead=start;
+ playing=!playing;stamp=0;refresh();schedule()
+}
+function tick(){
+ const now=performance.now();
+ if(playing&&!document.hidden&&!seeking){
+  if(stamp)playhead+=Math.min(.32,(now-stamp)*.001)*rate;
+  stamp=now;
+  if(playhead>=end){if(clip<0)playhead=start+(playhead-end)%(end-start);else{playhead=end;playing=false}}
+ }
+ current=solve(playhead);footX=current.root[0];footZ=current.root[2];footAO=ease(10.6,12.05,playhead);for(let n=0;n<2;n++){
+  const L=current.legs[n],ang=current.yaw+(L.toe||0),pos=plus(current.root,yawV([L.aX,L.aY-V,L.aZ-U],current.yaw));
+  const offset=.047+.062*max(0,sin((L.ft?.tip||0)*2));
+  contacts[n].set([pos[0]+sin(ang)*offset,pos[2]+cos(ang)*offset,ang,footAO*(1-ease(0,.124,L.ft?.lift||0))])
+ }
+ animateWard(playhead);refresh();
+ if(playing&&!document.hidden&&!seeking)schedule()
+}
+document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>chooseClip(+b.dataset.clip));
+pauseBtn.onclick=togglePlay;
+$('#replay').onclick=()=>{playhead=start;playing=true;stamp=0;seeking=false;refresh();schedule()};
+$('#strong').onclick=()=>chooseClip(clip<0?max(0,cuts.findIndex(x=>x>playhead))%7:(clip+1)%7);
+$('#speed').onclick=()=>{rate=rate===1?.5:1;$('#speed').textContent=rate+'×';stamp=0};
+scrub.onpointerdown=e=>{seeking=true;resume=playing;playing=false;stamp=0;scrub.setPointerCapture(e.pointerId)};
+scrub.oninput=()=>{playhead=start+Number(scrub.value);stamp=0;refresh();schedule()};
+function releaseSeek(){if(!seeking)return;seeking=false;playing=resume&&playhead<end;stamp=0;refresh();schedule()}
+scrub.onpointerup=scrub.onpointercancel=scrub.onlostpointercapture=releaseSeek;
+document.addEventListener('visibilitychange',()=>{stamp=0;schedule()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();togglePlay()}});
+function setSide(v){
+ if(clip===0&&end-start<1.3&&side!==v){
+   const rel=release.findIndex(x=>abs(x-.29-start)<.001);
+   if(rel>=0){let delta=release[rel^1]-release[rel];start+=delta;end+=delta;playhead+=delta}
+ }
+ side=v;document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.side===v));schedule()
+}
+document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>setSide(+b.dataset.side));
+setSide(1);chooseClip(-1,13.8)
+
+const tray=$('#cuffPanel'),cueBtn=$('#cuffToggle');
+cueBtn.onclick=()=>{tray.hidden=!tray.hidden;cueBtn.setAttribute('aria-expanded',String(!tray.hidden))};
+document.querySelectorAll('[data-cue]').forEach(b=>b.onclick=()=>{
+ const n=+b.dataset.cue;chooseClip(0,release[side===1?n:n^1]-.29);select(n<2?'cuffs':'legs');
+ start=playhead;end=start+1.23;scrub.max=end-start;refresh();cueBtn.click()
+});
+new ResizeObserver(resize).observe(canvas);select('motion');load().catch(e=>{msg.textContent='Could not load the ward. '+e.message;console.error(e)});
+</script></html>
