@@ -7,8 +7,11 @@ Updated 2026-12-15. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## Current checkpoint — B2 Nurse V4 rig and motion review
-- Isolated review: https://valenzray.github.io/DUMB/viewer_b2_nurse_v4.html. V3 corrected bind geometry matches approved preview at rest; original 66-joint skinning and head-bound clip. Six custom sampled motion clips: idle, conversation, in-place walk, turn/look, crouch-to-stand, door reach/release (no physical door or dialogue audio yet). Interpolated matrices, weighted geometry and orbit/pause/replay. Chromium mobile-size sampled poses rendered; all six finite, shoe floor anchored at sampled points. Naturalness, garment fit in motion and iPhone performance require Ray review. No gameplay changes. Scientist wave-holster pending next integration.
+## Current checkpoint — B2 Nurse V4 approved
+- Ray approves V4 appearance, rigging and motion as good enough despite unspecified minor imperfections. No further standalone refinement requested. Next proposed pass: V5 isolated B2 nurse gameplay integration, closet discovery, recorded dialogue, guidance and door interaction; include deferred scientist wave-holster timing. No gameplay changes made by this approval.
+
+## B2 Nurse V4 rig and motion review
+- Isolated review: https://valenzray.github.io/DUMB/viewer_b2_nurse_v4.html. V3 corrected bind geometry matches approved preview at rest; original 66-joint skinning and head-bound clip. Six custom sampled motion clips: idle, conversation, in-place walk, turn/look, crouch-to-stand, door reach/release (no physical door or dialogue audio yet). Interpolated matrices, weighted geometry and orbit/pause/replay. Chromium mobile-size sampled poses rendered; all six finite, shoe floor anchored at sampled points. Ray has accepted the visual/motion review; actual gameplay integration and runtime verification remain pending. No gameplay changes. Scientist wave-holster pending next integration.
 
 ## B2 Nurse V3 appearance approved
 - Ray accepts V3 appearance as sufficient for this NPC despite minor imperfections. No further standalone appearance revision. Next: V4 rigging and animation review (idle, conversation, walk, turn, crouch-to-stand, door interaction); preserve appearance and correct only movement-related defects.
