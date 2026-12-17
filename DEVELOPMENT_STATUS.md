@@ -18,7 +18,11 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 patient direction after V2
+## Current checkpoint — Patient Seven appearance awaiting review
+- https://valenzray.github.io/DUMB/viewer_b2_patient_07.html at 93305cd139f5b30870f84d02666b854d6cfeeff3, Pages 49951640991 successful. Isolated rotatable model opens on Seven. Lineup and Silhouette compare B1, approved bracelet-free Six, Seven. 60 local rendering checks. iPhone pending.
+- Seven uses B1 with short sturdy legs, barrel torso, mild forward lean, enlarged left arm and claw, torn sleeve, sparse hair, black eyes and intact right ID bracelet. Static only. Uneven gait and gameplay pending approval. Six approved without bracelet (outgrew it).
+
+## B2 patient direction after V2
 - Ray rates Six 99.5% and wants the B1 patient as the base for all remasters. Keep Six as the visual benchmark. Shared Grey features convey genetic convergence. Vary facial structure subtly, silhouettes and mutation patterns individually.
 - Retire the survivor-derived Nine prototype. Gown folds read as stripes, neck fit, flat forehead and eye placement would require extensive rework. Leave survivor intact. No decision on a replacement Nine. V2 viewer archived for comparison.
 
