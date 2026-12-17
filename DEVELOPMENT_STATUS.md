@@ -18,9 +18,13 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 patient visual remasters complete
+## Current checkpoint — B2 Patient Animation V1 awaiting Ray’s review
+- https://valenzray.github.io/DUMB/grey1/motion.html paired interactive review for Mercer (01) and Seven (07). Classic 64, camera presets, scrub, 0.25×, independent head tracking with Auto or Look. No B1/B2 gameplay changes.
+- grey1/patient-motion.js implements 19 bones per patient, procedural Rest, Wander, Awareness, Pursuit, two-link legs with sole contact, actor-local aim and travel distance. Seven has shorter asymmetrical strides and reduced heavy-arm swing. No Quaternius retarget or gameplay AI yet. grey1/build-motion.py regenerates rig17.json from trio.json and new67.json with new weighted neck bridges, gown motion and attached ties. Checked 1,928 poses for contact, swept tracking and tested local phone-sized Chromium. iPhone pending.
+- After feedback, extend the shared motion system across the remaining six including neck corrections for 02 and 03. Attack, damage and death reactions and B2 integration still pending.
+
+## B2 patient visual remasters complete
 - Ray approved all eight appearances including 01 V1, 02 V1 and 03 V2. Carry neck corrections for these three into rigging and animation. Smooth geometry, shading and color from head through shoulders and check turning and walking for gaps. No separate visual review requested.
-- Next proposed step is a shared rig and movement test before adapting all eight.
 
 ## B2 01 V1, 02 V1, 03 V2 approved
 - https://valenzray.github.io/DUMB/grey1/trio.html static comparison. trio.json order B1, Mercer 1.778 m (one transformed arm), Keene 1.6256 m (large eyes, human hands), Hale V2 1.9304 m (reduced jaw, larger eyes, narrow waist, elongated forearms and five digits per hand), Hale V1 reference. Shared Grey model. Hands close-up, face and Hale comparison verified in mobile-sized Chromium for layout. iPhone pending. No animation or gameplay changes.
