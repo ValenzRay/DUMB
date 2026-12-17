@@ -18,7 +18,10 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — Patient Seven appearance approved
+## Current checkpoint — Grey V1 review pending
+- https://valenzray.github.io/DUMB/grey1/ standalone. ShaxerTakkuY Grey Alien idle, CC BY 4.0. Uploaded file truncated in PNG. Kept original face and eyes, repaired missing texture by mirrored UV sampling. Source shows recovered material. Classic 64 optional reduced resolution and 5-bit RGB. 1.35 m provisional. Still uses neutral rig, Idle original 4 s clip. Lineup references static B1, Six, Seven. Tested local Chromium portrait and landscape, iPhone pending. No Quaternius retargeting or gameplay yet.
+
+## Patient Seven appearance approved
 - https://valenzray.github.io/DUMB/viewer_b2_patient_07.html at 93305cd139f5b30870f84d02666b854d6cfeeff3, Pages 49951640991 successful. Isolated rotatable model opens on Seven. Lineup and Silhouette compare B1, approved bracelet-free Six, Seven. 60 local rendering checks. iPhone pending.
 - Ray approved Seven with wrist seam correction. Fixed in 835d6a233dfddd0335b56141fed51f2047667fe7 in same asset. Shared geometry and blended shading verified locally from four angles. No further review requested.
 - Seven uses B1 with short sturdy legs, barrel torso, mild forward lean, enlarged left arm and claw, torn sleeve, sparse hair, black eyes and intact right ID bracelet. Static only. Uneven gait and gameplay still pending. Six approved without bracelet (outgrew it).
