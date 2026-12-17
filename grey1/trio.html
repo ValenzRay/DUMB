@@ -1,0 +1,92 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>D.U.M.B. | Patients 01–03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#101a19;color:#e9eee7;font:12px monospace;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}header,footer,nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}header,footer{padding:10px;gap:12px}b{letter-spacing:.13em;color:#c6e7b5}button{color:inherit;background:#1b2b28;border:1px solid #42534e;border-radius:6px;font:600 13px system-ui;padding:0 14px;height:38px;touch-action:manipulation}button[aria-pressed=true]{background:#c3ddab;color:#15251a}main{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 60%,#43524e,#172422 75%);overflow:hidden}canvas{width:100%;height:100%;touch-action:none;display:block;cursor:grab}.retro canvas{image-rendering:pixelated}aside{position:absolute;top:8px;width:100%;display:flex;pointer-events:none}aside span{flex:1;text-align:center;color:#d6e5db;text-shadow:0 1px 3px black}#note{position:absolute;top:45%;text-align:center;width:100%;pointer-events:none}#info{position:absolute;left:6px;bottom:6px;height:26px;font-size:11px}dialog{max-width:min(360px,88vw);background:#172522;border:1px solid #607169;color:#dde8de;line-height:1.6;border-radius:10px}a{color:#c3ddab}
+@media(max-width:720px){header,footer{padding:6px;gap:6px}nav{width:100%;gap:4px}button{flex:auto;font-size:12px;padding:0 6px}aside{font-size:10px}}
+@media(max-height:470px){header,footer{flex-wrap:nowrap;padding:4px;gap:5px}b{display:none}nav{width:auto;flex-wrap:nowrap}button{height:31px;font-size:11px;padding:0 7px}aside{top:2px}}
+main.flat{background:#bac8c4}.flat canvas{filter:brightness(0)}.flat aside span{color:#18312e;text-shadow:none}main.floor:before{content:'';position:absolute;top:var(--y);width:100%;height:1px;background:#90aaa588;pointer-events:none}button{white-space:nowrap}@media(max-width:720px){#models{gap:3px}#models button{font-size:11px;padding:0 3px}aside{font-size:9px}} @media(max-height:470px){#models button{padding:0 4px}} </style>
+<header><b>B2 / 01–03</b><nav id="models"><button>Trio</button><button>Lineup</button><button>Hale V1/V2</button><button>01</button><button>02</button><button>03</button><button>B1</button><button>Grey</button></nav><nav id="style"><button>Smooth</button><button>Classic 64</button></nav></header>
+<main><canvas></canvas><aside></aside><div id=note>Loading models…</div><button id=info>Credits</button></main>
+<footer><nav id=cam><button>Front</button><button>Profile</button><button>Rear</button><button>Face</button><button>Hands</button></nav><nav id=pose><button>Silhouette</button></nav><nav><button id=less>−</button><button id=more>+</button><button id=spin>Spin</button><button id=reset>Reset</button></nav></footer>
+<dialog>Drag to orbit · Pinch to zoom<br>Mercer 5′10″ · Keene 5′4″ · Hale 6′4″ · Grey 1.35 m. Front, profile and rear share a ground line. Face and Hands center the selected feature.<p><a href="https://sketchfab.com/3d-models/grey-alien-idle-4983ac47fa674c1e8e9230c8afa4546e">Grey Alien idle</a> by ShaxerTakkuY. Partial texture restored by mirroring the intact side. Scaled for comparison. Patients adapted from <a href="https://sketchfab.com/3d-models/low-poly-male-base-slender-9a6fd72aa31540f2a6a8e8d236778a2f">Slender</a> by Mesh-Base. Both under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p><form method=dialog><button>Close</button></form></dialog>
+<script type=module>
+import * as T from './three.js'
+import {GLTFLoader} from './loader.js'
+function decode(b){
+ const v=new DataView(b),n=v.getUint32(0,true),k=v.getUint32(4,true);
+ return {p:new Int16Array(b,8,3*n),col:new Uint8Array(b,8+6*n,3*n),norm:new Int8Array(b,8+9*n,3*n),ix:new Uint16Array(b,8+12*n,k),view:new Float32Array(n*6)}
+}
+const $=q=>document.querySelector(q),canvas=$('canvas'),note=$('#note')
+$('#info').onclick=()=>$('dialog').showModal()
+async function start(){
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,40)
+const [g,patients]=await Promise.all([new GLTFLoader().loadAsync('grey_v1.glb'),fetch('trio.json').then(r=>r.json()).then(arr=>Promise.all(arr.map(async s=>{
+const v=decode(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),a=new T.BufferGeometry()
+a.setAttribute('position',new T.BufferAttribute(Float32Array.from(v.p,x=>x/10000),3))
+a.setAttribute('normal',new T.BufferAttribute(Float32Array.from(v.norm,x=>x/127),3))
+a.setAttribute('color',new T.BufferAttribute(Float32Array.from(v.col,x=>T.ColorManagement.toWorkingColorSpace(new T.Color(x/255,x/255,x/255),T.SRGBColorSpace).r),3))
+a.setIndex(new T.BufferAttribute(v.ix,1))
+return new T.Mesh(a,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1}))
+})))])
+const mixer=new T.AnimationMixer(g.scene),action=mixer.clipAction(g.animations[0]);mixer.setTime(0)
+g.scene.updateMatrixWorld(true);let box=new T.Box3().setFromObject(g.scene,true),ctr=box.getCenter(new T.Vector3()),grey=new T.Group()
+grey.add(g.scene);g.scene.position.sub(new T.Vector3(ctr.x,box.min.y,ctr.z));grey.scale.setScalar(1.35/(box.max.y-box.min.y))
+const head=g.scene.getObjectByProperty('isSkinnedMesh',true).skeleton.bones[6]
+const baseHead=head.getWorldPosition(new T.Vector3())
+for(const m of [...patients,grey]){m.updateMatrixWorld(true);m.position.y-=new T.Box3().setFromObject(m,true).min.y}
+const models=[...patients,grey],names=['B1','01 · MERCER','02 · KEENE','03 · V2','03 · V1','GREY']
+scene.add(...models,new T.HemisphereLight(0xfffdf9,0xc6d4d9,1.48))
+for(let [x,y,z,i] of [[-3,5,4,1.95],[3,2,-4,1.2]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+let who=0,retro=0,idle=0,spin=false,yaw=0,pitch=0,feet=false,face=false,zoom=1,pan=0,last=0,dirty=true
+const mark=(q,i)=>[...$(q).children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+function buttons(q,fn){[...$(q).children].forEach((b,i)=>b.onclick=()=>{fn(i);mark(q,i);dirty=true});$(q).children[0].click()}
+function stop(){spin=false;$('#spin').setAttribute('aria-pressed',false)}
+function size(){let w=canvas.clientWidth,h=canvas.clientHeight,r=retro?Math.min(.85,395/h,850/w):Math.min(2,Math.sqrt(1700000/(w*h)));renderer.setSize(Math.max(1,Math.round(w*r)),Math.max(1,Math.round(h*r)),false);dirty=true}
+const group=i=>[[1,2,3],[0,1,2,3,5],[4,3],[1],[2],[3],[0],[5]][i]
+buttons('#models',i=>{who=i;zoom=1;pan=0;$('aside').innerHTML=group(i).map(j=>names[j]).map(n=>'<span>'+n+'</span>').join('');})
+buttons('#style',i=>{retro=i;$('main').classList.toggle('retro',!!i);size()})
+buttons('#cam',i=>{feet=i===4;face=i===3;yaw=[0,Math.PI/2,Math.PI,0,1.32][i];pitch=pan=0;zoom=1;stop()})
+$('#pose button').onclick=e=>{e.target.setAttribute('aria-pressed',$('main').classList.toggle('flat'))}
+$('#style').children[1].click()
+$('#spin').onclick=e=>{spin=!spin;e.target.setAttribute('aria-pressed',spin)}
+$('#reset').onclick=()=>$('#cam button').click()
+function scale(d){zoom=T.MathUtils.clamp(zoom*d,.55,6);dirty=true}
+$('#less').onclick=()=>scale(.8);$('#more').onclick=()=>scale(1.25)
+let pts=new Map(),gap=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+canvas.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?gap():0;pts.set(e.pointerId,e);if(d){scale(gap()/d);pan+=.5*(e.y-p.y)/canvas.clientHeight}else{yaw-=(e.x-p.x)*.01;pitch=T.MathUtils.clamp(pitch+(e.y-p.y)*.009,-1.5,1.5)}dirty=true}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))}
+new ResizeObserver(size).observe(canvas)
+renderer.autoClear=false
+scene.traverse(o=>{if(o.material)o.material.onBeforeCompile=s=>{
+s.uniforms.retroMode={get value(){return retro}}
+s.fragmentShader='uniform float retroMode;\n'+s.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\nif(retroMode>0.5)gl_FragColor.rgb=floor(gl_FragColor.rgb*31.0+0.5)/31.0;')
+}})
+function frame(now){
+let dt=Math.min(.08,(now-last)/1000);last=now
+if(spin)yaw+=dt*.55
+if(idle&&who<2)mixer.update(dt)
+if(dirty||spin||(idle&&who<2)){
+dirty=false
+let ids=group(who),W=canvas.width,H=canvas.height,w=W/ids.length
+renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
+ids.forEach((id,i)=>{
+models.forEach((m,j)=>m.visible=j===id)
+let h=[1.861,1.778,1.6256,1.9304,1.9304,1.35][id],mid=face?[1.70,1.65,1.514,1.765,1.79,1.215][id]:(who<3?1.93:h)/2
+let extent=Math.max(face?.61:(who<3?1.93:h)*1.24,(face?.39:who<3?.96:[1,1,.78,1.02,1.02,.78][id])*H/w)/zoom
+if(feet){mid=[.75,.72,.803,.725,.887, .51][id];extent=Math.max(.61,.37*H/w)/zoom}
+$('main').classList.toggle('floor',!face&&!feet&&Math.abs(pitch)<.01)
+$('main').style.setProperty('--y',(100*((feet?.53:.55)+pan+mid/extent))+'%')
+cam.top=extent*((feet?.53:.55)+pan);cam.bottom=cam.top-extent;cam.right=extent*w/H/2;cam.left=-cam.right
+let offset=face&&idle&&id===3?head.getWorldPosition(new T.Vector3()).sub(baseHead):new T.Vector3()
+if(feet)offset.x=[.4,.39,.194,.377,.38,.24][id];mid+=offset.y
+let z=offset.z+(face?[.11,.11,.11,.11,.11,0][id]:feet?.09:0)
+cam.position.set(offset.x+9*Math.sin(yaw)*Math.cos(pitch),mid+9*Math.sin(pitch),z+9*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(offset.x,mid,z);cam.updateProjectionMatrix()
+renderer.setViewport(i*w,0,w,H);renderer.setScissor(i*w,0,w,H);renderer.render(scene,cam)
+})
+}
+requestAnimationFrame(frame)}
+frame(0);note.remove()
+}
+start().catch(e=>{note.textContent='Unable to load review · '+e.message;console.error(e)})
+</script></html>

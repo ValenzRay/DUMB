@@ -18,7 +18,11 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 Three and Five awaiting appearance review
+## Current checkpoint — B2 01 V1, 02 V1, 03 V2 awaiting appearance review
+- https://valenzray.github.io/DUMB/grey1/trio.html static comparison. trio.json order B1, Mercer 1.778 m (one transformed arm), Keene 1.6256 m (large eyes, human hands), Hale V2 1.9304 m (reduced jaw, larger eyes, narrow waist, elongated forearms and five digits per hand), Hale V1 reference. Shared Grey model. Hands close-up, face and Hale comparison verified in mobile-sized Chromium for layout. iPhone pending. No animation or gameplay changes.
+- Ray accepted Five as-is. Four, Six, Seven, Eight and Grey approved.
+
+## B2 Three V1 and Five V1 review
 - https://valenzray.github.io/DUMB/grey1/p35.html (grey1/p35.json) paired static review. 03 Victor Hale muscular, symmetrical, tight gown. 05 Leonard Pike reduced face, long neck, both lower legs changed with three toes each. Mobile-sized Chromium checked. Movement and encounters pending.
 - Target heights approved. Measured mesh heights 03 1.9304 m, 04 1.905, 05 1.5494, 06 2.1336, 07 1.651, 08 1.4986 (compressed legs and torso, cranium largely preserved, no separate review). Existing review assets updated. Remaining 01 Mercer 1.778 m and 02 Keene 1.6256 m. B1 reference unchanged.
  
