@@ -18,7 +18,11 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 Four and Eight appearances approved
+## Current checkpoint — B2 Three and Five awaiting appearance review
+- https://valenzray.github.io/DUMB/grey1/p35.html (grey1/p35.json) paired static review. 03 Victor Hale muscular, symmetrical, tight gown. 05 Leonard Pike reduced face, long neck, both lower legs changed with three toes each. Mobile-sized Chromium checked. Movement and encounters pending.
+- Target heights approved. Measured mesh heights 03 1.9304 m, 04 1.905, 05 1.5494, 06 2.1336, 07 1.651, 08 1.4986 (compressed legs and torso, cranium largely preserved, no separate review). Existing review assets updated. Remaining 01 Mercer 1.778 m and 02 Keene 1.6256 m. B1 reference unchanged.
+ 
+## B2 Four and Eight appearances approved
 - Ray approved 04 and 08. Keep Four as shown, no further refinement requested. 04, 06, 07 and 08 approved. Remaining 01 Mercer, 02 Keene, 03 Hale and 05 Pike. Paired reviews worked well for usage.
 - https://valenzray.github.io/DUMB/grey1/pair.html shares Grey V1 renderer dependencies. Static pair, individual, lineup, silhouette, face and feet. Classic 64 default. Tested phone-sized Chromium. No animation or gameplay edits.
 - 04 Martin Voss has asymmetric cranium and eyes, human arms, one longer bent leg with a three-toed foot. 08 Michael Sloane has enlarged vascular cranium, gaunt frame, two three-digit hands. Remaining 01,02,03,05. Preserve 02 human hands and plan 05 altered legs.

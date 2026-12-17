@@ -72,7 +72,7 @@ let ids=group(who),W=canvas.width,H=canvas.height,w=W/ids.length
 renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
 ids.forEach((id,i)=>{
 models.forEach((m,j)=>m.visible=j===id)
-let h=[1.86,1.91,1.966,1.35][id],mid=face?[1.70,1.735,1.762,1.215][id]:(who<2?1.966:h)/2
+let h=[1.86,1.905,1.4986,1.35][id],mid=face?[1.70,1.726,1.312,1.215][id]:(who<2?1.966:h)/2
 let extent=Math.max(face?.61:(who<2?1.966:h)*1.24,(face?.39:who<2?.88:[.99,.84,.90,.78][id])*H/w)/zoom
 if(feet){mid=.205;extent=Math.max(.65,.68*H/w)/zoom}
 $('main').classList.toggle('floor',!face&&Math.abs(pitch)<.01)
