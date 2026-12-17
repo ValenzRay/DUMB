@@ -1,5 +1,5 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in Git.
 
 ## Workflow
 - Read this file first in each development chat. Retrieve only relevant source/ranges, not full chat histories, binary/base64 assets, or verbose logs.
@@ -18,7 +18,12 @@ Updated 2026-12-16. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — Grey V1 review pending
+## Current checkpoint — B2 Four and Eight appearance review pending
+- https://valenzray.github.io/DUMB/grey1/pair.html shares Grey V1 renderer dependencies. Static pair, individual, lineup, silhouette, face and feet. Classic 64 default. Tested phone-sized Chromium. No animation or gameplay edits.
+- 04 Martin Voss has asymmetric cranium and eyes, human arms, one longer bent leg with a three-toed foot. 08 Michael Sloane has enlarged vascular cranium, gaunt frame, two three-digit hands. Remaining 01,02,03,05. Preserve 02 human hands and plan 05 altered legs.
+- Grey V1 approved as-is at 1.35 m. Still stance grounded in this lineup. Account for animated foot placement when integrating later.
+
+## Grey V1 review
 - https://valenzray.github.io/DUMB/grey1/ standalone. ShaxerTakkuY Grey Alien idle, CC BY 4.0. Uploaded file truncated in PNG. Kept original face and eyes, repaired missing texture by mirrored UV sampling. Source shows recovered material. Classic 64 optional reduced resolution and 5-bit RGB. 1.35 m provisional. Still uses neutral rig, Idle original 4 s clip. Lineup references static B1, Six, Seven. Tested local Chromium portrait and landscape, iPhone pending. No Quaternius retargeting or gameplay yet.
 
 ## Patient Seven appearance approved
