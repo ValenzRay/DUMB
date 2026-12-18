@@ -7,8 +7,8 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## FB-004 · Assigned B1 patient timing and collision
-- See FREEBUFF_TASK.md. Branch-only candidate, bundle with FB-001 in the next B1 integration. No public deployment.
+## FB-004 · reviewed B1 candidate, pending bundled iPhone test
+- dafa4d6, playtest_freebuff_b1_patient_v1.html, activation 1.30 with clear path. Loader anchors checked. Isolated projectile test passed at 16 ms and 1 s with and without cover. Integrate directly into versioned sources with FB-001. Review active-projectile guard for strict timing. No standalone deployment.
 
 ## FB-003 · reviewed candidate for next nurse integration
 - 754b9def, playtest_freebuff_b2_holster_v1.html. Load freebuff_b2_holster_v1.js before frank_hud_v81_b2.js. FB-002 retained. Simulated armed/unarmed wave, 420 ms lowering, dialogue, reload lock and unlock checks passed. Freebuff reports Chromium tests. Physical iPhone review pending with nurse. No standalone deployment.
