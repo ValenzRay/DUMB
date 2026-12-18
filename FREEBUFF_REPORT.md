@@ -1,3 +1,9 @@
+# FB-003 · Scientist encounter
+
+Status — Unstarted. Replace only this section with the FB-003 report. Preserve previous reports below.
+
+---
+
 # FB-002 · Corridor lighting
 
 Status — Closed. Ray accepted fixture flicker as-is on iPhone. Hall dimming was not perceptible. No further tuning requested. Branch `freebuff-development`, baseline `1ab1c444f97caa995a70d92ba5456e933b435dba`.
