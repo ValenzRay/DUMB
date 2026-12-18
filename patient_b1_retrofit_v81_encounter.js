@@ -305,6 +305,26 @@ const PatientScene=(()=>{
 
 // D04.6 v6: one persistent homing psychic projectile, independent of patient rendering.
 const PatientProjectile=(()=>{
+// Shared Classic 64 plasma texture. Instability ranges from 0 (Grey) to 1 (B1).
+function psychicMass(t,instability=1){
+ const n=48,rgba=new Uint8ClampedArray(n*n*4),{sin,cos,exp,sqrt}=Math
+ const wobble=.12+.88*instability,k=t*(3+5*instability)
+ const pulse=1+wobble*(.098*sin(k)+.041*sin(2.37*k))
+ for(let j=0,h=0;j<n;j++)for(let i=0;i<n;i++,h+=4){
+  let x=(i-23.5)/23.5,y=(j-23.5)/23.5
+  const a=x+.075*wobble*sin(6*y+k*.91),b=y+.076*wobble*cos(5*x-k)
+  const r=sqrt(a*a+b*b)/pulse
+  const flow=sin(a*11+b*6+k)+cos(b*13-k*.79+a*4)
+  const core=1/(1+exp((r-.335-.034*flow*wobble)*21))
+  const veil=exp(-4.3*r*r)
+  rgba[h]=114+85*veil+67*core
+  rgba[h+1]=24+41*veil+179*core
+  rgba[h+2]=251+4*core
+  rgba[h+3]=255*Math.min(1,(1.74+.12*flow)*veil)*Math.max(0,Math.min(1,(1-x*x-y*y)*3))
+ }
+ return rgba
+}
+
  let shot=null,revision=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
  function reset(){shot=null;revision++;}
@@ -319,12 +339,24 @@ const PatientProjectile=(()=>{
   const project=p=>[W*.5+focal*p[0]/p[2],H*.5-H*p[1]/p[2]];
   let writes=0;
   function pixel(x,y,z,col,a){if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;if(z>depth[i]+.015)return;for(let k=0;k<3;k++)pixels[i*4+k]=clamp(Math.round(pixels[i*4+k]*(1-a)+col[k]*a),0,255);writes++;}
-  function line(A,B,power){let a=view(A),b=view(B);if(a[2]<near&&b[2]<near)return;if(a[2]<near)a=mix(a,b,(near-a[2])/(b[2]-a[2]));if(b[2]<near)b=mix(b,a,(near-b[2])/(a[2]-b[2]));const p=project(a),q=project(b),dx=q[0]-p[0],dy=q[1]-p[1],n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));const lo=Math.max(0,Math.ceil(n*Math.max(0,dx>0?(-3-p[0])/dx:dx<0?(W+3-p[0])/dx:0,dy>0?(-3-p[1])/dy:dy<0?(H+3-p[1])/dy:0))),hi=Math.min(n,Math.floor(n*Math.min(1,dx>0?(W+3-p[0])/dx:dx<0?(-3-p[0])/dx:1,dy>0?(H+3-p[1])/dy:dy<0?(-3-p[1])/dy:1)));for(let i=lo;i<=hi;i++){const t=i/n,x=Math.round(p[0]+dx*t),y=Math.round(p[1]+dy*t),z=1/((1-t)/a[2]+t/b[2]);pixel(x,y,z,[228,157,255],power);pixel(x-1,y,z,[162,25,248],power*.62);pixel(x+1,y,z,[162,25,248],power*.62);}}
-  // Trail uses actual historical positions, with short irregular electrical branches.
-  for(let i=1;i<s.trail.length;i++){const a=s.trail[i-1],b=s.trail[i],f=i/s.trail.length;line(a,b,.20+f*.70);if(i%2===0){const phase=time*.024+i*5.3;line(b,[b[0]+.045*Math.sin(phase),b[1]+.045*Math.cos(phase),b[2]+.055*Math.sin(phase*1.6)],f*.6);}}
-  const v=view(s.pos);if(v[2]>=near){const p=project(v),r=clamp(focal*(.037+.009*s.index)/v[2],2,42),glow=r*1.9;for(let y=Math.max(0,Math.floor(p[1]-glow));y<Math.min(H,Math.ceil(p[1]+glow));y++)for(let x=Math.max(0,Math.floor(p[0]-glow));x<Math.min(W,Math.ceil(p[0]+glow));x++){const dx=x-p[0],dy=y-p[1],angle=Math.atan2(dy,dx),d=Math.hypot(dx,dy)/(r*(.92+.13*Math.sin(angle*5+time*.025)));if(d<1)pixel(x,y,v[2],[245,213,255],.88*(1-d*.4));else if(d<1.9)pixel(x,y,v[2],[166,25,244],.49*(1-(d-1)/.9));}
-   for(let i=0;i<5;i++){const ang=i*1.256+time*.019,rad=.06+.025*s.index,off=[Math.cos(ang)*rad,Math.sin(ang)*rad,Math.sin(ang*2)*rad],mid=s.pos.map((v,k)=>v+off[k]*.47+(k===2?.018:0)),end=s.pos.map((v,k)=>v+off[k]);line(s.pos,mid,.85);line(mid,end,.66);}
-  }return writes;
+  // Shared psychicMass texture from grey1/plasma.js, embedded for the classic script.
+  const data=psychicMass(time*.001,1)
+  function stamp(pos,size,opacity){
+   const v=view(pos);if(v[2]<near)return
+   const p=project(v),r=clamp(focal*size/v[2],3,96)
+   for(let y=Math.max(0,Math.floor(p[1]-r));y<Math.min(H,Math.ceil(p[1]+r));y++){
+    const j=Math.floor(24+24*(y-p[1])/r);if(j<0||j>47)continue
+    for(let x=Math.max(0,Math.floor(p[0]-r));x<Math.min(W,Math.ceil(p[0]+r));x++){
+     const i=Math.floor(24+24*(x-p[0])/r);if(i<0||i>47)continue
+     const k=(48*j+i)*4,a=opacity*data[k+3]/255
+     if(a>.013)pixel(x,y,v[2],[data[k],data[k+1],data[k+2]],a)
+    }
+   }
+  }
+  const radius=.145+.019*s.index
+  for(let i=4;i>0;i--){const at=s.trail.length-1-i;if(at>=0)stamp(s.trail[at],radius*(.85-.105*i),.31-.06*i)}
+  stamp(s.pos,radius,1)
+  return writes;
  }
  return {reset,launch,tick,draw,get active(){return !!shot},get revision(){return revision},get position(){return shot?.pos.slice()||null}};
 })();
