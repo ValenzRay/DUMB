@@ -1,3 +1,9 @@
+# FB-002 · Corridor lighting
+
+Status — Unstarted. Replace this section only with the FB-002 outcome. Keep FB-001 below.
+
+---
+
 # FB-001 · B1 restroom notice
 
 Status — Complete. Ray approved the iPhone playtest on 2026-12-18. Baseline main `652e7f9b26d2497ebf5398d4b0437a3039473ba1`; branch `freebuff-development` at `df65b59fa2c02cba2a67f5cc7cadb4538e720a74`.
