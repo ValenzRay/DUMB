@@ -1,11 +1,14 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in Git.
 
 ## Workflow
 - Read this file first in each development chat. Retrieve only relevant source/ranges, not full chat histories, binary/base64 assets, or verbose logs.
 - Preserve approved assets and stable gameplay; isolated playtests before promotion.
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
+
+## FB-001 · isolated preview awaiting Ray
+- Freebuff pushed f65bfc5 via connected GitHub integration without an extra token. Reviewed and copied only preview JS 1fbc498 and launcher 843c6bf to main. https://valenzray.github.io/DUMB/playtest_freebuff_b1_sign_v1.html?v=843c6bf uses V8.1A and doubles the 64px notice for inspection. Pixel test passed. Physical iPhone pending. No demo integration or B2 change.
 
 ## Pending feedback — next implementation round, no standalone B1 playtest
 - Ray tentatively defers the shareable demo until B3 is complete. Make the restroom No Punching sign open the standard enlarged inspection view.
