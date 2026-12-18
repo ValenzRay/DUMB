@@ -25,8 +25,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — V4 combat roster and global psychic projectile review
-- https://valenzray.github.io/DUMB/grey1/combat4.html interactive combat review for all eight. 02/05 cranial burst, 03 hook, 04 planted swipe, 06 left/right, 08 channel plus scratch and hook. All have head/chest reactions and three falls. Both V3 follow-ups implemented in V4 including earlier forward settling. V3 viewer unchanged. 3,477 sampled poses. Await Ray’s feedback before V5 behavior.
+## Current checkpoint — V4 combat roster and global psychic projectile redesign approved
+- Ray approved the entire V4 viewer on 2026-12-18, including all eight patients’ attacks, reactions, falls and psychic effects. No revisions requested.
+- https://valenzray.github.io/DUMB/grey1/combat4.html interactive combat review for all eight. 02/05 cranial burst, 03 hook, 04 planted swipe, 06 left/right, 08 channel plus scratch and hook. All have head/chest reactions and three falls. Both V3 follow-ups implemented in V4 including earlier forward settling. V3 viewer unchanged. 3,477 sampled poses. V5 enemy behavior is the next planned stage.
 - grey1/plasma.js provides the violet energy texture with variable stability, also embedded in patient_b1_retrofit_v81_encounter.js for classic B1. Replaced five spokes and lightning trail. B1 simulation retained hit values 15/20/25. B1 timing and other pending QA unchanged. V4 projectile preview uses staged flight, no B2 AI or damage yet.
 
 ## B2 patient combat V3 approved
