@@ -1,16 +1,20 @@
-# FB-002 · B2 corridor lighting
+# FB-003 · B2 scientist wave and holster
 
-Ray wants more noticeable fluorescent flicker in B2 corridors. Keep it irregular and localized. A light should briefly dim and recover, with the nearby surfaces following it. Preserve visibility, steady stretches and the stronger ward atmosphere. No rapid strobe, synchronized blackouts, screen overlays or new audio.
+On ValenzRay/DUMB verify freebuff-development is current and clean, and FB-003 in FREEBUFF_REPORT.md is Unstarted. Fast-forward only. Stop on conflicts, stale assignment or completed FB-003. Earlier reports are closed.
 
-## Scope and baseline
+## Desired sequence
 
-- Work only in ValenzRay/DUMB on freebuff-development. Verify branch, clean workspace and FB-002 Unstarted report first. If stale, refresh by fast-forward only. Stop on conflicts or completed FB-002. FB-001 is approved and closed.
-- Start with playtest_frank_hud_v81b.html and its iframe playtest_b2_scientist_v81_scene.html. Inspect targeted ranges around installUnstableFixture, advanceUnstable (about lines 1298–1310), lightingSources and the render loop. Verify these run in the launched scene. Avoid repository scans and binary assets.
-- Tune existing main corridor fixtures only. Keep independent timing. Try shortening the long quiet gaps first, aiming for a noticeable dip within about 5–10 seconds at a selected fixture. Retain smooth transitions and existing local shading. Preserve the ward, failed lamps, security checkpoint, scientist, HUD, controls, encounters and audio behavior. Avoid new render loops and per-frame allocations.
-- Create playtest_freebuff_b2_flicker_v1.html from the launcher with a clear FB-002 label. Use an isolated copy freebuff_b2_flicker_scene_v1.html of the scene for minimal targeted edits if needed. Optional freebuff_b2_flicker_v1.js only if needed. Only these new files and FREEBUFF_REPORT.md may change. Preserve original files and all B1 work. If corridor access is restricted, provide a preview-only shortcut to a verified walkable viewpoint using existing camera mechanisms. Keep normal entry available.
+- At encounter lock leave the equipped presentation intact. Keep combat, reload, manual switching and interaction attacks blocked from lock through release.
+- At the first actual scientist wave, smoothly lower the pistol completely out of frame before revealing the approved unarmed idle. No abrupt swap, punch, flash or lingering aim. Stay unarmed through walk, alignment and ALL speech. On unlock smoothly restore the prior presentation once. If initially unarmed, never draw a pistol.
+- Prefer a visual override. Preserve inventory, ammunition, reload bookkeeping and selected weapon. Clear temporary state on reset, interruption and exit. Preserve scientist animation, dialogue, camera timing and normal gameplay.
 
-## Verification and delivery
+## Implementation boundaries
 
-- Compare baseline and candidate from the same corridor viewpoint for at least 30 seconds each if possible. Check fixture and local surface response, differing timing, visibility while walking, unaffected ward and checkpoint, touch movement and console errors. Compare performance if measurable. Separate observed results from untested cases. Never claim physical iPhone testing without it.
-- In FREEBUFF_REPORT.md replace only the FB-002 section. Preserve FB-001. In 250 words or fewer give changed paths, timing before/after, exact directions from spawn or shortcut, test results, limitations and preview path. Stop and document blockers after two unproductive attempts.
-- Check diff, commit scoped changes only, then use Freebuff's connected GitHub integration to push only freebuff-development. Verify remote SHA and return it with the preview path. No personal tokens, credential searches, force pushes, main edits, merge, deployment or workflow changes. Echo reviews and publishes the isolated preview for Ray.
+Use playtest_freebuff_b2_flicker_v1.html as a reference for the V8.1B loader and retain approved freebuff_b2_flicker_v1.js. Create playtest_freebuff_b2_holster_v1.html with normal checkpoint entry, no corridor shortcut. This is a branch-only integration candidate for the next nurse pass.
+Inspect relevant symbols only in playtest_b2_scientist_v81_scene.html (guideStage, wave, locked, dialoguePose, B2BriefingRuntime), frank_hud_v81_b2.js, frank_hud_v81_shared.js and frank_hud_v81_checkpoint_bridge.js. The old dialoguePose starts too late and only dips 12 units. A bare armed flag swap may switch sprites before lowering. Drive the transition from actual encounter state, not a guessed delay after trigger. Avoid editing shared originals or loading a second HUD loop.
+Only change the new launcher, new freebuff_b2_holster_v1.js and if necessary new freebuff_b2_holster_hud_v1.js plus FREEBUFF_REPORT.md. No edits to B1, other playtests, lighting, assets, task or status. If blocked, document the minimal additional change needed and stop.
+
+## Verify and deliver
+
+Test armed and unarmed entry through unlock. Check before wave, transition, walk, speech, restoration, ammo and blocked inputs. Verify reset and normal post-dialogue controls. Inspect actual rendered frames where possible. Test landscape touch emulation if available. Report observed results separately from code review and untested cases. No physical iPhone claim without device testing.
+Write a concise FB-003 report with changed paths, preview instructions, tests and limitations. Check diff, commit scoped changes and push only freebuff-development via the connected GitHub integration. Verify remote SHA and return it with preview path. No token requests, credential searches, force pushes, main edits, merges or deployments.
