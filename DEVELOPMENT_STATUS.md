@@ -7,6 +7,16 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## Current checkpoint — B2 V5 patient AI and combat playtest, awaiting Ray
+- Isolated https://valenzray.github.io/DUMB/playtest_b2_patients_v5.html?v=2344348 — commit 2344348b3deed53c59b9f64c5f348b53b19637c3. B2 security scene plus b2_v5_checkpoint.js (isolated V8.2 fork), b2_v5_nav.js and b2_v5_patients.js. Approved V4 rigs/animations and plasma sampled into the actual B2 depth and hit buffers. Includes FB-002 timing. Prior reviews unchanged.
+- Direct Play as Frank / Observer in the medical wing or full elevator, checkpoint and briefing route. Rookie/Veteran toggles assist and cues only. V5 menu switches modes in the wing, restores health/ammo, resets 14 wing patients or jumps to hall, ward or storage. Camera bypasses doors silently, leaves doors as found. Direct starts bypass checkpoint and briefing. Full route retains one pickup-triggered patient, two fallen guards.
+- Ten free roamers (01–07) explore halls and accessible rooms, use unlocked doors and leave them open. Sight, sound, individual hesitation, last-known-position search and disengage. Distress gestures, independent passing glances, no team tactics. Positional temporary sounds from existing voice bank. Ray will supply new voice lines later.
+- 02/04/07 confined to Holding Ward. No outsiders or hostiles in Staff Refuge. Ward-clear flag after all three die. 08 alone in Medical Storage at Lock 01, head-to-hand cast plus close scratch/hook. 15 hostiles including checkpoint, excluding future cargo boss. Rescue, nurse escort, interlocks, boss and full quest integration still future. Scientist holster follow-up remains with nurse. B1 pending items below remain separate.
+- Local Node harness with actual map/colliders, combat samplers and software-rendered patient pixels, stub DOM/audio. Verified 210s silent observation, independent door use, containment with doors open, projectile interception by closed door, losing Frank, five-hit takedown, ten punches, ward clear, all three 08 attacks. Pages 50383242184 succeeded. Live Chrome checked launch, Observer, 10/3/1 wing counts, mode switch, visible roaming patient, HUD, first shot/ammo and pause menu. iPhone performance, touch, sound and tuning need Ray’s review.
+
+## Act II creative direction — concept only
+- Reserve deliberate group coordination for Greys. Introduce formations and sequenced attacks early, escalating to a grey-black swarm of tiny Greys moving as one. B6 boss concept has the swarm coalescing into a giant Grey controlled by the hive mind. Preserve the contrast with the B3 Lucid Subject’s remaining humanity and B9 transcendence.
+
 ## FB-002 · accepted as-is by Ray on iPhone, 2026-12-18
 - Preview b640c84 from ff33f01. https://valenzray.github.io/DUMB/playtest_freebuff_b2_flicker_v1.html?v=ff33f01 — fixture flickers but Ray saw no surrounding hall dimming. Close lighting work. Carry accepted timing into next B2 integration without the preview shortcut.
 - Ray reconfirmed pistol still points at scientist. Bundle fix with next B2 nurse pass. V8.1 uses only a 12-unit HUD dip during align/dialogue. Begin smooth full visual holster on wave, use approved unarmed idle through walk and speech, restore prior selection on unlock. Preserve ammo, lock combat and switching, keep unarmed starts unarmed. No standalone test.
@@ -25,9 +35,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — V4 combat roster and global psychic projectile redesign approved
+## V4 combat roster and global psychic projectile redesign approved
 - Ray approved the entire V4 viewer on 2026-12-18, including all eight patients’ attacks, reactions, falls and psychic effects. No revisions requested.
-- https://valenzray.github.io/DUMB/grey1/combat4.html interactive combat review for all eight. 02/05 cranial burst, 03 hook, 04 planted swipe, 06 left/right, 08 channel plus scratch and hook. All have head/chest reactions and three falls. Both V3 follow-ups implemented in V4 including earlier forward settling. V3 viewer unchanged. 3,477 sampled poses. V5 enemy behavior is the next planned stage.
+- https://valenzray.github.io/DUMB/grey1/combat4.html interactive combat review for all eight. 02/05 cranial burst, 03 hook, 04 planted swipe, 06 left/right, 08 channel plus scratch and hook. All have head/chest reactions and three falls. Both V3 follow-ups implemented in V4 including earlier forward settling. V3 viewer unchanged. 3,477 sampled poses.
 - grey1/plasma.js provides the violet energy texture with variable stability, also embedded in patient_b1_retrofit_v81_encounter.js for classic B1. Replaced five spokes and lightning trail. B1 simulation retained hit values 15/20/25. B1 timing and other pending QA unchanged. V4 projectile preview uses staged flight, no B2 AI or damage yet.
 
 ## B2 patient combat V3 approved
