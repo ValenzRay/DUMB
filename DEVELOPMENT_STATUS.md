@@ -7,6 +7,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## FB-005 · Rookie map design approved, B2 pilot assigned
+- Global B1–B9 design. Borderless medium-small default minimap plus paused full map, neither on Veteran. Enter to reveal rooms, explore corridors progressively. Known doors gray until learned, red locked, green accessible. Story-gated POIs, no interlock spoilers. See FREEBUFF_TASK.md at FB-005 assignment for details. Build on FB-003 with FB-002 preserved. Implementation pending.
+
 ## FB-004 · reviewed B1 candidate, pending bundled iPhone test
 - dafa4d6, playtest_freebuff_b1_patient_v1.html, activation 1.30 with clear path. Loader anchors checked. Isolated projectile test passed at 16 ms and 1 s with and without cover. Integrate directly into versioned sources with FB-001. Review active-projectile guard for strict timing. No standalone deployment.
 
