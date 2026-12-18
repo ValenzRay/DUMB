@@ -8,6 +8,7 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
 ## FB-005 · Rookie map design approved, B2 pilot assigned
+- Amendment. Witnessing a roaming patient pass through an ordinary doorway in either direction confirms green without revealing the interior. Offscreen or occluded crossings teach nothing. Preserve scripted locks.
 - Global B1–B9 design. Borderless medium-small default minimap plus paused full map, neither on Veteran. Enter to reveal rooms, explore corridors progressively. Known doors gray until learned, red locked, green accessible. Story-gated POIs, no interlock spoilers. See FREEBUFF_TASK.md at FB-005 assignment for details. Build on FB-003 with FB-002 preserved. Implementation pending.
 
 ## FB-004 · reviewed B1 candidate, pending bundled iPhone test
