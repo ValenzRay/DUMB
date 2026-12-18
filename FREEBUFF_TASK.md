@@ -24,6 +24,11 @@ Both views share one discovery record per floor. Preserve through backtracking, 
 
 ## B2 story rules
 
+### Amendment · witnessed patient passage
+- If Frank actually sees a roaming patient pass through an ordinary door in either direction, that is evidence it is accessible. Mark that doorway green in both views, even on first sight, with the same silent pulse for a known gray door. Persist after it closes. No need for Frank to interact. Observe even when minimap is hidden.
+- Require visible traversal at the doorway from Frank's gameplay viewpoint. Never infer from sound, offscreen or occluded movement, merely approaching a door, a remote animation or cutaway. Do not track or mark patients, reveal the room beyond or expose POIs. Preserve story locks and player-specific restrictions. A known red door requires a confirmed player-accessible unlock.
+- Test both directions, occlusion, offscreen traversal, approach without crossing and no room reveal. If roaming AI is absent, provide a documented event hook and isolated tests. Do not implement new AI.
+
 - Scientist chamber appears gray when discovered. Meeting the scientist establishes its POI. His explicit lockdown explanation teaches red, not merely starting the encounter. Use the real dialogue cue if available. An earlier explicit locked response also counts. First interlock leaves it red. Turn green only on confirmation in the two-green-light unlock cutaway, not merely when the second interaction begins.
 - Each security interlock stays completely unmarked until its own encounter AND interaction. Never reveal the other one. Successful activation marks that one completed.
 - Nurse hiding spot remains unmarked until her encounter. Medical storage can be found independently as an ordinary gray door, red after a locked attempt. No special marker until the nurse reveals its significance. Her actual unlock marks green. Even then the interior stays blank until Frank enters. Support nurse-first and door-first routes. Cargo elevator remains hidden until discovered.
