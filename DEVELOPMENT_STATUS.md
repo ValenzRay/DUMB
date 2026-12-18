@@ -1,11 +1,14 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in Git.
 
 ## Workflow
 - Read this file first in each development chat. Retrieve only relevant source/ranges, not full chat histories, binary/base64 assets, or verbose logs.
 - Preserve approved assets and stable gameplay; isolated playtests before promotion.
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
+
+## Freebuff branch only · FB-001
+- Setup e178270 on freebuff-development from main 652e7f9. Read FREEBUFF_TASK.md and FREEBUFF_REPORT.md for the sign experiment. playtest_freebuff_b1_sign_v1.html is a relabeled V8.1A baseline until implementation. No sign fix approved or deployed. Review before publishing a separate preview. All other feedback remains queued.
 
 ## Pending feedback — next implementation round, no standalone B1 playtest
 - Ray tentatively defers the shareable demo until B3 is complete. Make the restroom No Punching sign open the standard enlarged inspection view.
