@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>D.U.M.B. · B2 Patient roster V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1514;color:#e8eee9;font:13px system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:11px 12px;background:#111d1b}
+header{border-bottom:1px solid #344642}footer{border-top:1px solid #344642}
+b{font-size:13px;letter-spacing:.12em;margin-right:auto;color:#c2dbaa}b i{font-style:normal;color:#859e93}
+nav,.rail{display:flex;align-items:center;gap:5px}button{border:1px solid #405652;background:#1a2b28;color:inherit;border-radius:6px;min-height:37px;padding:0 14px;font:600 13px system-ui;touch-action:manipulation;cursor:pointer;white-space:nowrap}button[aria-pressed=true]{background:#c0daac;border-color:#c0daac;color:#14231d}button:active{filter:brightness(1.3)}button:disabled{opacity:.4}
+main{position:relative;flex:auto;min-height:0;background:radial-gradient(ellipse at 50% 56%,#42534e,#1a2926 73%,#101b19);overflow:hidden}
+canvas{width:100%;height:100%;touch-action:none;display:block;cursor:grab}main.retro canvas{image-rendering:pixelated}
+aside{display:flex;position:absolute;inset:10px 0 auto;pointer-events:none}aside span{flex:1;text-align:center;font:12px monospace;letter-spacing:.085em;color:#d6e7da;text-shadow:0 1px 3px #000}
+main.dual:before{position:absolute;left:50%;height:100%;width:1px;background:#cedfd11e;content:'';pointer-events:none}
+#help,#repeat{position:absolute;bottom:9px;min-height:29px;font-size:11px;padding:0 10px;background:#111b19bf}#help{left:8px}#repeat{right:8px}
+#note{position:absolute;top:40%;width:100%;text-align:center}
+.rail{width:100%;justify-content:center}input{min-width:20px;flex:1;max-width:640px;accent-color:#bfdbaa;touch-action:none}#scrub{margin:0 6px}#play,#rate{min-width:70px}#aim{display:flex;align-items:center;gap:8px;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:min(56%,340px);background:#0c1819ed;padding:5px 9px;border-radius:6px;font:11px monospace}#aim[hidden]{display:none}#auto{min-height:25px;font-size:11px;padding:0 7px}#time{min-width:42px;font:12px monospace;color:#c0d4cc}
+dialog{width:min(370px,90vw);color:#e4eee8;background:#162320;border:1px solid #63786f;border-radius:10px;line-height:1.55;padding:20px}dialog::backdrop{background:#040908bf}a{color:#c0daac}
+@media(max-width:800px){header,footer{gap:6px;padding:6px}b{font-size:11px}button{padding:0 9px;min-height:34px;font-size:12px}aside span{font-size:10px}}
+@media(max-width:620px){header nav,footer nav{width:100%}button{flex:auto;padding:0 5px}b{width:100%;text-align:center;margin:2px 0}#play,#rate{min-width:49px;flex:none}#pose button{font-size:11px}#view button{font-size:11px}#time{font-size:11px}#aim{gap:4px;padding:4px;width:53%}}
+@media(max-height:500px){b{display:none}header,footer{flex-wrap:nowrap;gap:6px;padding:4px}nav{gap:3px}button{min-height:31px;font-size:11px;padding:0 7px}footer{display:grid;grid-template-columns:auto auto}.rail{grid-column:1/-1;grid-row:2}#play,#rate{min-width:48px}#time{font-size:10px}aside{top:4px}#help,#repeat{min-height:24px;bottom:4px}#aim{bottom:3px}}
+@media(max-height:500px) and (min-width:950px){footer{display:flex}.rail{width:auto;flex:1}#scrub{width:90px}}
+@media(max-height:500px) and (max-width:760px){button{padding:0 4px;font-size:10px}#view button,#pose button{font-size:10px}}
+#models button{min-width:0}@media(max-height:500px){#models button{padding:0 6px}}</style>
+<header><b>B2 <i>/</i> MOTION <i>V2</i></b><nav id="models"><button>02</button><button>03</button><button>04</button><button>05</button><button>06</button><button>08</button><button>Pair</button></nav>
+<nav id="view"><button>Front</button><button>Profile</button><button>Rear</button><button>Neck</button><button>Feet</button></nav></header>
+<main class="dual retro"><canvas aria-label="Rotatable patient animation comparison"></canvas><aside></aside><div id="note">Preparing patients…</div><button id="help">Guide</button><button id="repeat">Replay</button>
+<div id="aim" hidden><span>Look</span><input aria-label="Head direction" id="direction" type="range" min="-100" max="100" value="0"><button id="auto" aria-pressed="true">Auto</button></div></main>
+<footer><nav id="pose"><button>Rest</button><button>Wander</button><button>Awareness</button><button>Pursuit</button><button id="track" aria-pressed="false">Track</button></nav>
+<nav><button id="retro" aria-pressed="true">Classic 64</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="spin" aria-pressed="false">Spin</button><button id="reset">Reset</button></nav>
+<div class="rail"><button id="play">Pause</button><input type="range" id="scrub" aria-label="Playback position" min="0" max="1000" value="0"><span id="time">0.0 s</span><button id="rate">1×</button></div></footer>
+<dialog><b>REVIEW GUIDE</b><p>Drag to orbit. Pinch to zoom. Choose a patient, then Pair to compare 02/03, 04/05 or 06/08. Use Neck and Feet to inspect movement.</p><p>Wander and Pursuit keep the camera with each patient. The tiles move at each patient's stride speed. Awareness repeats the reaction to a sound off to one side.</p><p>Track works with any movement. Auto sweeps a target across the field of view. Drag Look to take control. Pause and use the timeline to inspect a pose. Reset restores the camera.</p><p>Based on <a href="https://sketchfab.com/3d-models/low-poly-male-base-slender-9a6fd72aa31540f2a6a8e8d236778a2f">Slender</a> by Mesh-Base under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adapted anatomy, clothing, skinning and movement for D.U.M.B.</p><form method="dialog"><button>Close</button></form></dialog>
+<script type="module">
+import * as T from './three.js'
+import {patients} from './roster.js'
+const $=s=>document.querySelector(s),canvas=$('canvas'),main=$('main')
+$('#help').onclick=()=>$('dialog').showModal()
+const pressed=(id,val)=>$(id).setAttribute('aria-pressed',val)
+const clips=[8.6,9.8,4.8,9.3]
+function floor(){
+ const c=document.createElement('canvas');c.width=c.height=256
+ const g=c.getContext('2d')
+ g.fillStyle='#465752';g.fillRect(0,0,256,256)
+ g.fillStyle='#303e3b';g.fillRect(0,0,256,3);g.fillRect(0,0,3,256)
+ g.fillStyle='#55635c';g.fillRect(3,3,253,1);g.fillRect(3,3,1,253)
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(18,18);map.anisotropy=4
+ const m=new T.Mesh(new T.PlaneGeometry(9,9,1,1),new T.MeshBasicMaterial({map,transparent:true}))
+ m.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a *= (1.0-smoothstep(0.6,2.6,length(vMapUv/2.0-vec2(4.5)-vec2(0.,tileOffset/2.))));\n#include <opaque_fragment>');s.fragmentShader='uniform float tileOffset;\n'+s.fragmentShader;s.uniforms.tileOffset={get value(){return map.offset.y}}}
+ m.rotation.x=-Math.PI/2;m.position.y=-.007;m.renderOrder=-2
+ return m
+}
+function shadow(w,h){
+ const c=document.createElement('canvas');c.width=c.height=96
+ let g=c.getContext('2d'),d=g.createRadialGradient(48,48,0,48,48,48)
+ d.addColorStop(0,'#000f');d.addColorStop(.6,'#0005');d.addColorStop(1,'#0000');g.fillStyle=d;g.fillRect(0,0,96,96)
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}))
+ m.rotation.x=-Math.PI/2;m.position.y=-.003;m.renderOrder=-1;return m
+}
+async function start(){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),cam=new T.OrthographicCamera(-1,1,1,-1,.01,30)
+ renderer.autoClear=false
+ const actors=await patients()
+ let choice=0,state=0,view=0,playing=true,tracking=false,auto=true,spin=false,retro=true,zoom=1,yaw=0,pitch=.115,pan=0,t=0,elapsed=0,last=0,speed=1,dirty=true,fade=0
+ const setups=actors.map(a=>{
+  let scene=new T.Scene(),tile=floor(),shade=shadow(1.28,.79),soles=[shadow(.29,.52),shadow(.29,.52)]
+  shade.material.opacity=.31
+  scene.add(a.mesh,new T.HemisphereLight(0xfffaf7,0xd0dee0,1.6),tile,shade,...soles)
+  for(let [x,y,z,i] of [[-3,5,4,1.85],[3,2,-4,1.12]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+  a.mesh.material.onBeforeCompile=s=>{
+   s.uniforms.retro={get value(){return Number(retro)}}
+   s.fragmentShader='uniform float retro;\n'+s.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\nif(retro>0.5)gl_FragColor.rgb=floor(gl_FragColor.rgb*31.+.5)/31.;')
+  }
+  return {scene,tile,soles}
+ })
+ function size(){
+  let w=canvas.clientWidth,h=canvas.clientHeight,r=retro?Math.min(1,446/h,920/w):Math.min(2,Math.sqrt(1500000/(w*h)))
+  renderer.setSize(Math.max(1,Math.round(w*r)),Math.max(1,Math.round(h*r)),false);dirty=true
+ }
+ let ids=[0],selected=0
+ const labels=['02 · Keene','03 · Hale','04 · Voss','05 · Pike','06 · Bell','08 · Sloane']
+ const heights=[1.6256,1.9304,1.905,1.5494,2.1336,1.4986]
+ function mark(s,i){[...$(s).children].forEach((b,k)=>{if(b.id!=='track')b.setAttribute('aria-pressed',k===i)})}
+ function bind(s,fn){[...$(s).children].forEach((b,i)=>{if(b.id!=='track')b.onclick=()=>{fn(i);mark(s,i);dirty=true}});$(s).children[0].click()}
+ function stop(){spin=false;pressed('#spin',false)}
+ function play(v){playing=v;$('#play').textContent=v?'Pause':'Play';dirty=true}
+ bind('#models',i=>{
+   if(i<6)selected=i
+   ids=i===6?[selected,selected^1]:[i]
+   main.classList.toggle("dual",ids.length===2);zoom=1;pan=0
+   $('aside').innerHTML=ids.map(k=>'<span>'+labels[k]+' · '+heights[k].toFixed(2)+' m</span>').join('')
+ })
+ bind('#view',i=>{view=i;zoom=1;pan=0;pitch=i===4?.15:i===3?0:.115;yaw=[0,Math.PI/2,Math.PI,0,0][i];stop()})
+ bind('#pose',i=>{state=i;t=0;elapsed=0;play(true)})
+ $('#play').onclick=()=>play(!playing)
+ $('#rate').onclick=e=>{speed=speed===1?.5:speed===.5?.25:1;e.target.textContent=speed+'×'}
+ $('#repeat').onclick=()=>{t=elapsed=0;play(true)}
+ $('#scrub').oninput=e=>{play(false);elapsed=t=+e.target.value/1000*clips[state]}
+ $('#retro').onclick=()=>{retro=!retro;pressed('#retro',retro);main.classList.toggle('retro',retro);size()}
+ $('#spin').onclick=()=>{spin=!spin;pressed('#spin',spin)}
+ $('#reset').onclick=()=>$('#view button').click()
+ $('#track').onclick=()=>{tracking=!tracking;$('#aim').hidden=!tracking;pressed('#track',tracking);dirty=true}
+ $('#direction').oninput=()=>{auto=false;pressed('#auto',false);dirty=true}
+ $('#auto').onclick=()=>{auto=!auto;pressed('#auto',auto);dirty=true}
+ function scale(n){zoom=T.MathUtils.clamp(zoom*n,.55,5);dirty=true}
+ $('#plus').onclick=()=>scale(1.24);$('#minus').onclick=()=>scale(.80645)
+ const pts=new Map(),gap=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+ canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+ canvas.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;let d=pts.size===2?gap():0;pts.set(e.pointerId,e)
+ if(d){scale(gap()/d);pan=T.MathUtils.clamp(pan+.5*(e.y-p.y)/canvas.clientHeight,-1,1)}
+ else{yaw-=(e.x-p.x)*.01;pitch=T.MathUtils.clamp(pitch+(e.y-p.y)*.009,-1.43,1.43)}dirty=true}
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))}
+ new ResizeObserver(size).observe(canvas);size()
+ const focus=new T.Vector3(),ankle=new T.Vector3()
+ function frame(now){
+  let dt=last?Math.min(.09,(now-last)/1000):0;last=now
+  if(playing){elapsed+=dt*speed;t=elapsed%clips[state]}
+  if(spin)yaw+=dt*.53
+  if(dirty||playing||spin){
+   dirty=false
+   const time=state===2?t:elapsed
+   $('#time').textContent=t.toFixed(1)+' s';$('#scrub').value=1000*t/clips[state]
+   const tx=auto?Math.sin(time*1.08):+$('#direction').value/100
+   if(auto)$('#direction').value=100*tx
+   let target=tracking?{x:tx*1.04,y:auto?.16*Math.sin(time*1.45)-.085:-.065}:null
+   const W=canvas.width,H=canvas.height,w=W/ids.length
+   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true)
+   ids.forEach((id,i)=>{
+    const a=actors[id],{scene,tile,soles}=setups[id],dist=a.pose(state,time,target)
+    tile.material.map.offset.y=(-dist*2)%1
+    for(let s=0;s<2;s++){
+     a.b[13+s*3].getWorldPosition(ankle)
+     soles[s].position.set(ankle.x,-.002,ankle.z+.057)
+     soles[s].material.opacity=.57*T.MathUtils.clamp(1.3-5.6*ankle.y,.09,1)
+    }
+    const head=view===3,feet=view===4,profile=Math.abs(Math.sin(yaw))
+    const height=Math.max(...ids.map(k=>heights[k]));focus.set(0,feet?.29:height*.49,0)
+    if(head){a.b[4].getWorldPosition(focus);focus.y+=.022;focus.z+=.025}
+    if(feet)focus.z=.04
+    let span=Math.max(head?.655:feet?.91:height*1.32,(head?.52:feet?.68+profile*.49:1.27+profile*.14)*H/w)/zoom
+    cam.top=span*(.53+pan);cam.bottom=cam.top-span;cam.right=span*w/H/2;cam.left=-cam.right
+    cam.position.set(8*Math.sin(yaw)*Math.cos(pitch),8*Math.sin(pitch),8*Math.cos(yaw)*Math.cos(pitch)).add(focus)
+    cam.lookAt(focus);cam.updateProjectionMatrix()
+    renderer.setViewport(i*w,0,w,H);renderer.setScissor(i*w,0,w,H);renderer.render(scene,cam)
+   })
+  }
+  requestAnimationFrame(frame)
+ }
+ frame(0);$('#note').remove()
+}
+start().catch(e=>{$('#note').textContent='Motion review failed to start · '+e.message;console.error(e)})
+</script></html>
