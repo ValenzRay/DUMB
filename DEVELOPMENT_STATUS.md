@@ -18,7 +18,10 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 patient motion V2 approved — all eight complete
+## Current checkpoint — B2 combat V2.5 Quaternius audition awaiting Ray’s review
+- https://valenzray.github.io/DUMB/grey1/combat25.html and grey1/ual25.txt. 14 source animations on Quaternius mannequin from UAL 1 and 2 Standard (in-place GLBs). Hook + return and Full cast concatenate source clips. No effects, props, retargeting or gameplay. Select sources for V3 patients 01, 07, 08 after feedback. All V2 movement remains approved.
+
+## B2 patient motion V2 approved — all eight complete
 - https://valenzray.github.io/DUMB/grey1/roster.html interactive 02, 03, 04, 05, 06, 08. Pair compares selected and neighbor. Rest, Wander, Awareness, Pursuit, independent tracking, neck/feet detail. No gameplay changes.
 - grey1/roster.js adapts the approved V1 rig with individual joint layouts, weighted jaw-to-collar bridges, stride lengths and tempos, asymmetric timing and separate ankle targets on Four. motionN.json packs generated with build-roster.py. 5,784 sampled ground contact checks and software pose previews. Ray approved all six without revisions. Next proposed review covers attacks and reactions.
 
