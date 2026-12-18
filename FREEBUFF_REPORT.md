@@ -1,3 +1,9 @@
+# FB-005 · Rookie map
+
+Status — Unstarted. Replace only this section. Retain all prior reports.
+
+---
+
 # FB-004 · B1 patient encounter
 
 Status — Candidate ready for review. Branch `freebuff-development`, baseline `6600c7f89cc946abadcddf34cc2571e81c0193d4`. Branch-only candidate for bundled review with FB-001; no standalone deployment.
