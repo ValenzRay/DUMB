@@ -22,6 +22,14 @@ Ray approved the Act II outline and additions; level layouts, exact encounters a
 - B6 Collective Integration Chamber: monumental organic environment, experiments overcoming permanent physical form. Miniature Greys converge into towering Grey, organically merging rather than awkwardly stacking; individual forms visible on shifting surface. Three approved boss states: unified giant, dispersed flowing swarm, reconstitution. Exact mechanics later.
 - Collective seeks to persuade Frank to submit to genetic acceleration and join it; regards individuality as primitive source of suffering, not simple hatred. Contrast B3 subject clinging to identity vs B6 surrendering it. Offer is personally meaningful after Frank's B3 memories. Approved dialogue beats: “You perceive us as many. We are one.” / “You cling to the illusion of separation.” / “Your individuality is the source of your suffering. Join us, and you will no longer experience pain, loneliness or sorrow.” Frank's exact replies pending; proposed “I happen to like being me” and “Thanks. I'll take my chances being human.” Preserve existing B9 objective reversal and unknown nonphysical outcome. No game code changed.
 
+## B6 Collective offer — final approved dialogue (2026-12-18)
+THE COLLECTIVE: “You cling to the illusion of separation.”
+FRANK: “Illusion, huh? Feels pretty damn real to me.”
+THE COLLECTIVE: “Your individuality is the source of your suffering. Join us, and you will no longer experience pain, loneliness or sorrow.”
+Frank pauses just an extra half beat beyond natural conversational timing, enough that the audience might wonder whether he is considering the offer. Understated performance; no explicit confirmation of his thoughts.
+FRANK: “Thanks, but I think I'll take my chances being human.”
+Supersedes rejected “I happen to like being me” and all alternative replies. Frank has regrets and possible self-loathing; his choice affirms humanity, not satisfaction with himself. Suggested delivery quiet conviction, restrained expression, no dramatic music/camera cue. Design only, not implemented.
+
 ## Workflow
 - Read this file first in each development chat. Retrieve only relevant source/ranges, not full chat histories, binary/base64 assets, or verbose logs.
 - Preserve approved assets and stable gameplay; isolated playtests before promotion.
