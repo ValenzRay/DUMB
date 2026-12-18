@@ -1,20 +1,17 @@
-# FB-003 · B2 scientist wave and holster
+# FB-004 · B1 elevator patient
 
-On ValenzRay/DUMB verify freebuff-development is current and clean, and FB-003 in FREEBUFF_REPORT.md is Unstarted. Fast-forward only. Stop on conflicts, stale assignment or completed FB-003. Earlier reports are closed.
+Verify ValenzRay/DUMB, clean freebuff-development branch synced by fast-forward only, and FB-004 Unstarted at top of FREEBUFF_REPORT.md. Stop on conflicts or completed work. Preserve earlier tasks.
 
-## Desired sequence
+## Behaviour
+- Preserve the existing three-survivor progression, elevator reveal and opening. Patient exits and shambles independently while Frank waits at a distance. No encounter speech, captions, charge, projectile or damage until Frank first comes very close with a clear path between them. No gaze requirement. Reuse a suitable existing close threshold or start around 1.5 game metres and document your choice. No activation across a wall or closed door.
+- Latch activation once. Use gameplay time alone from then on. Keep existing dialogue order, pacing and cranial effects. Exactly three discharge sequences, then complete head inflation, rupture and collapse even while Frank retreats, looks away or takes cover. Remove later witness, proximity, visibility and projectile-hit requirements. Preserve normal pause handling. Never teleport the patient back into view.
+- Preserve homing in open space. Check the whole swept path of each projectile against solid walls and closed doors before damage, including large frame steps. Stop at first obstruction. No damage through cover, no delayed hit after impact, no restarting the sequence. Keep patient immunity, persistent corpse, elevator unlock and existing health pickup exactly once.
+- Preserve approved FB-001 sign inspection and all unrelated controls, NPCs, art, audio and progression. No B2 changes.
 
-- At encounter lock leave the equipped presentation intact. Keep combat, reload, manual switching and interaction attacks blocked from lock through release.
-- At the first actual scientist wave, smoothly lower the pistol completely out of frame before revealing the approved unarmed idle. No abrupt swap, punch, flash or lingering aim. Stay unarmed through walk, alignment and ALL speech. On unlock smoothly restore the prior presentation once. If initially unarmed, never draw a pistol.
-- Prefer a visual override. Preserve inventory, ammunition, reload bookkeeping and selected weapon. Clear temporary state on reset, interruption and exit. Preserve scientist animation, dialogue, camera timing and normal gameplay.
+## Implementation
+Start with playtest_freebuff_b1_sign_v1.html and dumb_b1_v81.html. Inspect targeted sections near updatePatient, patientWorldClear, fatalWitness and unlockAfterEncounter plus patient_b1_retrofit_v81_encounter.js (move, tick, tickFatal and projectile handling). Trace actual runtime before editing. Avoid repository scans and embedded asset dumps.
+Create playtest_freebuff_b1_patient_v1.html with normal entry. Use isolated freebuff_b1_patient_v1.js and if needed freebuff_b1_patient_scene_v1.html copying only necessary originals and changing targeted logic. No duplicate loops, no changes to shared originals. Only these new files and FREEBUFF_REPORT.md may change. Candidate for bundled review only.
 
-## Implementation boundaries
-
-Use playtest_freebuff_b2_flicker_v1.html as a reference for the V8.1B loader and retain approved freebuff_b2_flicker_v1.js. Create playtest_freebuff_b2_holster_v1.html with normal checkpoint entry, no corridor shortcut. This is a branch-only integration candidate for the next nurse pass.
-Inspect relevant symbols only in playtest_b2_scientist_v81_scene.html (guideStage, wave, locked, dialoguePose, B2BriefingRuntime), frank_hud_v81_b2.js, frank_hud_v81_shared.js and frank_hud_v81_checkpoint_bridge.js. The old dialoguePose starts too late and only dips 12 units. A bare armed flag swap may switch sprites before lowering. Drive the transition from actual encounter state, not a guessed delay after trigger. Avoid editing shared originals or loading a second HUD loop.
-Only change the new launcher, new freebuff_b2_holster_v1.js and if necessary new freebuff_b2_holster_hud_v1.js plus FREEBUFF_REPORT.md. No edits to B1, other playtests, lighting, assets, task or status. If blocked, document the minimal additional change needed and stop.
-
-## Verify and deliver
-
-Test armed and unarmed entry through unlock. Check before wave, transition, walk, speech, restoration, ammo and blocked inputs. Verify reset and normal post-dialogue controls. Inspect actual rendered frames where possible. Test landscape touch emulation if available. Report observed results separately from code review and untested cases. No physical iPhone claim without device testing.
-Write a concise FB-003 report with changed paths, preview instructions, tests and limitations. Check diff, commit scoped changes and push only freebuff-development via the connected GitHub integration. Verify remote SHA and return it with preview path. No token requests, credential searches, force pushes, main edits, merges or deployments.
+## Tests and delivery
+Test waiting beyond the normal sequence length, approaching late, close across a wall, open-space homing, stepping behind cover after launch, closed door and large frame steps. Back away and look away after burst one and again during inflation. Check exact counts, timestamps, no duplicate voice lines or hits, offscreen completion, corpse, pickup, elevator and clean restart. Smoke-test sign interaction and landscape touch if available. Keep test shortcuts out of shipped gameplay. Report actual observed results separately from simulations and untested cases.
+Record changed paths, threshold, timings, test evidence, preview directions and limitations in FB-004 report. Check diff, commit scoped changes, push only freebuff-development through connected GitHub integration. Verify remote SHA and return it with preview path. No extra credentials, main edits, merge, force push or deployment. If blocked after two distinct attempts, preserve work and report the blocker.
