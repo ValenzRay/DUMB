@@ -1,3 +1,9 @@
+# FB-004 · B1 patient encounter
+
+Status — Unstarted. Replace only this section with results. Preserve earlier reports.
+
+---
+
 # FB-003 · Scientist encounter
 
 Status — Candidate ready for review. Branch `freebuff-development`, baseline `d12371c9fc0040c5cf74a49b05a8dd629aa7faf4`. Branch-only integration candidate for the next nurse pass.
