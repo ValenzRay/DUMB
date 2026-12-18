@@ -7,8 +7,8 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## FB-003 · Scientist holster assigned to Freebuff
-- Prepare isolated candidate per FREEBUFF_TASK.md for next B2 nurse integration. Preserve approved lighting. No standalone deployment or main edits.
+## FB-003 · reviewed candidate for next nurse integration
+- 754b9def, playtest_freebuff_b2_holster_v1.html. Load freebuff_b2_holster_v1.js before frank_hud_v81_b2.js. FB-002 retained. Simulated armed/unarmed wave, 420 ms lowering, dialogue, reload lock and unlock checks passed. Freebuff reports Chromium tests. Physical iPhone review pending with nurse. No standalone deployment.
 
 ## FB-002 · accepted as-is by Ray on iPhone, 2026-12-18
 - Preview b640c84 from ff33f01. https://valenzray.github.io/DUMB/playtest_freebuff_b2_flicker_v1.html?v=ff33f01 — fixture flickers but Ray saw no surrounding hall dimming. Close lighting work. Carry accepted timing into next B2 integration without the preview shortcut.
