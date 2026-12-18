@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>D.U.M.B. | FB-004 B1 patient scene</title><script>
+/* FB-004 candidate scene loader. Reads the shared B1 scene unchanged and swaps only the encounter script and its targeted API/debug hooks. */
+(function(){
+  var x=new XMLHttpRequest();
+  x.open('GET','dumb_b1_v81.html',false);
+  try{x.send(null);}catch(e){throw Error('FB-004 unable to load the original B1 scene: '+e.message);}
+  if((x.status!==200&&x.status!==0)||!x.responseText)throw Error('FB-004 original B1 scene unavailable');
+  var html=x.responseText,reps=[["src=\"patient_b1_retrofit_v81_encounter.js\"", "src=\"freebuff_b1_patient_v1.js\""], ["function fatalWitness(){if(inspecting||document.hidden)return false;const n=PatientScene.ruptureOrigin().origin,proj=projectPoint(cameraBasis(player.angle,player.pitch),n[0]-player.x,n[1]-player.y,n[2]-EYE_Z);return proj.d>.045&&proj.x>=4&&proj.x<W-4&&proj.y>=4&&proj.y<H-4&&combatVisible({center:n.map(v=>v*M),radius:.07});}\n", ""], ["lineOfSight:lightLine,", "lineOfSight:lightLine,blocked:(x,y)=>wall(x,y)||!doorClear(x,y,.02),"], ["witness:fatalWitness,", ""], ["+(PatientEncounter.held?", "+(PatientEncounter.started&&!PatientEncounter.activated&&PatientEncounter.exited?' | WAITING FOR CLOSE RANGE':'')+(PatientEncounter.held?"]];
+  for(var i=0;i<reps.length;i++){
+    var o=reps[i][0],n=reps[i][1],at=html.indexOf(o);
+    if(at<0||html.indexOf(o,at+1)!==-1)throw Error('FB-004 scene patch anchor missing or repeated: '+i);
+    html=html.slice(0,at)+n+html.slice(at+o.length);
+  }
+  document.open();document.write(html);document.close();
+})();
+</script></head><body></body></html>
