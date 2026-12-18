@@ -18,9 +18,9 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 patient motion V2 awaiting Ray's review
+## Current checkpoint — B2 patient motion V2 approved — all eight complete
 - https://valenzray.github.io/DUMB/grey1/roster.html interactive 02, 03, 04, 05, 06, 08. Pair compares selected and neighbor. Rest, Wander, Awareness, Pursuit, independent tracking, neck/feet detail. No gameplay changes.
-- grey1/roster.js adapts the approved V1 rig with individual joint layouts, weighted jaw-to-collar bridges, stride lengths and tempos, asymmetric timing and separate ankle targets on Four. motionN.json packs generated with build-roster.py. 5,784 sampled ground contact checks and software pose previews. iPhone pending. Next after approval tackle attacks and reactions.
+- grey1/roster.js adapts the approved V1 rig with individual joint layouts, weighted jaw-to-collar bridges, stride lengths and tempos, asymmetric timing and separate ankle targets on Four. motionN.json packs generated with build-roster.py. 5,784 sampled ground contact checks and software pose previews. Ray approved all six without revisions. Next proposed review covers attacks and reactions.
 
 ## B2 Patient Animation V1 approved
 - https://valenzray.github.io/DUMB/grey1/motion.html paired interactive review for Mercer (01) and Seven (07). Classic 64, camera presets, scrub, 0.25×, independent head tracking with Auto or Look. No B1/B2 gameplay changes.
