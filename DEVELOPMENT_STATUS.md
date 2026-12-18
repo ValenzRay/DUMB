@@ -7,6 +7,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## FB-003 · Scientist holster assigned to Freebuff
+- Prepare isolated candidate per FREEBUFF_TASK.md for next B2 nurse integration. Preserve approved lighting. No standalone deployment or main edits.
+
 ## FB-002 · accepted as-is by Ray on iPhone, 2026-12-18
 - Preview b640c84 from ff33f01. https://valenzray.github.io/DUMB/playtest_freebuff_b2_flicker_v1.html?v=ff33f01 — fixture flickers but Ray saw no surrounding hall dimming. Close lighting work. Carry accepted timing into next B2 integration without the preview shortcut.
 - Ray reconfirmed pistol still points at scientist. Bundle fix with next B2 nurse pass. V8.1 uses only a 12-unit HUD dip during align/dialogue. Begin smooth full visual holster on wave, use approved unarmed idle through walk and speech, restore prior selection on unlock. Preserve ammo, lock combat and switching, keep unarmed starts unarmed. No standalone test.
