@@ -1,24 +1,16 @@
-# FB-001 · Make the B1 restroom notice readable
+# FB-002 · B2 corridor lighting
 
-Work only in ValenzRay/DUMB on `freebuff-development`. Baseline main commit `652e7f9b26d2497ebf5398d4b0437a3039473ba1`. Verify the active branch and the presence of this task before editing. If the branch is unavailable, the workspace has unrelated edits, or the report already records completion, stop and explain. Never push to main, merge, force-push, change settings or workflows, or deploy.
+Ray wants more noticeable fluorescent flicker in B2 corridors. Keep it irregular and localized. A light should briefly dim and recover, with the nearby surfaces following it. Preserve visibility, steady stretches and the stronger ward atmosphere. No rapid strobe, synchronized blackouts, screen overlays or new audio.
 
-## Goal
+## Scope and baseline
 
-When Frank faces the No Punching notice at normal reading distance, Interact opens the approved V8 artwork in the standard enlarged inspection view. A tap closes it. Keep the in-world art, bathroom punch restriction, controls and all unrelated interactions unchanged.
+- Work only in ValenzRay/DUMB on freebuff-development. Verify branch, clean workspace and FB-002 Unstarted report first. If stale, refresh by fast-forward only. Stop on conflicts or completed FB-002. FB-001 is approved and closed.
+- Start with playtest_frank_hud_v81b.html and its iframe playtest_b2_scientist_v81_scene.html. Inspect targeted ranges around installUnstableFixture, advanceUnstable (about lines 1298–1310), lightingSources and the render loop. Verify these run in the launched scene. Avoid repository scans and binary assets.
+- Tune existing main corridor fixtures only. Keep independent timing. Try shortening the long quiet gaps first, aiming for a noticeable dip within about 5–10 seconds at a selected fixture. Retain smooth transitions and existing local shading. Preserve the ward, failed lamps, security checkpoint, scientist, HUD, controls, encounters and audio behavior. Avoid new render loops and per-frame allocations.
+- Create playtest_freebuff_b2_flicker_v1.html from the launcher with a clear FB-002 label. Use an isolated copy freebuff_b2_flicker_scene_v1.html of the scene for minimal targeted edits if needed. Optional freebuff_b2_flicker_v1.js only if needed. Only these new files and FREEBUFF_REPORT.md may change. Preserve original files and all B1 work. If corridor access is restricted, provide a preview-only shortcut to a verified walkable viewpoint using existing camera mechanisms. Keep normal entry available.
 
-## Narrow investigation
+## Verification and delivery
 
-1. Start at `playtest_freebuff_b1_sign_v1.html`. This is a copy of the V8.1A Rookie launcher with new labels only. Serve the repository root over HTTP for testing. The iframe loads `dumb_b1_v81.html`. Room B1-190 has its entrance at (4,14) and notice at (1.006,14.5) facing into the room.
-2. Search that HTML by symbol for `sign_noPunching`, `signPanel`, `resolveAction`, the sign rule near line 2090 and `openInspect`. The shared rule already accepts sign_ keys at range 1.4. Check targeting, artwork and input before deciding what is broken. Inspect `v64_restroom_action_guard.js` and `frank_hud_v8_b1.js` as needed. Avoid bulk reads, asset scans and B2. If two consecutive searches make no progress, report the blocker.
-3. Reproduce first where possible. If already working, record evidence and leave gameplay alone. If testing is unavailable, change code only for a concrete defect you can identify. Do not invent a second viewer, bypass walls, widen global targeting or enable punches.
-4. Edit only this task's launcher, an optional new `freebuff_b1_sign_v1.js` and `FREEBUFF_REPORT.md`. Use the launcher's existing iframe inject helper if needed, after relevant scripts load and before entry. Change BASELINE to CANDIDATE only for an implemented fix. If shared files must change, describe the minimal proposed diff in the report and stop. Leave original launchers, shared files, main status, B2 and patient logic untouched.
-
-## Test and hand off
-
-- Check close range, facing away, beyond range and through a wall. Only a valid target opens the correct, undistorted notice.
-- Confirm a tap dismisses it, controls recover, reopening works and no punch fires. Check a door and a different readable item. Try landscape touch input where available. Report actual browser/device used and any untested cases.
-- Complete `FREEBUFF_REPORT.md`, review the diff, commit only scoped files and push only to `freebuff-development`. If push is unavailable, report that explicitly and retain the diff. Return the commit SHA and preview path, then stop.
-
-## Preview and review
-
-The launcher runs alongside existing files at the repository root. A branch push alone does not establish a live Pages URL. Echo reviews the diff and test evidence before publishing only the reviewed preview files to a separate Pages path for Ray. Never publish reports, replace the live entry point or merge the branch wholesale. Ray approves gameplay before integration.
+- Compare baseline and candidate from the same corridor viewpoint for at least 30 seconds each if possible. Check fixture and local surface response, differing timing, visibility while walking, unaffected ward and checkpoint, touch movement and console errors. Compare performance if measurable. Separate observed results from untested cases. Never claim physical iPhone testing without it.
+- In FREEBUFF_REPORT.md replace only the FB-002 section. Preserve FB-001. In 250 words or fewer give changed paths, timing before/after, exact directions from spawn or shortcut, test results, limitations and preview path. Stop and document blockers after two unproductive attempts.
+- Check diff, commit scoped changes only, then use Freebuff's connected GitHub integration to push only freebuff-development. Verify remote SHA and return it with the preview path. No personal tokens, credential searches, force pushes, main edits, merge, deployment or workflow changes. Echo reviews and publishes the isolated preview for Ray.
