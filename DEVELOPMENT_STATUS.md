@@ -30,7 +30,7 @@ Updated 2026-12-17. Owner: Ray. Compact handoff; full prior history remains in G
 
 ## B2 V3 combat direction approved, pending implementation
 - Heavy hook especially for 07 and 03. Faint internal violet pulse under skin through upper chest into leading shoulder during windup, peak at commitment then fade even on miss. No external aura or projectile for hook. Foreshadows much stronger B2 boss internal psychic reinforcement. Impact jolts and briefly displaces Frank. Miss leaves recovery opening. Consider close headbutt for large-cranium human-handed variant.
-- Psychic discharge echoes B1 cranial buildup and purple homing projectile. Early patients tremble and exhaust themselves, advanced patients gain control, 08 pauses and tilts head with little strain, Greys effortless. Keep progressive inflation and rupture exclusive to scripted B1 for now.
+- Psychic discharge echoes B1 cranial buildup and purple homing projectile. Early patients tremble and exhaust themselves, advanced patients gain control, 08 deliberately channels a projectile from inside the head through the hand using the casting motion. Show cranial activation before the hand lights. Consider reusing the B1 cranial discharge animation for other suitable patients without its fatal sequence. All patient psychic projectiles originate in the head. Greys effortless. Keep progressive inflation and rupture exclusive to scripted B1 for now.
 
 ## B2 Patient Animation V1 approved
 - https://valenzray.github.io/DUMB/grey1/motion.html paired interactive review for Mercer (01) and Seven (07). Classic 64, camera presets, scrub, 0.25×, independent head tracking with Auto or Look. No B1/B2 gameplay changes.
