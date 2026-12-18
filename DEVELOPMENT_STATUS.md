@@ -7,11 +7,11 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
-## Freebuff branch only · FB-001
-- Setup e178270 on freebuff-development from main 652e7f9. Read FREEBUFF_TASK.md and FREEBUFF_REPORT.md for the sign experiment. playtest_freebuff_b1_sign_v1.html is a relabeled V8.1A baseline until implementation. No sign fix approved or deployed. Review before publishing a separate preview. All other feedback remains queued.
+## FB-001 · approved on iPhone by Ray, 2026-12-18
+- Freebuff delivered f65bfc5 via connected GitHub integration without extra credentials. Reviewed and deployed isolated preview JS 1fbc498 and launcher 843c6bf. Ray confirmed https://valenzray.github.io/DUMB/playtest_freebuff_b1_sign_v1.html?v=843c6bf works as intended.
 
 ## Pending feedback — next implementation round, no standalone B1 playtest
-- Ray tentatively defers the shareable demo until B3 is complete. Make the restroom No Punching sign open the standard enlarged inspection view.
+- Ray tentatively defers the shareable demo until B3 is complete. Integrate approved FB-001 freebuff_b1_sign_v1.js after FRANK_HUD_V8_READY in the B1 demo during the next round.
 - B1 patient exits the elevator and shambles autonomously. Only proximity check is initial activation when Frank is very close. Until then no encounter voice lines or attacks. Once active, time all three bursts, head inflation, rupture and collapse independently of distance and gaze. Prevent psychic attacks from passing through walls. Test approaching late and backing away during inflation.
 
 ## B1 full front-end demo V1 — live, awaiting Ray’s playtest
