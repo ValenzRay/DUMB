@@ -7,6 +7,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## FB-002 · assigned, awaiting implementation
+- Tune existing B2 corridor light dips only. See FREEBUFF_TASK.md and FREEBUFF_REPORT.md on freebuff-development. No main integration.
+
 ## FB-001 · approved on iPhone by Ray, 2026-12-18
 - Freebuff delivered f65bfc5 via connected GitHub integration without extra credentials. Reviewed and deployed isolated preview JS 1fbc498 and launcher 843c6bf. Ray confirmed https://valenzray.github.io/DUMB/playtest_freebuff_b1_sign_v1.html?v=843c6bf works as intended.
 
