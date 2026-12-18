@@ -1,6 +1,6 @@
 # FB-002 · Corridor lighting
 
-Status — Candidate fix implemented. Branch `freebuff-development`, baseline `1ab1c444f97caa995a70d92ba5456e933b435dba`.
+Status — Closed. Ray accepted fixture flicker as-is on iPhone. Hall dimming was not perceptible. No further tuning requested. Branch `freebuff-development`, baseline `1ab1c444f97caa995a70d92ba5456e933b435dba`.
 
 - **Changed paths:** New `playtest_freebuff_b2_flicker_v1.html` and `freebuff_b2_flicker_v1.js` (injected patch). Original scene and files unchanged.
 - **Change:** Main corridor fixtures only: first dip 1–5.2 s; gap 2.2–6.2 s; duration 0.95–1.65 s; dim depth 0.70–0.90 (was gap 3.5–13.5 s, duration 0.8–1.55 s, depth 0.56–0.80). Ward and checkpoint timing unchanged; per-fixture seeds stay independent.
