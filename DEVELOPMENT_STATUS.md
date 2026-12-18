@@ -25,7 +25,10 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Before fix, live Chrome check Dec 16: Power On, startup, Press Start, both difficulty options, Rookie Agent selected. V4 played through 46.506 s, Skip Intro appeared at 12 s, revised hair and scan meter visible. Automatic entry into B1 reception confirmed with Frank's hands, HUD, 100% health, unarmed and move/look controls. iPhone Safari, Veteran, skip action and full level completion untested in this pass.
 - Ray requests pushback on diminishing returns. Prioritize completed gameplay and defer marginal cosmetics.
 
-## Current checkpoint — B2 combat V2.5 Quaternius selections for V3
+## Current checkpoint — B2 patient combat V3 awaiting Ray’s review
+- https://valenzray.github.io/DUMB/grey1/combat3.html standalone rotatable motion viewer, grey1/combat3.js. 01 scratch, 07 heavy hook + scratch, 08 head-to-hand channel. Each has chest and head hits, Death01, knockback alternate and new forward fall. Above + Loop off holds final pose. Reuses V1/V2 patient rigs, UAL25 animation library, mirrors Quaternius scratch and hook to mutated left arm. Timed internal light and preview projectile. Ground sampled for 1,159 poses. No AI, homing, damage, sound or level integration. iPhone pending. Next after feedback is V4 remaining five.
+ 
+## B2 combat V2.5 Quaternius selections for V3
 - https://valenzray.github.io/DUMB/grey1/combat25.html and grey1/ual25.txt. 14 source animations on Quaternius mannequin from UAL 1 and 2 Standard (in-place GLBs). Hook + return and Full cast concatenate source clips. No effects, props, retargeting or gameplay. V3 foundation planned for 01, 07, 08.
 - Mirror Zombie_Scratch to favor mutated arm. Use Melee_Hook + Melee_Hook_Rec for heavy, favor enlarged arm. Drop Shield_Dash and shoulder check. Reserve jab/cross for possible later characters.
 - Hit_Head and Hit_Chest for surviving impacts. Death01 arms overhead, Hit_Knockback as faster alternate death arms near sides, plus one forward fall adaptation. Preserve distinct settled poses.
