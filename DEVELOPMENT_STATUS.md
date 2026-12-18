@@ -7,6 +7,9 @@ Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in G
 - Assistant handles coding and repository status. User reviews playtests. Distinguish source checks from browser/iPhone tests; never claim deployment before confirmation.
 - Maintain this file after substantive revisions/approvals, with commit and playtest paths. Keep concise.
 
+## FB-002 · isolated B2 corridor lighting preview, awaiting iPhone review
+- Freebuff ff33f01. https://valenzray.github.io/DUMB/playtest_freebuff_b2_flicker_v1.html?v=ff33f01 — tap FB-002 PREVIEW VIEW. Shorter gaps and deeper local dips. Original scene unchanged. Preview commit b640c8473125f0ec44bd82c542a3ff7f78cb0907.
+
 ## FB-001 · approved on iPhone by Ray, 2026-12-18
 - Freebuff delivered f65bfc5 via connected GitHub integration without extra credentials. Reviewed and deployed isolated preview JS 1fbc498 and launcher 843c6bf. Ray confirmed https://valenzray.github.io/DUMB/playtest_freebuff_b1_sign_v1.html?v=843c6bf works as intended.
 
