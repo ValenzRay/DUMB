@@ -1,0 +1,45 @@
+name: FB-006 deliver playtest files (temporary)
+on:
+  push:
+    paths:
+      - '.github/workflows/fb006-deliver.yml'
+permissions:
+  contents: write
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb-006-playtest
+      - name: Build FB-006 playtest files on the isolated playtest branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/fb006pack
+          cat .github/fb006/pack0.b64 .github/fb006/pack1.b64 .github/fb006/pack2.b64 .github/fb006/pack3.b64 | base64 -d | tar xzf - -C /tmp/fb006pack
+          ls -la /tmp/fb006pack
+          curl -fsSL https://raw.githubusercontent.com/ValenzRay/DUMB/freebuff-development/freebuff_map_v1.js -o /tmp/fb006pack/freebuff_map_v2.js
+          echo '9302f590e06a198c05187558dd39f737794e0f6573abd36351afb023ccd005fb  /tmp/fb006pack/freebuff_map_v2.js' | sha256sum -c -
+          curl -fsSL https://raw.githubusercontent.com/ValenzRay/DUMB/freebuff-development/freebuff_b2_map_v1.js -o /tmp/fb006pack/freebuff_b2_map_v2.js
+          echo 'aca3ad9bd0c8d23a54e8bf5eaa38361f3ded03659ce25f6d3f551263254fbf56  /tmp/fb006pack/freebuff_b2_map_v2.js' | sha256sum -c -
+          python3 /tmp/fb006pack/apply_engine.py /tmp/fb006pack/freebuff_map_v2.js
+          python3 /tmp/fb006pack/apply_adapter.py /tmp/fb006pack/freebuff_b2_map_v2.js
+          cp /tmp/fb006pack/freebuff_map_v2.js freebuff_map_v2.js
+          cp /tmp/fb006pack/freebuff_b2_map_v2.js freebuff_b2_map_v2.js
+          cp /tmp/fb006pack/playtest_freebuff_b2_map_v2.html playtest_freebuff_b2_map_v2.html
+          cp /tmp/fb006pack/freebuff_b2_holster_v1.js freebuff_b2_holster_v1.js
+          echo '4584ab01dd9a3f45f3b8a9f9bdf61702613449b6b31f4fd4f9577b1ab5a81e65  freebuff_map_v2.js' | sha256sum -c -
+          echo '5322c4fca4d6a1b6d0b48134a9a240ffc8b4feeb5ef5dad7d832de7035215f9a  freebuff_b2_map_v2.js' | sha256sum -c -
+          echo '06829d43640eacebe85c0e37dee69444fbab10fe673231dcb100b0c1566cfa16  playtest_freebuff_b2_map_v2.html' | sha256sum -c -
+          echo 'a9be4e1b8d7e5dec45422039151d6a993292de2362d47bdbc22b95905bba9664  freebuff_b2_holster_v1.js' | sha256sum -c -
+          node --check freebuff_map_v2.js
+          node --check freebuff_b2_map_v2.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r -f --ignore-unmatch .github/fb006
+          git rm -f .github/workflows/fb006-deliver.yml
+          git add freebuff_map_v2.js freebuff_b2_map_v2.js playtest_freebuff_b2_map_v2.html freebuff_b2_holster_v1.js
+          git commit -m 'FB-006: add Rookie Agent map v2, landscape and touch fixes, isolated Pages playtest'
+          for i in 1 2 3; do git pull --rebase --autostash origin fb-006-playtest && git push origin HEAD:fb-006-playtest && break; sleep 4; done
