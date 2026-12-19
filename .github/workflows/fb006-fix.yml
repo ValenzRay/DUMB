@@ -1,0 +1,37 @@
+name: FB-006 launcher fix
+on:
+  push:
+    paths: [.github/workflows/fb006-fix.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb-006-playtest
+      - run: |
+          python3 - <<'PY'
+          import hashlib
+          p='playtest_freebuff_b2_map_v2.html'
+          s=open(p).read()
+          a=s.index("// Keep the launcher's restart control"); b=s.index("// Refresh layout after rotation")
+          block="""// Keep RESTART left of the full-screen map's CLOSE control, hide it while the map is open, and ignore taps right after the map closes so a closing tap can never restart the game.
+let mapWasOpen=false,mapClosedAt=0;const resetBtn=document.getElementById('reset');
+setInterval(()=>{try{const w=f.contentWindow;const open=!!(w&&w.FreebuffB2Map&&w.FreebuffB2Map.status().fullOpen);if(mapWasOpen&&!open)mapClosedAt=Date.now();mapWasOpen=open;resetBtn.style.visibility=open?'hidden':'';}catch(e){}},100);
+resetBtn.addEventListener('click',e=>{if(mapWasOpen||Date.now()-mapClosedAt<600){e.preventDefault();return}location.reload()});"""
+          s=s[:a]+block+"\n"+s[b:]
+          s=s.replace("right:max(6px,env(safe-area-inset-right,0px));","right:calc(max(6px,env(safe-area-inset-right,0px)) + 140px);",1)
+          s=s.replace('<button id="reset" onclick="location.reload()">','<button id="reset" type="button">',1)
+          h=hashlib.sha256(s.encode()).hexdigest(); print(h,len(s)); assert h.startswith('1afc91eca49526aa'),h
+          open(p,'w').write(s)
+          PY
+          node --check <(python3 -c "import re;print(re.findall(r'<script>(.*?)</script>',open('playtest_freebuff_b2_map_v2.html').read(),re.S)[0])")
+      - run: |
+          git config user.name Freebuff
+          git config user.email freebuff@users.noreply.github.com
+          git rm -f .github/workflows/fb006-fix.yml
+          git add playtest_freebuff_b2_map_v2.html
+          git commit -m "FB-006: move RESTART left of CLOSE MAP and ignore restart taps just after closing"
+          for i in 1 2 3; do git pull --rebase --autostash origin fb-006-playtest && git push origin HEAD:fb-006-playtest && break || sleep 3; done
