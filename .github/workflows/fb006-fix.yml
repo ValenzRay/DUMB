@@ -18,9 +18,9 @@ jobs:
           s=open(p).read()
           a=s.index("// Keep the launcher's restart control"); b=s.index("// Refresh layout after rotation")
           block="""// Keep RESTART left of the full-screen map's CLOSE control, hide it while the map is open, and ignore taps right after the map closes so a closing tap can never restart the game.
-let mapWasOpen=false,mapClosedAt=0;const resetBtn=document.getElementById('reset');
-setInterval(()=>{try{const w=f.contentWindow;const open=!!(w&&w.FreebuffB2Map&&w.FreebuffB2Map.status().fullOpen);if(mapWasOpen&&!open)mapClosedAt=Date.now();mapWasOpen=open;resetBtn.style.visibility=open?'hidden':'';}catch(e){}},100);
-resetBtn.addEventListener('click',e=>{if(mapWasOpen||Date.now()-mapClosedAt<600){e.preventDefault();return}location.reload()});"""
+          let mapWasOpen=false,mapClosedAt=0;const resetBtn=document.getElementById('reset');
+          setInterval(()=>{try{const w=f.contentWindow;const open=!!(w&&w.FreebuffB2Map&&w.FreebuffB2Map.status().fullOpen);if(mapWasOpen&&!open)mapClosedAt=Date.now();mapWasOpen=open;resetBtn.style.visibility=open?'hidden':'';}catch(e){}},100);
+          resetBtn.addEventListener('click',e=>{if(mapWasOpen||Date.now()-mapClosedAt<600){e.preventDefault();return}location.reload()});"""
           s=s[:a]+block+"\n"+s[b:]
           s=s.replace("right:max(6px,env(safe-area-inset-right,0px));","right:calc(max(6px,env(safe-area-inset-right,0px)) + 140px);",1)
           s=s.replace('<button id="reset" onclick="location.reload()">','<button id="reset" type="button">',1)
