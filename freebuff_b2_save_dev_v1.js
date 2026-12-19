@@ -19,12 +19,13 @@ const css='#fb008-dev{position:fixed;z-index:40;top:max(4px,env(safe-area-inset-
  +'#fb008-dev button{min-height:28px;padding:0 6px;background:rgba(42,38,24,.92);color:#f2d89a;border:1px solid #8d7f52;font:bold 9px monospace;letter-spacing:.03em;border-radius:2px;touch-action:manipulation;cursor:pointer}'
  +'#fb008-dev button:disabled{opacity:.45;cursor:default}'
  +'#fb008-dev button:active{background:#f2d89a;color:#241f10}'
- +'#fb008-dev #fb008-dev-status{flex:1 1 160px;min-width:120px;color:#f6e6bd;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+ +'#fb008-dev #fb008-dev-status{flex:1 1 160px;min-width:120px;color:#f6e6bd;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+ +'@media (orientation:landscape) and (max-height:460px){#fb008-dev{font-size:8px;gap:3px;left:calc(max(6px,env(safe-area-inset-left,0px)) + 126px)}#fb008-dev button{min-height:26px;padding:0 5px;font-size:8px}#fb008-dev #fb008-dev-status{min-width:96px;flex-basis:110px}}';
 const style=document.createElement('style');style.id='fb008-dev-style';style.textContent=css;document.head.append(style);
 
 const bar=document.createElement('div');
 bar.id='fb008-dev';bar.dataset.fb008Dev='true';bar.setAttribute('role','group');bar.setAttribute('aria-label','Development-only save controls');
-bar.innerHTML='<span class="tag">DEV ONLY — NOT PRODUCTION</span>'
+bar.innerHTML='<span class="tag" title="Development-only controls, not part of the production interface">DEV ONLY</span>'
  +'<button type="button" id="fb008-dev-save" title="Write a developer checkpoint now">SAVE CHECKPOINT (DEV)</button>'
  +'<button type="button" id="fb008-dev-restart" title="Restore the newest valid checkpoint">RESTART FROM CHECKPOINT (DEV)</button>'
  +'<button type="button" id="fb008-dev-clear" title="Delete the campaign save">CLEAR SAVE (DEV)</button>'
