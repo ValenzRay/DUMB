@@ -1,10 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>D.U.M.B. — FB-008 Save &amp; Checkpoint · B2</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>D.U.M.B. — FB-008 B2 Save-System Demonstration</title><style>
 html,body{height:100%;margin:0;background:#101713;color:#e5e8db;font:14px monospace;overflow:hidden;overscroll-behavior:none}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#101713}
-#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#101713;text-align:center;padding:max(52px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:auto;-webkit-overflow-scrolling:touch}
+#gate{position:fixed;inset:0;height:100dvh;z-index:10;display:grid;place-items:center;background:#101713;text-align:center;padding:max(48px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:auto;-webkit-overflow-scrolling:touch}
 #gate[hidden]{display:none}
 #gateBox{max-width:640px;width:100%;padding:16px;border:1px solid #647a65;background:#243127;line-height:1.42}
 h1{margin:0 0 8px;font-size:16px;letter-spacing:.06em;color:#d7e8d2}
+.sub{margin:0 0 8px;font-size:11px;color:#f0d79f;letter-spacing:.05em}
 #gateStatus{margin:0 0 8px;color:#c9d9c4;font-size:13px}
 .preview{font-size:11px;color:#f0d79f;margin-bottom:8px}
 #saveInfo{font-size:12px;color:#e8edd6;margin:0 0 4px}
@@ -29,9 +30,10 @@ h1{margin:0 0 8px;font-size:16px;letter-spacing:.06em;color:#d7e8d2}
 .small{font-size:11px;color:#9fb39f;margin:8px 0 0}
 .devnote{color:#f0d79f}
 @media (orientation:landscape) and (max-height:460px){
- #gate{place-items:start center;padding-top:max(52px,env(safe-area-inset-top,0px))}
+ #gate{place-items:start center;padding-top:max(48px,env(safe-area-inset-top,0px))}
  #gateBox{padding:8px 14px;line-height:1.26}
- h1{font-size:13px;margin-bottom:4px}
+ h1{font-size:13px;margin-bottom:3px}
+ .sub{margin-bottom:3px;font-size:10px}
  #gateStatus{margin-bottom:4px;font-size:11px}
  .preview{margin-bottom:4px;font-size:10px}
  #saveInfo{font-size:11px;margin-bottom:2px}
@@ -44,11 +46,19 @@ h1{margin:0 0 8px;font-size:16px;letter-spacing:.06em;color:#d7e8d2}
  #confirmText{margin:0 0 5px}
  .small{margin-top:4px;font-size:10px}
 }
+@media (orientation:landscape) and (max-height:380px){
+ #gateBox{padding:6px 12px;line-height:1.2}
+ h1{font-size:12px}
+ .small{font-size:9px}
+ .acts button{min-height:34px}
+ .opts button{min-height:36px}
+}
 </style></head><body>
 <iframe id="game" src="playtest_b2_scientist_v81_scene.html" allow="autoplay; fullscreen; accelerometer; gyroscope" title="D.U.M.B. B2 game"></iframe>
-<div id="gate"><div id="gateBox"><h1>FB-008 // GLOBAL SAVE &amp; CHECKPOINT — B2</h1><p id="gateStatus">Loading checkpoint, scientist, approved HUD and lighting…</p><div class="preview">Independent FB-008 playtest · rotate to landscape · sound on</div><div id="saveInfo"></div><div id="storageNote"></div><div class="opts"><button type="button" data-mode="rookie" class="sel">ROOKIE AGENT<small>persistent minimap + full map</small></button><button type="button" data-mode="veteran">VETERAN AGENT<small>no map, no map hints</small></button></div><div class="acts"><button id="continueGame" type="button" hidden disabled>CONTINUE GAME</button><button id="newGame" type="button" disabled>NEW GAME</button></div><div id="confirmBox" hidden><p id="confirmText"></p><div class="acts"><button id="confirmNew" type="button">CONFIRM NEW GAME — OVERWRITE</button><button id="cancelNew" type="button">CANCEL</button></div></div><p class="small">CONTINUE GAME restores the latest checkpoint with its saved difficulty. NEW GAME starts fresh with the selected difficulty and asks before replacing saved progress.</p><p class="small devnote">Development-only controls (save checkpoint, restart from checkpoint, clear save) appear in the top bar of this playtest and are not part of the production interface.</p></div></div>
+<div id="gate"><div id="gateBox"><h1>FB-008 // B2 SAVE-SYSTEM DEMONSTRATION</h1><p class="sub">B2 ARRIVAL ELEVATOR · CHECKPOINT SAVE &amp; CONTINUE · NO B1 · NO CAMPAIGN INTEGRATION</p><p id="gateStatus">Loading checkpoint, scientist, approved HUD and lighting…</p><div class="preview">Independent FB-008 playtest · B2 only · rotate phone to landscape · sound on</div><div id="saveInfo"></div><div id="storageNote"></div><div class="opts"><button type="button" data-mode="rookie" class="sel">ROOKIE AGENT<small>persistent minimap + full map</small></button><button type="button" data-mode="veteran">VETERAN AGENT<small>no map, no map hints</small></button></div><div class="acts"><button id="continueGame" type="button" hidden disabled>CONTINUE GAME</button><button id="newGame" type="button" disabled>NEW GAME</button></div><div id="confirmBox" hidden><p id="confirmText"></p><div class="acts"><button id="confirmNew" type="button">CONFIRM NEW GAME — OVERWRITE</button><button id="cancelNew" type="button">CANCEL</button></div></div><p class="small">NEW GAME starts at the B2 arrival elevator with the selected difficulty and asks before replacing saved progress. CONTINUE GAME restores the latest valid checkpoint with its saved difficulty. This page shows the B2 save system only.</p><p class="small devnote">Development-only controls (save checkpoint, restart from checkpoint, clear save) appear in the top bar of this playtest and are not part of the production interface.</p></div></div>
 <script src="freebuff_save_engine_v1.js"></script>
 <script src="freebuff_b2_save_gate_v1.js"></script>
+<script src="freebuff_fb008_viewport_v1.js"></script>
 <!-- FB-008 demonstration only: development controls, isolated from the gate script. -->
 <script>window.FREEBUFF_FB008_DEV=true;</script>
 <script src="freebuff_b2_save_dev_v1.js"></script>
