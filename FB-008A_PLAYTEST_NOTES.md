@@ -21,7 +21,7 @@ a campaign.
 - Development-only controls sit in the top bar and are not the production
   interface.
 
-## Files added on this branch
+## Files added on the `fb-008-playtest` branch
 
 - `freebuff_save_engine_v1.js` — save engine (`DUMB-SAVE` v1).
 - `freebuff_map_save_v1.js` — map state extension for `freebuff_map_v3.js`.
@@ -47,6 +47,41 @@ a campaign.
   still makes one best-effort `screen.orientation.lock('landscape')` call on
   the first game gesture; it is guarded and is not required. iPhone Safari
   ignores it.
+
+## Deployment
+
+- Branch: `fb-008-playtest` (created from `fb-007-playtest` tip
+  `7bfbcb222c3a88678fdd0418f9ee494766e4b3f0`).
+- Deployment commit: `088cd12198f048602b445ec0bc2d71fe4e4fd191`.
+- GitHub Pages source: branch `fb-008-playtest`, path `/`, legacy build, HTTPS.
+- Pages build `1483417395`: status `built`.
+- Public URL: https://valenzray.github.io/DUMB/playtest_freebuff_b2_save_v1.html
+  (HTTP 200 over HTTPS, no sign-in).
+
+## Verified on the public URL (cloud Chromium, mobile metrics, touch emulation)
+
+- New Game starts at the B2 arrival elevator with a fresh Rookie state and the
+  `b2-entry` save; overwrite confirm shows, Cancel keeps the save, Confirm
+  replaces it.
+- 844×390 landscape: frame and child viewport 844×390, `#rotate` hidden, HUD
+  316–390, move/look sticks inside the screen, minimap 128 px at (10,30), dev
+  bar one row. Touch move, look and USE work; walk-over pistol pickup worked;
+  the auto `b2-checkpoint-room` save was written; dev SAVE wrote
+  `b2-dev-manual`; the full map opened by minimap tap and closed by
+  `✕ CLOSE MAP`.
+- Reload + Continue restored `b2-dev-manual` and `b2-checkpoint-room` with
+  exact pose, health, weapons and patient state, no new save and no difficulty
+  reselect.
+- Rotation without reload (844×390 to 390×844 and back) refits the frame,
+  child viewport, HUD, sticks and minimap; the prompt shows in portrait and
+  hides in landscape; the full map opened and closed in portrait.
+- 667×375: gate, confirm box and dev bar fit; minimap 112 px at (10,30).
+- Approved playtest URLs (`playtest_freebuff_b2_map_v3.html`,
+  `playtest_freebuff_b2_map_v2.html`, `playtest_freebuff_b2_flicker_v1.html`,
+  `playtest_freebuff_b1_sign_v1.html`) return 200 with FB-007 hashes.
+- Not tested: physical iPhone/Safari. A full 5-hit combat kill and the
+  scientist briefing were verified in FB-008 on the same gameplay files and
+  were not repeated on the Pages build.
 
 ## Rollback
 
