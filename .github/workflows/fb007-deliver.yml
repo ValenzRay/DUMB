@@ -1,0 +1,45 @@
+name: FB-007 deliver playtest files (temporary)
+on:
+  push:
+    paths:
+      - '.github/workflows/fb007-deliver.yml'
+permissions:
+  contents: write
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb-007-playtest
+      - name: Build FB-007 v3 files on the isolated candidate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/fb007 && mkdir -p /tmp/fb007/src
+          for f in .github/fb007/patch*.txt; do grep -v '^#' "$f"; done | tr -d '\n' | base64 -d | xz -d > /tmp/fb007/all.patch
+          curl -fsSL https://raw.githubusercontent.com/ValenzRay/DUMB/fb-006-playtest/freebuff_map_v2.js -o /tmp/fb007/src/freebuff_map_v2.js
+          curl -fsSL https://raw.githubusercontent.com/ValenzRay/DUMB/fb-006-playtest/freebuff_b2_map_v2.js -o /tmp/fb007/src/freebuff_b2_map_v2.js
+          curl -fsSL https://raw.githubusercontent.com/ValenzRay/DUMB/fb-006-playtest/playtest_freebuff_b2_map_v2.html -o /tmp/fb007/src/playtest_freebuff_b2_map_v2.html
+          cd /tmp/fb007/src
+          patch -p1 --batch --no-backup-if-mismatch < /tmp/fb007/all.patch
+          echo 'a87e767f0e79444818fa6d443cc3f3c555a5d83966cdb1c3af26b1019102430e  freebuff_map_v2.js' | sha256sum -c -
+          echo 'fd8e83b87f7cecc8d949b3d5ad9c3a14a6ee9d77e4bc0de89e0b614a058cf820  freebuff_b2_map_v2.js' | sha256sum -c -
+          echo '73d557dd8476ee6bcb77d7469be069ee488b4e5c29c44b7512d2b587ea396cf8  playtest_freebuff_b2_map_v2.html' | sha256sum -c -
+          mv freebuff_map_v2.js freebuff_map_v3.js
+          mv freebuff_b2_map_v2.js freebuff_b2_map_v3.js
+          mv playtest_freebuff_b2_map_v2.html playtest_freebuff_b2_map_v3.html
+          cd "$GITHUB_WORKSPACE"
+          cp /tmp/fb007/src/freebuff_map_v3.js freebuff_map_v3.js
+          cp /tmp/fb007/src/freebuff_b2_map_v3.js freebuff_b2_map_v3.js
+          cp /tmp/fb007/src/playtest_freebuff_b2_map_v3.html playtest_freebuff_b2_map_v3.html
+          node --check freebuff_map_v3.js
+          node --check freebuff_b2_map_v3.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r -f --ignore-unmatch .github/fb007
+          git rm -f .github/workflows/fb007-deliver.yml
+          git add freebuff_map_v3.js freebuff_b2_map_v3.js playtest_freebuff_b2_map_v3.html
+          git commit -m 'FB-007: add Rookie map v3 corridor cross-section discovery, isolated Pages playtest'
+          for i in 1 2 3; do git pull --rebase --autostash origin fb-007-playtest && git push origin HEAD:fb-007-playtest && break; sleep 4; done
