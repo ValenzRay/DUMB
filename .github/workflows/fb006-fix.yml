@@ -27,7 +27,8 @@ jobs:
           h=hashlib.sha256(s.encode()).hexdigest(); print(h,len(s)); assert h.startswith('1afc91eca49526aa'),h
           open(p,'w').write(s)
           PY
-          node --check <(python3 -c "import re;print(re.findall(r'<script>(.*?)</script>',open('playtest_freebuff_b2_map_v2.html').read(),re.S)[0])")
+          python3 -c "import re;open('/tmp/l.js','w').write(re.findall(r'<script>(.*?)</script>',open('playtest_freebuff_b2_map_v2.html').read(),re.S)[0])"
+          node --check /tmp/l.js
       - run: |
           git config user.name Freebuff
           git config user.email freebuff@users.noreply.github.com
