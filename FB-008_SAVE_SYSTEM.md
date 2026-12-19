@@ -14,7 +14,7 @@ change (the map engine is reused as-is through a small save extension).
 | File | Role |
 | --- | --- |
 | `freebuff_save_engine_v1.js` | Sublevel-independent engine (`window.FreebuffSave`). Only this file knows the storage document. |
-| `freebuff_map_save_v1.js` | Map save extension for `freebuff_map_v3.js` (`window.FreebuffMapSave`): `exportState()` / `importState()` added on top of the approved map engine. |
+| `freebuff_map_save_v1.js` | Map save extension for `freebuff_map_v3.js`: wraps `FreebuffMap.createEngine` so every engine gets `exportState()` / `importState()`; reports `FreebuffMap.saveExtension === 1`. |
 | `frank_hud_v81_checkpoint_bridge_v2.js` | Loads the approved `frank_hud_v81_checkpoint_bridge.js` unchanged and adds `window.FrankHUDB2State{capture(), restore(state)}` inside the same closure (health, ammo, reserve, weapon, patient hits, dead patient, HUD hooks). |
 | `freebuff_b2_save_v1.js` | B2 floor adapter (`window.FreebuffB2Save`): capture / restore B2 state, auto events, developer events, hooks. |
 | `freebuff_b2_save_gate_v1.js` | Gate logic (`window.FreebuffB2SaveGate`): prepare the approved scene, New Game, Continue, save / restore wiring. Separate from dev controls. |
@@ -108,10 +108,12 @@ Failure reasons: `no-save`, `corrupt-json`, `not-an-object`, `unknown-schema`,
 `no-valid-checkpoint`, `dead-state`, `invalid-state`, `storage-write-failed`,
 `migration-failed`.
 
-## Map extension (`FreebuffMapSave`)
+## Map extension (`freebuff_map_save_v1.js`)
 
-`install(engine, mapCfg, floorId)` → `{exportState(), importState(saved), restoreInto(engine, saved)}`.
-`exportState()` returns the `map` field above. `importState` validates
+Load order: `freebuff_map_v3.js` → `freebuff_map_save_v1.js` → `freebuff_b2_map_v3.js`.
+The extension wraps `FreebuffMap.createEngine(cfg)`; no extra global is defined.
+Every engine gets `engine.exportState()` and `engine.importState(snapshot)` →
+`{ok, restored, warnings, reason?}`. `exportState()` returns the `map` field above. `importState` validates
 `floorId`, `width`, `height`, region ids, cell keys and bounds; it rejects
 unknown regions/cells instead of inventing them, then re-reveals rooms with
 `engine.reveal(...)` and restores the explored fill/stroke sets, discovered
@@ -212,9 +214,9 @@ trigger (`b2-dev-manual`, "Developer checkpoint").
    id `"B3"` etc., keep stable ids for entities, items, doors, objectives.
    Capture plain values only; snapshot doors as `id/kind/open/amount/target`
    and enemies as `id/defeated/hp/...`.
-4. If the floor uses the shared map: call `FreebuffMapSave.exportState()` in
-   capture and `importState(saved)` in restore (Rookie only). Veteran gets
-   `map: null` and no map files.
+4. If the floor uses the shared map: call `engine.exportState()` in
+   capture and `engine.importState(saved)` in restore (Rookie only). Veteran
+   gets `map: null` and no map files.
 5. Register the floor's auto events in `AUTO_EVENTS` (developer-defined points
    only) and call `saveCheckpoint(id,label)` when the state is gameplay-safe.
    The engine already rejects a dead state.
