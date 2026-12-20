@@ -335,6 +335,7 @@ host.settings.subscribe(function(){if(open)refreshSettingsUi();});
 
 // ---- input isolation --------------------------------------------------------
 var CAPTURE_EVENTS=['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','mousedown','mouseup','click','dblclick','contextmenu','wheel','dragstart','keydown','keyup'];
+var SCROLL_EVENTS=['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointerup','pointercancel','wheel'];
 function eventTarget(e){
   if((e.type==='touchstart'||e.type==='touchend'||e.type==='touchmove')&&e.changedTouches&&e.changedTouches[0]){
     var t=e.changedTouches[0];var el=doc.elementFromPoint(t.clientX,t.clientY);if(el)return el;
@@ -362,7 +363,6 @@ function onCapture(e){
     // open and the audio resume guard stops unlock listeners resuming audio.
     return;
   }
-  if((e.type==='touchmove'||e.type==='pointermove'||e.type==='wheel')&&inside&&isScrollTarget(t))return;
   if(inside){
     var el=t.closest?t.closest('[data-fbagent-action]'):null;
     if((e.type==='pointerdown'||e.type==='touchstart'||e.type==='click')&&el){
@@ -379,6 +379,13 @@ function onCapture(e){
       handleAction(el);
       return;
     }
+    if(isScrollTarget(t)&&SCROLL_EVENTS.indexOf(e.type)>=0){
+      // Settings list scroll: keep native touch / wheel scrolling alive, but
+      // stop the event before gameplay-level listeners can see it.
+      if(e.cancelable&&e.type==='wheel')e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     block(e);return;
   }
   // Event outside the interface: never reaches gameplay controls.
@@ -393,7 +400,7 @@ function status(){
     hasMap:hasMap,sublevel:sublevel,sig:sigEl.textContent,role:host.role,
     restartDisabled:restartBtn.disabled,
     tabs:Array.prototype.slice.call(root.querySelectorAll('.fbagent-tab')).map(function(b){return {view:b.dataset.view,active:b.dataset.active==='true'};}),
-    mapViewPresent:!!mapViewEl,mapSettingsPresent:sizeBtns.length>0||!!hideMinimapBtn,
+    mapViewPresent:!!(mapViewEl&&mapViewEl.isConnected),mapSettingsPresent:sizeBtns.some(function(b){return b.isConnected;})||!!(hideMinimapBtn&&hideMinimapBtn.isConnected),
     bounds:(function(){var r=root.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})()
   };
 }
