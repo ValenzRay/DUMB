@@ -14,7 +14,7 @@ The approved B2 pistol logic was still running. A touch produced a valid shot, g
 - The approved weapon bridge (`frank_hud_v81_checkpoint_bridge.js`) stamps `shotAt` and `releaseAt` with `performance.now()`, so those timestamps use the paused gameplay clock.
 - The approved V8 HUD (`frank_hud_v81_shared.js`, `frank_hud_v81_b2.js`) is driven by raw `requestAnimationFrame` timestamps. It decides that a fire action is active when `now - shotAt < 290`, draws the muzzle flash when `0 <= now - shotAt < 65`, and animates reload from `releaseAt` against the same raw `now`.
 - Before any pause both clocks are equal, so firing and reload presentation work. After a B2 Agent Interface pause of at least 290 ms, the raw rAF timestamp is ahead of the paused timestamps by the paused duration. New shots are immediately treated as expired (no recoil, no muzzle flash) and new reload actions expire before drawing. Gunfire audio, enemy damage and ammunition accounting use the paused clock and keep working, which matches Ray's physical playtest report.
-- Reloading itself was also affected in presentation: the relay action was discarded by the HUD clock test, and the reload animation did not play. The same mismatch also affects reload event timing when the HUD's raw callback timestamp is ahead.
+- Reloading itself was also affected in presentation: the reload action was discarded by the HUD clock test, and the reload animation did not play. The same mismatch also affects reload event timing when the HUD's raw callback timestamp is ahead.
 
 Reproduced on the public FB-011B v3 build with `test-tools/probe011c_pause_diag.js`: after one 1.64 s Agent Interface pause, pre-fix fire and reload canvas hashes stayed at the armed idle hash (`1960288870`) while ammo accounting still changed. With the correction, the same probe changes the firing canvas and the reload frames and completes the reload.
 
@@ -22,26 +22,26 @@ This is a targeted clock-alignment correction. No Beretta art, animation atlas, 
 
 ## 2. Original approved weapon implementation sources
 
-- B2 scene: `dumb-src/playtest_b2_scientist_v81_scene.html`
-- Approved pistol/ammo/reload/pickup bridge: `dumb-src/frank_hud_v81_checkpoint_bridge.js` (`shoot`, `reload`, `beginReload`, `finishReload`, `requestAction`, pickup `acquire`, patient encounter).
-- Approved V8 HUD renderer: `dumb-src/frank_hud_v81_shared.js` (armed atlas, recoil, flash, reload sample), `dumb-src/frank_hud_v81_b2.js` (B2 bindings), approved `frank_hud_v5_armed_atlas.json` / `frank_hud_v7_pose_atlas.json` and existing Beretta two-hand art.
-- Approved FB-009 Agent controls: `dumb-src/freebuff_agent_pause_v1.js`, `dumb-src/freebuff_b2_agent_v1.js`, `dumb-src/freebuff_objective_hud_v1.js`, `dumb-src/freebuff_b2_agent_v2.js`, `dumb-src/freebuff_agent_interface_v2.js`.
-- Approved B1 clock-alignment pattern: `dumb-src/freebuff_b1_agent_v2.js` (`alignRafClock`).
-- FB-011B campaign baseline: `dumb-src/freebuff_campaign_page_v3.js`, `dumb-src/playtest_freebuff_campaign_v3.html`, `freebuff_campaign_b2_entry_v2.js`, B1/B2 objective and save adapters. These remain unchanged.
+- B2 scene: `playtest_b2_scientist_v81_scene.html`
+- Approved pistol/ammo/reload/pickup bridge: `frank_hud_v81_checkpoint_bridge.js` (`shoot`, `reload`, `beginReload`, `finishReload`, `requestAction`, pickup `acquire`, patient encounter).
+- Approved V8 HUD renderer: `frank_hud_v81_shared.js` (armed atlas, recoil, flash, reload sample), `frank_hud_v81_b2.js` (B2 bindings), approved `frank_hud_v5_armed_atlas.json` / `frank_hud_v7_pose_atlas.json` and existing Beretta two-hand art.
+- Approved FB-009 Agent controls: `freebuff_agent_pause_v1.js`, `freebuff_b2_agent_v1.js`, `freebuff_objective_hud_v1.js`, `freebuff_b2_agent_v2.js`, `freebuff_agent_interface_v2.js`.
+- Approved B1 clock-alignment pattern: `freebuff_b1_agent_v2.js` (`alignRafClock`).
+- FB-011B campaign baseline: `freebuff_campaign_page_v3.js`, `playtest_freebuff_campaign_v3.html`, `freebuff_campaign_b2_entry_v2.js`, B1/B2 objective and save adapters. These remain unchanged.
 
 ## 3. Exact corrections implemented
 
-### New `dumb-src/freebuff_b2_agent_clock_v1.js`
+### New `freebuff_b2_agent_clock_v1.js`
 - Loaded inside the B2 gameplay window after `freebuff_b2_agent_v1.js` has created the approved FB-009 pause controller.
 - Wraps the current `window.requestAnimationFrame` once (idempotence flag `__fb011cB2Clock`) so every gameplay/HUD rAF callback receives `pause.clock()` instead of the raw browser timestamp. The pause controller's own queued-frame gate remains in the chain; pause still stops gameplay and no gameplay timer advances while paused.
 - Exposes `window.FreebuffB2AgentClock` with `version: 1`, `aligned`, `wrapperInstalled`, `gameplayNow()`, `realNow()`, `status()`. It does not alter weapon state, listeners, audio, damage, ammo or reload code.
 
-### New `dumb-src/freebuff_campaign_page_v4.js`
+### New `freebuff_campaign_page_v4.js`
 - Loaded immediately after the unchanged approved `freebuff_campaign_page_v3.js`.
 - On B2 stage-iframe load, waits until the approved `FreebuffAgentHost.pause` exists, then injects `freebuff_b2_agent_clock_v1.js` into that B2 window and waits for `aligned === true`. The same injection runs again for a fresh B2 iframe created by Continue or a new campaign.
 - Keeps all approved FB-011B transition, readiness, checkpoint, objective, pause, Rookie/Veteran and settings behavior from page v3. Sets `FreebuffCampaignPage.version = 4` and exposes `FreebuffCampaignPageV4.status()`.
 
-### New `dumb-src/playtest_freebuff_campaign_v4.html`
+### New `playtest_freebuff_campaign_v4.html`
 - Direct copy of the approved v3 page shell with FB-011C title/subtitle and the v4 script tags (`freebuff_campaign_page_v3.js`, then `freebuff_campaign_page_v4.js`).
 - Direct public URL: `https://valenzray.github.io/DUMB/playtest_freebuff_campaign_v4.html`.
 
@@ -59,8 +59,8 @@ This is a targeted clock-alignment correction. No Beretta art, animation atlas, 
 ## 5. Commit SHAs and deployment
 
 - FB-011B baseline: `fb-011b-playtest` tip `8436da64f3ed489c8f6f09b9d4984ed9adf08b64`; previous Pages build `1486374512`.
-- FB-011C runtime/deployment commit on `fb-011c-playtest`: `dff606ce2aa330008b12541e0085be4877231456` (three additive files above; documentation commit follows on the same branch).
-- FB-011C development code commit on `freebuff-development`: `ec0b5ef119484261a2c1b3e9403b2dcc709abfbd` (documentation commit follows on the same branch).
+- FB-011C runtime/deployment commit on `fb-011c-playtest`: `b58d355b1665a02f97194404d84b39faf9bcb4d6` (three additive root files above; documentation/SHA-update commit follows on the same branch).
+- FB-011C development code commit on `freebuff-development`: `731ece3097b965ad2b933edc2a031ba3532640c5` (documentation/SHA-update commit follows on the same branch).
 - GitHub Pages was temporarily switched to source `fb-011c-playtest`, folder `/`. The actual Pages build commit/status and public probes are verified for delivery; rollback is in section 9.
 
 ## 6. Acceptance-test results (1–53)
