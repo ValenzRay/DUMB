@@ -70,6 +70,7 @@ var CSS=[
 '#fbagent .fbagent-mapbottom{flex:none;display:flex;align-items:center;padding:6px max(12px,env(safe-area-inset-right,0px)) max(7px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-top:1px solid rgba(137,180,139,.28);background:rgba(4,10,7,.55)}',
 '#fbagent .fbagent-maplegend{display:flex;flex:1;min-width:0}',
 '#fbagent .fbagent-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}',
+'#fbagent [data-fbagent-scroll="true"] *{touch-action:pan-y!important}',
 '#fbagent .fbagent-sec{margin:0 0 8px;padding:7px 9px;border:1px solid rgba(137,180,139,.24);border-radius:2px;background:rgba(8,20,13,.55)}',
 '#fbagent .fbagent-sec h3{margin:0 0 6px;font:bold 10px/1 monospace;letter-spacing:.14em;color:#9dff8a}',
 '#fbagent .fbagent-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:4px 18px}',
@@ -382,7 +383,8 @@ function onCapture(e){
     if(isScrollTarget(t)&&SCROLL_EVENTS.indexOf(e.type)>=0){
       // Settings list scroll: keep native touch / wheel scrolling alive, but
       // stop the event before gameplay-level listeners can see it.
-      if(e.cancelable&&e.type==='wheel')e.preventDefault();
+      if(e.type==='wheel'){if(e.cancelable)e.preventDefault();e.stopPropagation();return;}
+      // touch: do not stop propagation so the browser keeps native momentum scroll
       e.stopPropagation();
       return;
     }
