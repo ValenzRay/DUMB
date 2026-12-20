@@ -122,22 +122,23 @@ function createMixer(win){
   try{origConnect=win.AudioNode.prototype.connect;}catch(e){}
   if(typeof origConnect!=='function')return null;
 
+  function wrapKey(key){
+    var Orig=win[key];
+    if(typeof Orig!=='function')return;
+    OrigAC=Orig;ACKey=key;
+    var Wrapped=function(){
+      var ctx=Reflect.construct(Orig,arguments,Orig);
+      try{register(ctx,hint||'sfx');}catch(e){}
+      return ctx;
+    };
+    Wrapped.prototype=Orig.prototype;
+    try{Object.setPrototypeOf(Wrapped,Orig);}catch(e){}
+    try{win[key]=Wrapped;}catch(e){}
+  }
   function installConstructors(){
     if(wrapped)return;
-    for(var i=0;i<2;i++){
-      var key=i?'webkitAudioContext':'AudioContext';
-      var Orig=win[key];
-      if(typeof Orig!=='function')continue;
-      OrigAC=Orig;ACKey=key;
-      var Wrapped=function(){
-        var ctx=Reflect.construct(Orig,arguments,Orig);
-        try{register(ctx,hint||'sfx');}catch(e){}
-        return ctx;
-      };
-      Wrapped.prototype=Orig.prototype;
-      try{Object.setPrototypeOf(Wrapped,Orig);}catch(e){}
-      try{win[key]=Wrapped;}catch(e){}
-    }
+    wrapKey('AudioContext');
+    wrapKey('webkitAudioContext');
     wrapped=true;
   }
   function installConnect(){
