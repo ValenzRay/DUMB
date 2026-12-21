@@ -25,7 +25,7 @@ jobs:
           mapping = {}
           for p in sorted(glob.glob('fb015_parts/*')):
               base = os.path.basename(p)
-              m = re.match(r'^([a-z]+)\.(\d+)$', base)
+              m = re.match(r'^([a-z]+)\.(\d+[a-z]*)$', base)
               if not m:
                   print('skip', base)
                   continue
@@ -43,7 +43,7 @@ jobs:
               data = b''.join(open(p, 'rb').read() for p in parts)
               with open(targets[name], 'wb') as f:
                   f.write(data)
-              print(name, '->', targets[name], len(data), 'bytes')
+              print(name, '->', targets[name], len(data), 'bytes', parts)
           PY
           git config user.name "fb015-assembler"
           git config user.email "actions@users.noreply.github.com"
