@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>D.U.M.B. · B2 Medical Intake / Sarah V1</title>
+<style>
+body{margin:0;background:#101916;color:#dae7d7;font:15px system-ui}
+iframe,#loading{position:fixed;inset:0;width:100%;height:100%;border:0}
+#loading{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 15%,#243931,#091210 80%)}
+#loading[hidden]{display:none}section{width:min(78vw,390px)}b{color:#bedeaf;letter-spacing:.17em;font:600 13px monospace}
+h1{font-size:28px;letter-spacing:-.03em;margin:8px 0 16px}progress{width:100%;accent-color:#bedeaf;height:8px}p{color:#adbcaf;font-size:14px}
+button{border:0;border-radius:6px;background:#bedeaf;padding:10px 20px}
+</style></head><body>
+<iframe id="game" title="Medical Intake" allow="autoplay; fullscreen"></iframe>
+<div id="loading"><section><b>D.U.M.B. &nbsp;/&nbsp; B2 &nbsp; + &nbsp; Sarah V1</b><h1>Medical Intake</h1>
+<progress id="meter" max="19" value="1"></progress><p id="message">Preparing the medical wing…</p>
+<button hidden id="retry" onclick="location.reload()">Try again</button></section></div>
+<script>
+const frame=document.getElementById('game'),meter=document.getElementById('meter'),msg=document.getElementById('message')
+async function prepare(){
+ try{
+  const w=frame.contentWindow,d=frame.contentDocument
+  const paths=['frank_mh2a_data.js','patient_mesh_d0452.js','patient_rig_d0453.js','b2_patient_variants_v1.js','patient_combat_voices_c4a_v2.js','beretta_two_hand_art_v2.js','combat_feedback_v1.js','b2_reanimation_voice_v1.js','b2_patient_approved_geometry_v81.js','b2_military_security_v1_data.js','nurse_v4_mesh.js','nurse_v4_motion.js','b2_sarah_checkpoint.js','frank_hud_v81_shared.js','frank_hud_v82_b2.js','freebuff_b2_flicker_v1.js']
+  for(const path of paths){
+   const hint=d.createElement('link');hint.rel='preload';hint.as='script';hint.href=path;d.head.append(hint)
+  }
+  for(const path of paths){
+   await new Promise((ok,no)=>{const s=d.createElement('script');s.src=path;s.onload=ok;s.onerror=()=>no(Error('Could not load '+path));d.body.append(s)})
+   if(path==='b2_military_security_v1_data.js')await w.B2MilitarySecurityReady
+   if(path==='frank_hud_v82_b2.js')await w.FRANK_HUD_V8_READY
+   meter.value++
+   if(meter.value===9)msg.textContent='Preparing the checkpoint and Frank’s HUD…'
+  }
+  if(!w.installB2V5||!w.FRANK_HUD_V8_READY)throw Error('Checkpoint failed to initialize')
+  msg.textContent='Loading Sarah, dialogue and patient animations…'
+  await new Promise((ok,no)=>{
+   w.v5done=ok;w.v5error=no
+   const s=d.createElement('script')
+   s.textContent="import('./b2_sarah_field.js').then(m=>window.installB2V5(m.boot)).then(window.v5done,window.v5error)"
+   d.body.append(s)
+  })
+  meter.value=19;document.getElementById('loading').hidden=true;frame.focus()
+ }catch(e){msg.textContent='Unable to start B2. '+e.message;document.getElementById('retry').hidden=false;console.error(e)}
+}
+frame.addEventListener('load',prepare,{once:true})
+frame.src='playtest_b2_security_v1_scene.html'
+</script></body></html>

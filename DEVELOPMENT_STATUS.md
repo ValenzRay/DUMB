@@ -1,5 +1,10 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-20. Owner: Ray. Compact handoff; full prior history remains in Git.
+
+## B2 NPC integration V1 — Sarah, awaiting Ray's iPhone review
+- Standalone playtest_b2_sarah_v1.html on fb-012-studio. Keep b2_sarah*.js and launcher in future Pages deployments. Uses existing V5 field assets, V4 nurse motion, individually timed Sarah and Frank clips. No change to earlier launchers or recording studio.
+- Closet live route, cleared route (four roamers removed), central hall, observer and elevator starts. Full population target 9 including checkpoint, 4 roamers, 3 isolated ward patients and 08. Sarah is invulnerable, waits for Frank, breaks off for danger and resumes. She unlocks Medical Storage but leaves it closed, walks away before Frank's aside and returns to refuge.
+- Local Node simulation and software raster checks. Real audio playback, touch and performance need device review. Later integrate into campaign with saves, objectives and other encounters.
 
 ## Locked narrative and B3 encounter direction — 2026-12-18
 Ray explicitly requested durable preservation. Design only, not implemented. Supersedes earlier health-threshold memory proposal.
