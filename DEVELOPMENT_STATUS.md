@@ -1,6 +1,10 @@
 # D.U.M.B. — development checkpoint
 Updated 2026-12-21. Owner: Ray. Compact handoff; full prior history remains in Git.
 
+## B2 Boss V2 — rig and locomotion, 2026-12-21
+- V1 appearance, landing, rise and bracelet reveal approved. V2 review pending Ray at https://bean-boy-b2-hybrid-v2.abuzzhydrangea33.chatgpt.site. Under b2_hybrid_v1/motion/dist, rig.glb contains the 20-joint skin, locomotion.js drives idle, walk, pursuit, pivot and gaze in place. Lineup uses a full 3D posed Frank V5.3 and Hale. From b2_hybrid_v1 use python rig.py to rebuild the rig, then cd motion and run node test.mjs.
+- Next V3 requires separate landing-to-reveal choreography, roar and attacks. No elevator or campaign changes this pass.
+
 ## B2 Boss V1 — cargo elevator hybrid, 2026-12-21
 - Private review https://bean-boy-b2-hybrid-v1.abuzzhydrangea33.chatgpt.site · b2_hybrid_v1/boss/dist/index.html · pending Ray's approval. V1 is a model and three separate static pose meshes only. Standing height 3.20 m, approximately 10 ft 6 in. Hale-derived head, new asymmetric anatomy, tattered gown at waist. Human arm with ID bracelet retained and occluded in front projection through landing and rising, visible upright. No cutscene, rig or combat yet. Use this as the visual target and preserve the delayed reveal from Frank's viewpoint when animating.
 - Planned intro: British scientist begins “Now, as I was saying…” as platform descends. Hybrid lands on him braced on its giant arm, rises, reveals the ordinary arm and bracelet, then roars. Frank says “Shit” on return of control. Key card belongs to the scientist. 
