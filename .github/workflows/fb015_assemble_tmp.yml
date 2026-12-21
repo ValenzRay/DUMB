@@ -19,12 +19,17 @@ jobs:
         if: hashFiles('fb015_parts/READY') != ''
         run: |
           set -euo pipefail
+          ls -la fb015_parts
           python3 - <<'PY'
-          import glob, os
+          import glob, os, re
           mapping = {}
-          for p in sorted(glob.glob('fb015_parts/*.part*')):
-              name = os.path.basename(p).split('.')[0]
-              mapping.setdefault(name, []).append(p)
+          for p in sorted(glob.glob('fb015_parts/*')):
+              base = os.path.basename(p)
+              m = re.match(r'^([a-z]+)\.(\d+)$', base)
+              if not m:
+                  print('skip', base)
+                  continue
+              mapping.setdefault(m.group(1), []).append(p)
           targets = {
               'manager': 'freebuff_audio_manager_v1.js',
               'acoustic': 'freebuff_fb015_acoustic_test_v1.js',
