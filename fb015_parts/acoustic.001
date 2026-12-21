@@ -1,0 +1,216 @@
+/* FB-015 developer acoustic test mode v1 (runs INSIDE the B1 gameplay window).
+ * Loaded ONLY by the FB-015 campaign page extension when the playtest URL asks
+ * for acoustic test mode (?fb015=acoustic). Never loaded in normal gameplay.
+ *
+ * Uses the real B1 map, hinged doors, player pose and FB-015 audio manager.
+ * Diagnostic sounds are generated procedurally in this file and are clearly
+ * identified as diagnostic assets (owner 'FB015-DIAG', metadata.diagnostic).
+ * No approved recording, enemy, NPC or level asset is added or changed.
+ *
+ * Public: window.FreebuffFB015Acoustic
+ *   enable(), disable(), status(), results(), inspect(id),
+ *   demoStationary(), demoMover(), demoDistance(), demoLeftRight(),
+ *   demoDoor(action), demoWall(), demoMulti(count), demoDialogue(duck),
+ *   demoCancelDialogue(), demoPause(), demoResume(), demoCleanup(),
+ *   selfTest() -> Promise<{passed, failed, results}>
+ */
+(function(win){
+'use strict';
+var doc=win.document;
+if(win.FreebuffFB015Acoustic&&win.FreebuffFB015Acoustic.version>=1)return;
+var OWNER='FB015-DIAG';
+var ST={version:1,enabled:false,moverTimer:null,moverPath:[],moverSeg:0,moverT:0,moverDir:1,diagDoor:null,diagDoorSaved:null,panel:null,readout:null,resultsEl:null,lastAction:'Ready.',savedPose:null,savedLimits:null,savedVolumes:null,lastResults:null,selfTestRunning:false};
+var MGR=null;
+function mgr(){if(MGR)return MGR;try{MGR=win.FreebuffAudioManager&&win.FreebuffAudioManager.getInstance?win.FreebuffAudioManager.getInstance(win):null;}catch(e){}return MGR;}
+function MPU(){try{return (typeof M==='number'&&isFinite(M))?M:2.8;}catch(e){return 2.8;}}
+function hasWorld(){try{return typeof tileAt==='function'&&typeof player==='object'&&player;}catch(e){return false;}}
+function sleep(ms){return new Promise(function(r){win.setTimeout(r,ms);});}
+function nowMs(){try{return win.performance.now();}catch(e){return Date.now();}}
+function log(msg){ST.lastAction=String(msg);try{console.log('[FB-015 acoustic] '+msg);}catch(e){}updateReadout();}
+
+// ---- clearly-labelled diagnostic buffers -----------------------------------
+function makeDiagBuffers(){
+  var m=mgr();if(!m)return null;
+  var out={};
+  out.loop=m.createProceduralAsset('fb015-diag:loop',function(c){
+    var sr=24000,dur=4,n=sr*dur,b=c.createBuffer(1,n,sr),a=b.getChannelData(0);
+    for(var i=0;i<n;i++){
+      var t=i/sr;
+      var trem=0.78+0.22*Math.sin(2*Math.PI*0.5*t);
+      a[i]=0.30*trem*(Math.sin(2*Math.PI*220*t)+0.5*Math.sin(2*Math.PI*330*t)+0.25*Math.sin(2*Math.PI*440*t));
+    }
+    return b;
+  },{owner:OWNER});
+  out.mover=m.createProceduralAsset('fb015-diag:mover',function(c){
+    var sr=24000,dur=3,n=sr*dur,b=c.createBuffer(1,n,sr),a=b.getChannelData(0);
+    for(var p=0;p<3;p++){
+      var at=(p*1.0)*sr;
+      for(var j=0;j<sr*0.42&&at+j<n;j++){
+        var t=j/sr,env=Math.min(1,t*140)*Math.exp(-t*7);
+        a[at+j]+=env*(0.34*Math.sin(2*Math.PI*660*t)+0.12*Math.sin(2*Math.PI*1320*t));
+      }
+    }
+    return b;
+  },{owner:OWNER});
+  out.voice=m.createProceduralAsset('fb015-diag:dialogue',function(c){
+    var sr=24000,dur=2.4,n=sr*dur,b=c.createBuffer(1,n,sr),a=b.getChannelData(0);
+    for(var i=0;i<n;i++){
+      var t=i/sr;
+      var seg=Math.floor(t*2.5)%4;
+      var f=[330,392,440,294][seg];
+      var env=Math.min(1,t*8,(dur-t)*8)*(0.55+0.45*Math.sin(2*Math.PI*5*t)*0.3+0.2*Math.sin(2*Math.PI*2*t));
+      var gate=(t%0.4)<0.3?1:0.15;
+      a[i]=0.20*env*gate*(Math.sin(2*Math.PI*f*t)+0.35*Math.sin(2*Math.PI*f*2*t)+0.15*Math.sin(2*Math.PI*f*3*t));
+    }
+    return b;
+  },{owner:OWNER});
+  out.groan=m.createProceduralAsset('fb015-diag:incidental',function(c){
+    var sr=24000,dur=0.7,n=sr*dur,b=c.createBuffer(1,n,sr),a=b.getChannelData(0);var seed=12345,low=0;
+    for(var i=0;i<n;i++){var t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)>>>0;var w=seed/4294967296*2-1;low+=0.08*(w-low);
+      var env=Math.min(1,t*30)*Math.exp(-t*3.2);a[i]=env*(0.22*low*6+0.16*Math.sin(2*Math.PI*(120-40*t)*t));}
+    return b;
+  },{owner:OWNER});
+  out.ping=m.createProceduralAsset('fb015-diag:ping',function(c){
+    var sr=24000,n=Math.floor(sr*0.18),b=c.createBuffer(1,n,sr),a=b.getChannelData(0);
+    for(var i=0;i<n;i++){var t=i/sr;a[i]=Math.min(1,t*600)*Math.exp(-t*40)*0.3*Math.sin(2*Math.PI*880*t);}
+    return b;
+  },{owner:OWNER});
+  return out;
+}
+var BUFFERS=null;
+function buffers(){if(!BUFFERS)BUFFERS=makeDiagBuffers();return BUFFERS;}
+
+// ---- real B1 geometry helpers ----------------------------------------------
+function tileOpen(tx,ty){try{return tileAt(tx,ty)==='0';}catch(e){return false;}}
+function playerTile(){return {x:Math.floor(player.x),y:Math.floor(player.y)};}
+function bfsOpen(startTx,startTy,maxSteps,limit){
+  var out=[],q=[{x:startTx,y:startTy,d:0}],seen={};seen[startTx+','+startTy]=true;
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(var i=0;i<q.length&&out.length<(limit||40);i++){
+    var cur=q[i];out.push(cur);
+    if(cur.d>=maxSteps)continue;
+    for(var k=0;k<4;k++){
+      var nx=cur.x+dirs[k][0],ny=cur.y+dirs[k][1],key=nx+','+ny;
+      if(seen[key]||!tileOpen(nx,ny))continue;seen[key]=true;q.push({x:nx,y:ny,d:cur.d+1});
+    }
+  }
+  return out;
+}
+function nearestOpenTile(){
+  var p=playerTile();
+  if(tileOpen(p.x,p.y))return p;
+  var list=bfsOpen(p.x,p.y,6,1);return list.length?list[0]:p;
+}
+function straightRun(tx,ty,max){
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]],best=[];
+  for(var d=0;d<4;d++){
+    var run=[{x:tx,y:ty}];
+    for(var i=1;i<=max;i++){var nx=tx+dirs[d][0]*i,ny=ty+dirs[d][1]*i;if(!tileOpen(nx,ny))break;run.push({x:nx,y:ny});}
+    if(run.length>best.length)best=run;
+  }
+  return best;
+}
+function wallRunsTiles(ax,ay,bx,by){
+  var x=Math.floor(ax),y=Math.floor(ay),ex=Math.floor(bx),ey=Math.floor(by);
+  if(x===ex&&y===ey)return 0;
+  var dx=bx-ax,dy=by-ay,sx=Math.sign(dx),sy=Math.sign(dy);
+  var tdx=dx===0?Infinity:Math.abs(1/dx),tdy=dy===0?Infinity:Math.abs(1/dy);
+  var tmx=dx===0?Infinity:(dx<0?ax-x:x+1-ax)*tdx,tmy=dy===0?Infinity:(dy<0?ay-y:y+1-ay)*tdy;
+  var inSolid=!tileOpen(x,y),runs=0,steps=0;
+  while((x!==ex||y!==ey)&&steps++<128){
+    if(Math.abs(tmx-tmy)<1e-9){x+=sx;y+=sy;tmx+=tdx;tmy+=tdy;}
+    else if(tmx<tmy){x+=sx;tmx+=tdx;}else{y+=sy;tmy+=tdy;}
+    if(x===ex&&y===ey)break;
+    var solid=!tileOpen(x,y);if(solid&&!inSolid)runs++;inSolid=solid;
+  }
+  return runs;
+}
+function findWallPair(){
+  var start=nearestOpenTile(),cands=bfsOpen(start.x,start.y,6,80),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(var c=0;c<cands.length;c++){
+    var a=cands[c];
+    for(var d=0;d<4;d++){
+      var wx=a.x+dirs[d][0],wy=a.y+dirs[d][1],bx=a.x+dirs[d][0]*2,by=a.y+dirs[d][1]*2;
+      if(!tileOpen(wx,wy)&&tileOpen(bx,by)&&wallRunsTiles(a.x+0.5,a.y+0.5,bx+0.5,by+0.5)===1){
+        return {a:{x:a.x+0.5,y:a.y+0.5},b:{x:bx+0.5,y:by+0.5}};
+      }
+    }
+  }
+  return null;
+}
+function findDoorSetup(){
+  try{
+    if(typeof doors==='undefined'||!doors||!doors.length)return null;
+    var pt=playerTile(),best=null,bestD=Infinity;
+    for(var i=0;i<doors.length;i++){
+      var d=doors[i];
+      var s1,s2;
+      if(d.axis==='x'){s1={x:d.x,y:d.y-1};s2={x:d.x,y:d.y+1};}
+      else{s1={x:d.x-1,y:d.y};s2={x:d.x+1,y:d.y};}
+      if(!tileOpen(s1.x,s1.y)||!tileOpen(s2.x,s2.y))continue;
+      var dist=Math.hypot(d.x-pt.x,d.y-pt.y);
+      if(dist<bestD){bestD=dist;best={door:d,near:s1,far:s2};}
+    }
+    if(!best)return null;
+    var d2=best.door;
+    var nA={x:best.near.x+0.5,y:best.near.y+0.5},nB={x:best.far.x+0.5,y:best.far.y+0.5};
+    return {door:d2,near:nA,far:nB,angle:Math.atan2(nB.y-nA.y,nB.x-nA.x)};
+  }catch(e){return null;}
+}
+function teleportPlayer(tx,ty,angle){
+  try{
+    if(!ST.savedPose)ST.savedPose={x:player.x,y:player.y,angle:player.angle,pitch:player.pitch||0};
+    player.x=tx;player.y=ty;player.angle=angle;player.pitch=0;
+    if(typeof resetSticks==='function')try{resetSticks();}catch(e){}
+    var m=mgr();if(m)m.updateListener(tx*MPU(),ty*MPU(),angle);
+    return true;
+  }catch(e){return false;}
+}
+function restorePose(){
+  try{if(ST.savedPose&&typeof player==='object'&&player){player.x=ST.savedPose.x;player.y=ST.savedPose.y;player.angle=ST.savedPose.angle;player.pitch=ST.savedPose.pitch||0;}}catch(e){}
+}
+function registerLoopEmitter(id,posTiles,opt){
+  var m=mgr(),b=buffers();if(!m||!b)return null;
+  opt=opt||{};
+  var res=m.registerEmitter({
+    id:id,owner:OWNER,category:'ambience',route:'ambience',priority:opt.priority||5,
+    buffer:opt.buffer||b.loop,position:{x:posTiles.x*MPU(),y:posTiles.y*MPU()},
+    baseGain:opt.baseGain===undefined?0.34:opt.baseGain,range:opt.range||16,refDistance:0.5,rolloff:opt.rolloff||'quadratic',minGain:0,maxGain:1,
+    baseCutoff:opt.baseCutoff===undefined?4500:opt.baseCutoff,startOffset:0,fadeMs:160,hysteresis:0.10,smoothTau:0.10,
+    occlusion:opt.occlusion!==false,metadata:{diagnostic:true,fb015:'acoustic-test',label:opt.label||id}
+  });
+  return res&&res.ok?m.inspectEmitter(id):null;
+}
+
+// ---- demo actions ----------------------------------------------------------
+function demoStationary(){
+  var m=mgr();if(!m||!hasWorld())return {ok:false,reason:'not-ready'};
+  if(m.inspectEmitter('diag:loop'))return {ok:true,already:true,emitter:m.inspectEmitter('diag:loop')};
+  var pt=nearestOpenTile(),run=straightRun(pt.x,pt.y,3);
+  var target=run.length>2?run[Math.min(2,run.length-1)]:pt;
+  var e=registerLoopEmitter('diag:loop',{x:target.x+0.5,y:target.y+0.5},{label:'Stationary diagnostic loop (diag asset)'});
+  log('Stationary diagnostic loop at tile '+target.x+','+target.y+' — inspect diag:loop.');
+  return {ok:true,emitter:e};
+}
+function demoMover(){
+  var m=mgr();if(!m||!hasWorld())return {ok:false,reason:'not-ready'};
+  if(ST.moverTimer){return {ok:true,already:true};}
+  var pt=nearestOpenTile(),run=straightRun(pt.x,pt.y,5);
+  if(run.length<2)return {ok:false,reason:'no-open-run'};
+  var path=run.map(function(t){return {x:(t.x+0.5)*MPU(),y:(t.y+0.5)*MPU()};});
+  // start the mover at the far end so it moves toward Frank
+  path.reverse();
+  ST.moverPath=path;ST.moverSeg=0;ST.moverT=0;ST.moverDir=1;
+  var b=buffers();
+  m.registerEmitter({id:'diag:mover',owner:OWNER,category:'ambience',route:'ambience',priority:5,buffer:b.mover,
+    position:{x:path[0].x,y:path[0].y},baseGain:0.5,range:20,refDistance:0.5,rolloff:'quadratic',minGain:0,maxGain:1,baseCutoff:4500,
+    fadeMs:140,hysteresis:0.1,occlusion:true,metadata:{diagnostic:true,label:'Moving diagnostic emitter (diag asset)'}});
+  ST.moverTimer=win.setInterval(function(){
+    try{
+      if(!ST.moverPath.length)return;
+      var a=ST.moverPath[ST.moverSeg],b2=ST.moverPath[ST.moverSeg+1];
+      if(!b2){ST.moverSeg=0;return;}
+      var len=Math.hypot(b2.x-a.x,b2.y-a.y)||1;
+      ST.moverT+=0.35/len;
+      if(ST.moverT>=1){ST.moverT=0;ST.moverSeg++;if(ST.moverSeg>=ST.moverPath.length-1){ST.moverPath.reverse();ST.moverSeg=0;}}
+      var p0=ST.moverPath[ST.moverSeg],p1=ST.moverPath[ST.moverSeg+1]||p0;
