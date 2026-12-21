@@ -787,6 +787,208 @@ function createManager(win,opts){
     try{if(typeof occlusionFns.doorRevision==='function')return String(occlusionFns.doorRevision()==null?'0':occlusionFns.doorRevision());}catch(e){}
     return '0';
   }
+  function computeOcclusion(fromM,toM,def){
+    var prof=config.occlusion;
+    if(def&&def.occlusionProfile)prof=merge(prof,def.occlusionProfile);
+    var baseCutoff=num(def&&def.baseCutoff,prof.baseCutoff||6000);
+    var walls=wallRunsBetween(fromM,toM);
+    var doorRes={closed:0,open:0};
+    if(typeof occlusionFns.doorQuery==='function'){
+      try{var r=occlusionFns.doorQuery(fromM,toM,def);if(r){doorRes.closed=Math.max(0,num(r.closed,0));doorRes.open=Math.max(0,num(r.open,0));}}catch(e){recordError('doorQuery',e);}
+    }
+    var gain=1,cut=1;
+    var wc=Math.min(walls,prof.maxWalls||4);
+    if(wc>0){gain*=Math.pow(prof.wallGain,wc);cut*=Math.pow(prof.wallCutoffFactor,wc);}
+    if(doorRes.closed>0.001){gain*=Math.pow(prof.doorGain,doorRes.closed);cut*=Math.pow(prof.doorCutoffFactor,doorRes.closed);}
+    if(doorRes.open>0&&doorRes.closed<=0.001){gain*=prof.doorwayGain;cut*=prof.doorwayCutoffFactor;}
+    else if(doorRes.open>0){/* partially open leaf: closed weight already interpolates */}
+    var cls='clear';
+    if(walls>0&&doorRes.closed>0.15)cls=walls>1?'wall+door':'wall+door';
+    else if(walls>1)cls='multi-wall';
+    else if(walls>0)cls='wall';
+    else if(doorRes.closed>0.15)cls='door';
+    else if(doorRes.open>0)cls='doorway';
+    return {cls:cls,walls:walls,closedDoors:Math.round(doorRes.closed*100)/100,openDoors:doorRes.open,
+      gain:clamp(gain,0,1),cutoff:Math.max(prof.minCutoff,baseCutoff*cut)};
+  }
+  function spatialFor(def,pos){
+    var lx=listener.x,ly=listener.y;
+    var dx=pos.x-lx,dy=pos.y-ly,d=Math.hypot(dx,dy);
+    var range=num(def.range,12),ref=Math.max(0.01,num(def.refDistance,0.5));
+    var base=attenuation(def,d);
+    var occ=def.occlusion===false?{cls:'clear',walls:0,closedDoors:0,openDoors:0,gain:1,cutoff:num(def.baseCutoff,20000)}:computeOcclusion(listener,pos,def);
+    var g=clamp(base*occ.gain*num(def.maxGain,1),clamp(num(def.minGain,0),0,1),num(def.maxGain,1));
+    if(d>=range)g=0;
+    var pan=0;
+    if(d>0.01){pan=(-Math.sin(listener.angle)*dx+Math.cos(listener.angle)*dy)/d;pan=clamp(pan,-1,1);}
+    return {dist:d,attenuation:base,gain:g,cutoff:occ.cutoff,pan:pan,occlusion:occ,baseCutoff:def.baseCutoff};
+  }
+  function listenerOk(){return listener.set;}
+
+  // ---- voices ---------------------------------------------------------------
+  function activeVoiceCounts(){
+    var oneshot=0,loop=0,dialogue=0;
+    for(var i=0;i<voices.length;i++){var v=voices[i];if(!v||v.done)continue;if(v.kind==='oneshot')oneshot++;else if(v.kind==='loop')loop++;else if(v.kind==='dialogue')dialogue++;}
+    return {oneshot:oneshot,loop:loop,dialogue:dialogue};
+  }
+  function ownerVoiceCount(owner,kind){
+    if(!owner)return 0;var n=0;
+    for(var i=0;i<voices.length;i++){var v=voices[i];if(v&&!v.done&&v.owner===owner&&(!kind||v.kind===kind))n++;}
+    return n;
+  }
+  function requestOneShotSlot(priority,owner){
+    var lim=config.limits,cnt=activeVoiceCounts();
+    var reserved=(priority>=4)?lim.reserveForCritical:0;
+    var limit=Math.max(0,lim.maxOneShots-reserved);
+    var ownerOk=!owner||!lim.maxPerOwner||ownerVoiceCount(owner,'oneshot')<lim.maxPerOwner;
+    if(cnt.oneshot<limit&&ownerOk)return {ok:true};
+    // Preemption: only voices of strictly lower importance (priority number bigger)
+    // and priority >= 3 can be replaced. Dialogue, music and priority 2 feedback
+    // are never evicted by this path.
+    var victim=null;
+    for(var i=0;i<voices.length;i++){
+      var v=voices[i];if(!v||v.done||v.kind!=='oneshot')continue;
+      if(v.priority>=3&&v.priority>priority){
+        if(!victim||v.priority>victim.priority||(v.priority===victim.priority&&v.startedAt<victim.startedAt))victim=v;
+      }
+    }
+    if(victim){try{victim._stopInternal(0.03,true);}catch(e){}return {ok:true,evicted:victim.id};}
+    return {ok:false,reason:'voice-limit'};
+  }
+  function requestLoopSlot(priority,owner){
+    var lim=config.limits,cnt=activeVoiceCounts();
+    var ownerOk=!owner||!lim.maxPerOwner||ownerVoiceCount(owner,'loop')<lim.maxPerOwner;
+    if(cnt.loop<lim.maxLoops&&ownerOk)return {ok:true};
+    var victim=null;
+    for(var i=0;i<voices.length;i++){
+      var v=voices[i];if(!v||v.done||v.kind!=='loop'||v.priority<3)continue;
+      if(v.priority>priority&&(!victim||v.priority>victim.priority))victim=v;
+    }
+    if(victim){try{victim._stopInternal(0.05,true);}catch(e){}return {ok:true,evicted:victim.id};}
+    return {ok:false,reason:'voice-limit'};
+  }
+  function resolveBuffer(opts){
+    if(opts.buffer)return opts.buffer;
+    var key=opts.assetKey||opts.key;
+    if(key){var b=getAsset(key);if(b)return b;}
+    return null;
+  }
+  function makePanNode(){
+    try{if(ctx&&typeof ctx.createStereoPanner==='function')return ctx.createStereoPanner();}catch(e){}
+    return null;
+  }
+  function removeVoice(v){
+    var i=voices.indexOf(v);if(i>=0)voices.splice(i,1);
+    v.done=true;
+  }
+  function makeHandle(v){
+    var h={
+      ok:true,id:v.id,kind:v.kind,owner:v.owner,priority:v.priority,category:v.category,subcategory:v.subcategory,
+      stop:function(fadeMs){try{v.stop(fadeMs);}catch(e){}return true;},
+      cancel:function(fadeMs){try{v.cancel(fadeMs);}catch(e){}return true;},
+      setGain:function(g){try{v.setGain(g);}catch(e){}return h;},
+      setPosition:function(x,y){try{v.setPosition(x,y);}catch(e){}return h;},
+      isActive:function(){return !v.done;},
+      onEnded:function(fn){try{v.addEndedListener(fn);}catch(e){}return h;},
+      onCanceled:function(fn){try{v.addCanceledListener(fn);}catch(e){}return h;},
+      info:function(){return v.info();}
+    };
+    v.handle=h;return h;
+  }
+  function createVoice(opt){
+    // opt: kind, sourceNode, gainNode, filterNode, panNode, busNode, category,
+    // subcategory, owner, priority, baseGain, buffer, metadata, loop
+    var v={id:++voiceSeq,kind:opt.kind,owner:opt.owner||null,priority:num(opt.priority,5),category:opt.category||'sfx',subcategory:opt.subcategory||'default',
+      source:opt.source,gain:opt.gain,filter:opt.filter||null,panNode:opt.panNode||null,extra:opt.extra||null,
+      baseGain:num(opt.baseGain,1),startedAt:nowReal(),ctxStartedAt:ctx?ctx.currentTime:0,endedAt:0,done:false,canceled:false,
+      endedListeners:[],canceledListeners:[],metadata:opt.metadata||null,loop:!!opt.loop,
+      bufferDuration:opt.bufferDuration||0,phaseOffset:num(opt.phaseOffset,0),startedOffset:num(opt.phaseOffset,0),
+      spatial:opt.spatial||null,emitterId:opt.emitterId||null,followEmitter:opt.followEmitter||null,
+      duckId:opt.duckId||null,onEndedCb:opt.onEnded||null,onCanceledCb:opt.onCanceled||null,
+      _stopping:false,_nodes:[opt.source,opt.gain,opt.filter,opt.panNode].concat(opt.extra||[]).filter(Boolean)
+    };
+    function cleanup(){
+      if(v.done)return;v.done=true;v.endedAt=nowReal();removeVoice(v);
+      try{if(v.source)v.source.onended=null;}catch(e){}
+      for(var i=0;i<v._nodes.length;i++){try{v._nodes[i].disconnect();}catch(e){}}
+      if(v.filter)managedStats.filtersActive=Math.max(0,managedStats.filtersActive-1);
+      if(v.panNode)managedStats.pannersActive=Math.max(0,managedStats.pannersActive-1);
+      if(v.duckId)try{unduck(v.duckId);}catch(e){}
+      if(v.kind==='music'&&musicVoice===v)musicVoice=null;
+      if(v.kind==='emitter'&&v.emitterRef){/* emitter handles its own voice */}
+      var evt={id:v.id,kind:v.kind,owner:v.owner,priority:v.priority,canceled:v.canceled,reason:v.canceled?'canceled':'ended',durationMs:v.endedAt-v.startedAt,metadata:v.metadata};
+      if(v.canceled){
+        v.canceledListeners.slice().forEach(function(fn){try{fn(evt);}catch(e){recordError('onCanceled',e);}});
+        if(typeof v.onCanceledCb==='function')try{v.onCanceledCb(evt);}catch(e){recordError('onCanceled',e);}
+      }else{
+        v.endedListeners.slice().forEach(function(fn){try{fn(evt);}catch(e){recordError('onEnded',e);}});
+        if(typeof v.onEndedCb==='function')try{v.onEndedCb(evt);}catch(e){recordError('onEnded',e);}
+      }
+    }
+    v._cleanup=cleanup;
+    v.addEndedListener=function(fn){if(typeof fn==='function')v.endedListeners.push(fn);};
+    v.addCanceledListener=function(fn){if(typeof fn!=='function')return;if(v.done&&v.canceled){try{fn({id:v.id,kind:v.kind,owner:v.owner,canceled:true,reason:'canceled'});}catch(e){}}else v.canceledListeners.push(fn);};
+    v.stop=function(fadeMs){v._stopInternal(fadeMs||0,false);};
+    v.cancel=function(fadeMs){v.canceled=true;v._stopInternal(fadeMs===undefined?0.04:fadeMs,false);};
+    v.setGain=function(g){v.baseGain=clamp(num(g,1),0,8);try{if(v.gain)v.gain.gain.setTargetAtTime(v.baseGain*(v.spatial?v.spatial.gain:1),ctx.currentTime,0.03);}catch(e){}};
+    v.setPosition=function(x,y){if(v.spatial)v.spatial.pos={x:x,y:y};};
+    v._stopInternal=function(fadeMs,preempted){
+      if(v.done||v._stopping)return;v._stopping=true;if(preempted&&v.kind==='oneshot'){/* preempted voice is canceled */v.canceled=false;}
+      try{
+        var t=ctx?ctx.currentTime:0;
+        if(fadeMs>0&&v.gain){try{v.gain.gain.cancelScheduledValues(t);v.gain.gain.setTargetAtTime(0.0001,t,Math.max(0.005,fadeMs/3));}catch(e){}}
+        else if(v.gain){try{v.gain.gain.setValueAtTime(0.0001,t);}catch(e){}}
+        if(v.source){try{v.source.stop(t+(fadeMs>0?fadeMs+0.03:0.01));}catch(e){try{cleanup();}catch(e2){}}}
+        else cleanup();
+      }catch(e){cleanup();}
+    };
+    v.info=function(){
+      return {id:v.id,kind:v.kind,owner:v.owner,priority:v.priority,category:v.category,subcategory:v.subcategory,
+        active:!v.done,canceled:v.canceled,ageMs:nowReal()-v.startedAt,spatial:v.spatial?{dist:v.spatial.dist,gain:v.spatial.gain,occlusion:v.spatial.occlusion.cls}:null};
+    };
+    // Wire up ended + error handling after caller starts the source.
+    v._attachEnded=function(){
+      if(!v.source)return;
+      try{
+        v.source.onended=function(){try{cleanup();}catch(e){recordError('voice-cleanup',e);}};
+      }catch(e){}
+    };
+    return v;
+  }
+  function startSourceSafely(source,when,offset){
+    try{
+      if(offset!==undefined&&offset!==null)source.start(when,offset);
+      else source.start(when);
+      return true;
+    }catch(e){recordError('source.start',e);try{source.start();return true;}catch(e2){return false;}}
+  }
+
+  // ---- one-shot / loop ------------------------------------------------------
+  function playOneShot(opt){
+    opt=opt||{};
+    try{
+      if(mgr.disposed)return {ok:false,reason:'disposed'};
+      if(lifecycle.paused)return {ok:false,reason:'paused'};
+      if(lifecycle.hidden)return {ok:false,reason:'hidden'};
+      var c=ensureContext();if(!c)return {ok:false,reason:'no-audio-context'};
+      if(c.state!=='running')return {ok:false,reason:'suspended'};
+      var buf=resolveBuffer(opt);if(!buf)return {ok:false,reason:'asset-not-loaded'};
+      var priority=num(opt.priority,opt.positional?PRIORITY.VOCALIZATION:PRIORITY.ENVIRONMENT);
+      var cat=opt.category||'sfx';
+      var sub=opt.subcategory||(cat==='ambience'?'ambience':'default');
+      if(SUBCATEGORIES.indexOf(sub)<0)sub='default';
+      var slot=requestOneShotSlot(priority,opt.owner||null);
+      if(!slot.ok)return slot;
+      var spatial=null,pos=null;
+      if(opt.positional&&opt.position){pos=opt.position;spatial=spatialFor(opt,pos);}
+      else if(opt.positional&&opt.emitterId){var em=emitterMap.get(opt.emitterId);if(em){pos=em.def.position||{x:0,y:0};spatial=spatialFor(merge(em.def,opt),pos);}}
+      var src=c.createBufferSource();src.buffer=buf;try{src.playbackRate.value=clamp(num(opt.rate,1),0.25,4);}catch(e){}
+      var gain=c.createGain();var baseGain=num(opt.gain,1)*(spatial?spatial.gain:1)*(opt.positional&&!spatial?0:1);
+      if(opt.fadeInMs>0){gain.gain.setValueAtTime(0.0001,c.currentTime);gain.gain.setTargetAtTime(baseGain,c.currentTime,Math.max(0.005,opt.fadeInMs/3000));}
+      else gain.gain.value=baseGain;
+      var filter=null;
+      var cutoff=opt.cutoff||(spatial&&spatial.occlusion&&spatial.occlusion.cls!=='clear'?spatial.occlusion.cutoff:null);
+      if(cutoff&&cutoff<19000){filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=cutoff;managedStats.filtersActive++;}
       var panNode=null,panVal=spatial?spatial.pan:clamp(num(opt.pan,0),-1,1);
       if(c.createStereoPanner){panNode=c.createStereoPanner();panNode.pan.value=panVal;managedStats.pannersActive++;}
       var bus=null;
