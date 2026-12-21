@@ -8,7 +8,7 @@
 - **Deployment branch:** `fb-012-studio`, based on `fb-011d-playtest` tip `693c2cdac306aeaa8ba4879cb94524dd1e151e29`
 - **Production folder:** `dialogue-studio/`
 - **Pages source:** `fb-012-studio` (root `/`). The old v1–v5 playtest files are inherited from `fb-011d-playtest`, so previous playtest URLs stay available.
-- **Sample asset note:** all cues in the sample ZIP are synthetic demonstration voices generated locally with meSpeak (8 kHz, 8-bit mono WAV, short lines to keep the sample small). They are **not** production D.U.M.B. NPC audio. Echo prepares production packages separately.
+- **Sample asset note:** all cues in the sample ZIP are synthetic demonstration voices generated locally with meSpeak (3 kHz, 8-bit mono WAV, faster speed and trimmed silence to keep the sample archive small). They are **not** production D.U.M.B. NPC audio. Echo prepares production packages separately.
 
 FB-011D was approved and was not modified. No game code, approved assets, workflows, or `main` were changed.
 
@@ -352,7 +352,7 @@ Echo needs no Freebuff assistance if these rules are followed.
 
 **Test environment:** Node Playwright automated run against local static server, headless Chromium with mobile emulation (viewport 393×852 portrait and 852×393 landscape, `isMobile`, `hasTouch`, device scale 2) and Chromium fake audio capture (`--use-fake-device-for-media-stream`). Fake microphone audio is independent of output playback; response review/playback was verified through the audio element, source graph timing, and WAV/ZIP inspection. This is desktop/mobile-emulation testing, **not** physical iPhone Safari testing.
 
-**Final result: 130 checks passed, 0 failed** (`test-tools/fb012_accept.js`, evidence `test-tools/out012/results.json`, logs `test-tools/out012-run.log`, exported ZIPs in `test-tools/out012/`). A separate issue found during testing (multi-argument IndexedDB wrapper truncating removal keys during revision merge) was fixed and the full suite re-run green.
+**Final result: 130 checks passed, 0 failed** (`test-tools/fb012_accept.js`, evidence `test-tools/out012/results.json`, logs `test-tools/out012-run.log`, exported ZIPs in `test-tools/out012/`). A separate issue found during testing (multi-argument IndexedDB wrapper truncating removal keys during revision merge) was fixed and the full suite re-run green. The full suite was re-run green after the sample archive was resized to its final small demonstration build (3 kHz trimmed synthetic cues).
 
 Coverage of assignment acceptance tests 1–45:
 
@@ -368,11 +368,11 @@ Coverage of assignment acceptance tests 1–45:
 | 8 | Response text remains visible throughout recording | Pass: bounding box in viewport and computed visible during active recording, portrait and landscape |
 | 9 | Microphone permission handled | Pass: `getUserMedia` requested once per take, friendly denial message, retry succeeds |
 | 10 | Play Cue Only without recording | Pass: one cue source started, `getUserMedia` count unchanged, no pending/accepted take |
-| 11 | Play Cue & Record plays correct NPC cue | Pass: source start hook matches single cue duration; multi-cue and pursuit cases match |
+| 11 | Play Cue & Record plays correct NPC cue | Pass: source start hook matches single cue duration (0.73 s first cue); multi-cue and pursuit cases match |
 | 12 | Multiple cues in order | Pass: 2 sources, increasing start times, gap equals cue1 duration + 0.45 s; status shows cue progress |
-| 13 | Recording starts automatically after final cue | Pass: phase changes to `recording` with no second press; start delta 2.4 s for 2.24 s cue (earlier run) / consistent timing on final run; no beep/delay |
+| 13 | Recording starts automatically after final cue | Pass: phase changes to `recording` with no second press; start delta 0.90 s for the 0.73 s final sample cue under emulation (includes timer/polling granularity); no beep/delay |
 | 14 | Immediate responses / opening words preserved | Pass by design + frame-trim probe: capture starts before cue ends, response starts at exact final-cue end frame (`extractPcm` unit probe keeps first response frame and rejects pre-response frames). Acoustic opening-consonant quality requires physical iPhone listening test |
-| 15 | Exported responses exclude NPC cue | Pass: response durations < cue duration after 0.7 s performance (e.g. ≤1.1 s vs 2.24 s cue in first run; <1.29 s final sample), WAV header valid, frame-exact trim probe; capture graph records mic only |
+| 15 | Exported responses exclude NPC cue | Pass: response duration is the performance length only (0.74 s for a 0.70 s stop delay, versus ~1.43 s if the 0.73 s cue were included), multi-cue take excluded both cues (0.65 s), WAV header valid, frame-exact trim probe; capture graph records mic only |
 | 16 | Manual stop | Pass: `STOP RECORDING` enabled only while recording, moves to review |
 | 17 | Review plays captured response | Pass: review player loaded Blob and `currentTime` advanced while `paused=false` |
 | 18 | Retake works | Pass: retake records replacement, preserves accepted, accepting replacement updates accepted timestamp |
@@ -380,7 +380,7 @@ Coverage of assignment acceptance tests 1–45:
 | 20 | Accept & Next saves and advances | Pass: accepted persisted in IndexedDB, pointer advanced across scene boundary |
 | 21 | Scene selection | Pass via scene button and scene dropdown |
 | 22 | Arbitrary assignment selection | Pass via assignment button |
-| 23 | No-cue assignments record | Pass: START RECORDING path, no dummy cue, no cue source, starts in ~90 ms under emulation |
+| 23 | No-cue assignments record | Pass: START RECORDING path, no dummy cue, no cue source, starts quickly under emulation |
 | 24 | Nonverbal assignments record | Pass for no-cue and cued nonverbal; nonverbal label and description shown |
 | 25 | Progress survives reload | Pass: package, accepted count, current scene/assignment restored |
 | 26 | Accepted audio survives reload | Pass: review player metadata duration matched after reload |
@@ -422,7 +422,7 @@ Known verification gaps: no physical iPhone 15/Safari execution; no acoustic lis
 - **Autoplay:** AudioContext is unlocked synchronously in the Play Cue & Record / test button gestures; first use must follow a user tap. `PLAY CUE ONLY` also unlocks synchronously.
 - **Cue decoding:** Files that the browser cannot decode are rejected at import. Ogg/Opus/WebM/FLAC support varies; use WAV/MP3/M4A for production iPhone packages. Format detection uses extension list plus actual decode validation; the studio never fakes extensions.
 - **ZIP:** Only standard single-disk store/deflate ZIPs, max 2000 entries, 100 MB/file, 250 MB total, no ZIP64/encryption/symlinks. Export is store-only and limited to <4 GB practical standard ZIP sizes.
-- **Sample audio:** Low-bandwidth 8 kHz/8-bit synthetic speech demonstration voices; not production quality and not D.U.M.B. NPC performances.
+- **Sample audio:** Low-bandwidth 3 kHz/8-bit synthetic speech demonstration voices, sped up and trimmed to keep the example ZIP small; not production quality and not D.U.M.B. NPC performances.
 - **Revision preservation:** Compatibility is strict exact match of assignment ID + speaker + `text` + `nonverbal`. Changes to those fields flag the take as incompatible (preserved separately), even if a human might consider the line equivalent.
 - **No cloud backup/sync:** Browser storage may be cleared/evicted; the exported ZIP is the only durable backup. There is no multitrack editing, waveform editing, mixing, effects, AI voice generation, speech recognition, or game-engine integration.
 
