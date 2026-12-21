@@ -272,3 +272,7 @@
       return runs;
     }catch(e){return 0;}
   }
+  function doorSignature(){
+    try{if(typeof occlusionFns.doorRevision==='function')return String(occlusionFns.doorRevision()==null?'0':occlusionFns.doorRevision());}catch(e){}
+    return '0';
+  }
