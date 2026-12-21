@@ -10,6 +10,7 @@ permissions:
 concurrency: fb015-assemble
 jobs:
   assemble:
+    if: hashFiles('fb015_parts/READY') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +30,6 @@ jobs:
               'acoustic': 'freebuff_fb015_acoustic_test_v1.js',
               'doc': 'FB-015_GLOBAL_AUDIO_MANAGEMENT.md',
               'report': 'FREEBUFF_REPORT.md',
-              'pageext': 'freebuff_fb015_page_extension_v1.js',
           }
           for name, parts in sorted(mapping.items()):
               if name not in targets:
@@ -42,7 +42,7 @@ jobs:
           PY
           git config user.name "fb015-assembler"
           git config user.email "actions@users.noreply.github.com"
-          git add -A freebuff_audio_manager_v1.js freebuff_fb015_acoustic_test_v1.js FB-015_GLOBAL_AUDIO_MANAGEMENT.md FREEBUFF_REPORT.md freebuff_fb015_page_extension_v1.js
+          git add -A freebuff_audio_manager_v1.js freebuff_fb015_acoustic_test_v1.js FB-015_GLOBAL_AUDIO_MANAGEMENT.md FREEBUFF_REPORT.md
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "FB-015: assemble audio manager, acoustic test, documentation, report and page extension from parts"
+          git commit -m "FB-015: assemble audio manager, acoustic test, documentation and report from parts"
           git push origin HEAD:fb-015-audio-v1
