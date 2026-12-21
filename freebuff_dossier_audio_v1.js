@@ -133,7 +133,7 @@ function playClosing(){
     noise(c,t,d,'bandpass',1500,0.7,0.16*V,0.07);
     noise(c,t+80/1000,d-0.08,'highpass',3600,0.6,0.045*V,0.05);
   });
-  // Stage C - flap closes and settles
+  // Stage B - flap opens, paper slides into the pocket
   add('flap-open',500,300,function(c,t,d,V){
     noise(c,t,d,'lowpass',420,0.9,0.10*V,0.05,170);
   });
@@ -141,6 +141,7 @@ function playClosing(){
     noise(c,t,d,'bandpass',900,1.1,0.14*V,0.09,520);
     noise(c,t+0.13,d-0.16,'bandpass',1500,1.4,0.065*V,0.08,1000);
   });
+  // Stage C - flap closes and settles
   add('flap-close',1280,360,function(c,t,d,V){
     noise(c,t,d,'lowpass',720,0.9,0.13*V,0.06,220);
   });
