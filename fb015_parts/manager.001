@@ -1,0 +1,511 @@
+/* FB-015 Freebuff global audio manager v1 (D.U.M.B.).
+ * Sublevel-independent audio infrastructure. No B1/B2 knowledge lives here:
+ * floor adapters configure the coordinate system, occlusion queries and
+ * compatibility hooks. One AudioContext is shared per window; every later
+ * new AudioContext()/webkitAudioContext() returns that same shared context.
+ *
+ * Routing hierarchy (player-facing settings in brackets):
+ *   master [audio.master]
+ *     music [audio.music]
+ *     dialogue [audio.dialogue]
+ *     sfx [audio.sfx]
+ *       player | weapon | enemyVoice | enemyAttack | npc | doors | ui |
+ *       cinematic | ambience | default          (internal subcategories)
+ *
+ * API (window.FreebuffAudioManager):
+ *   version, PRIORITY, CATEGORIES, SUBCATEGORIES, DEFAULT_LIMITS,
+ *   DEFAULT_OCCLUSION, DEFAULT_DUCK
+ *   acquire(win, opts) -> manager singleton for that window
+ *   getInstance(win) -> manager or null
+ *   createManager(win, opts) -> new manager (not stored on win unless opts.singleton)
+ *
+ * Manager API (all methods fail gracefully and never throw into gameplay):
+ *   configure({...}) / init(opts) / attachContext(ctx) / getContext() /
+ *   ensureContext() / getLegacyAmbientTarget() / getBuses() / state()
+ *   unlock() / start() / tick(nowMs) / isReady() / isPaused()
+ *   lockScene(owner) / currentScene()
+ *   loadAsset({key,url,owner,buffer,decode}) / createProceduralAsset(key,fn,opts) /
+ *   hasAsset(key) / getAsset(key) / releaseAsset(key) / cacheStatus()
+ *   playOneShot(opts) / createLoop(opts) / playDialogue(opts) /
+ *   startMusic(opts) / stopMusic(opts)
+ *   registerEmitter(def) / registerEmitters(list) / updateEmitter(id,patch) /
+ *   setEmitterPosition(id,x,y) / removeEmitter(id) / removeOwnerEmitters(owner)
+ *   setListener({x,y,angle}) / updateListener(x,y,angle)
+ *   applySettings(settingsOrAudio,opts) / setCategoryVolume(name,value) /
+ *   setSubcategoryVolume(name,value) / getVolumes() / refreshSettings()
+ *   pause(reason) / resume()
+ *   duck(id,levels) / unduck(id)
+ *   stopVoice(handleOrId,fadeMs) / stopOwner(owner,opts) / stopAll(opts) /
+ *   cancelDialogue(opts) / disposeScene(owner) / dispose(opts)
+ *   createVoiceBank(def) / removeVoiceBank(id)
+ *   pushHint(category) / popHint() / withHint(category,fn) /
+ *   setCreationHint(category,holdMs) / setDiagnosticsEnabled(bool) /
+ *   diagnostics(opts) / inspectEmitter(id) / diagnosticReport() / errors()
+ *
+ * Coordinates: the positional engine works in METRES on the same top-down
+ * plane as the game map: +x is map right, +y is map row-down. The listener
+ * faces (cos(angle), sin(angle)); the right vector is (-sin(angle), cos(angle)).
+ * pan = dot(normalize(source - listener), right), positive = right speaker.
+ * This matches the approved B1/B2 pan formulas exactly.
+ */
+(function(root){
+'use strict';
+if(root.FreebuffAudioManager&&root.FreebuffAudioManager.version>=1)return;
+var VERSION=1;
+var PRIORITY={ESSENTIAL_DIALOGUE:1,PLAYER_FEEDBACK:2,ENEMY_ATTACK:3,VOCALIZATION:4,ENVIRONMENT:5,DISTANT:6};
+var CATEGORIES=['music','dialogue','sfx'];
+var SUBCATEGORIES=['player','weapon','enemyVoice','enemyAttack','npc','doors','ui','cinematic','ambience','default'];
+var DEFAULT_LIMITS={
+  maxOneShots:24,             // active one-shot voices (priority 2..6)
+  reserveForCritical:4,       // priority >= 4 voices cannot use the last 4 one-shot slots
+  maxPerOwner:10,
+  maxPositionalEmitters:12,   // audible positional emitters; nearest selected, rest virtualized
+  emitterHysteresisSlots:2,   // active emitters keep their slot slightly past the cap
+  maxLoops:36,                // active non-emitter loops (beds, machinery, music excluded)
+  maxDialogue:1,              // essential dialogue slot: accidental overlap is refused
+  maxDialogueTotal:2,         // only with allowOverlap / crowd lines
+  maxMusic:1,
+  maxVocalizationsPerBank:2
+};
+var DEFAULT_OCCLUSION={
+  wallGain:0.18, wallCutoffFactor:0.22,
+  doorGain:0.34, doorCutoffFactor:0.30,
+  doorwayGain:0.94, doorwayCutoffFactor:0.90,
+  minCutoff:220, maxWalls:4, baseCutoff:6000,
+  updateIntervalMs:160, staleMs:40
+};
+var DEFAULT_DUCK={music:0.65,sfx:0.85,ambience:0.75,dialogue:1,master:1,attackMs:350,releaseMs:700};
+var SETTINGS_KEY='dumb_agent_settings_v1';
+var UNITY_AUDIO={master:1,music:1,sfx:1,dialogue:1};
+
+function isObj(v){return !!v&&typeof v==='object';}
+function clone(v){try{return JSON.parse(JSON.stringify(v));}catch(e){return null;}}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function clamp01(n){n=Number(n);return isFinite(n)?clamp(n,0,1):1;}
+function num(n,d){n=Number(n);return isFinite(n)?n:d;}
+function merge(){var out={};for(var i=0;i<arguments.length;i++){var a=arguments[i];if(!isObj(a))continue;for(var k in a)if(Object.prototype.hasOwnProperty.call(a,k))out[k]=a[k];}return out;}
+function nowReal(){return Date.now();}
+function perfMs(win){try{if(win&&win.performance&&typeof win.performance.now==='function')return win.performance.now();}catch(e){}return Date.now();}
+
+function resolveStorage(win){
+  try{if(win&&win.localStorage)return win.localStorage;}catch(e){}
+  try{if(root&&root.localStorage)return root.localStorage;}catch(e){}
+  return null;
+}
+function readStoredAudio(win){
+  var out={master:1,music:1,sfx:1,dialogue:1};
+  try{
+    var st=resolveStorage(win);if(!st)return out;
+    var raw=st.getItem(SETTINGS_KEY);if(!raw)return out;
+    var d=JSON.parse(raw);
+    if(d&&d.schema==='DUMB-AGENT-SETTINGS'&&d.audio){
+      ['master','music','sfx','dialogue'].forEach(function(k){if(typeof d.audio[k]==='number')out[k]=clamp01(d.audio[k]);});
+    }
+  }catch(e){}
+  return out;
+}
+
+function createManager(win,opts){
+  win=win||root;opts=opts||{};
+  if(!win||!win.document&&!opts.headless)throw Error('FreebuffAudioManager needs a window');
+  var doc=win.document||null;
+  var mgr={version:VERSION,win:win,disposed:false,started:false};
+  var ctx=opts.context||null;
+  var adoptedContext=!!opts.context;
+  var buses=null;
+  var settings={master:1,music:1,sfx:1,dialogue:1};
+  var subVolumes={};SUBCATEGORIES.forEach(function(s){subVolumes[s]=1;});
+  var ducks={};
+  var config={
+    metersPerUnit:num(opts.metersPerUnit,1),
+    defaultCategory:opts.defaultCategory||'sfx',
+    occlusion:merge(DEFAULT_OCCLUSION,opts.occlusion||{}),
+    limits:merge(DEFAULT_LIMITS,opts.limits||{}),
+    updateIntervalMs:num(opts.updateIntervalMs,70),
+    recoveryUi:opts.recoveryUi!==false,
+    smoothTau:num(opts.smoothTau,0.10),
+    maxCachedAssets:num(opts.maxCachedAssets,32),
+    diagEnabled:false
+  };
+  var occlusionFns={isSolidTile:null,doorQuery:null,doorRevision:null};
+  if(isObj(opts.occlusionFns)){occlusionFns=merge(occlusionFns,opts.occlusionFns);}
+  var listener={x:0,y:0,angle:0,set:false};
+  var emitters=[],emitterMap=new Map(),emitterSeq=0;
+  var voices=[],voiceSeq=0,activeOneShots=0,peakOneShots=0,activeLoops=0,peakLoops=0,activeDialogue=0,peakDialogue=0,activeMusic=0;
+  var duckState={active:0};
+  var duckSeq=0;
+  var musicVoice=null;
+  var assetCache=new Map(),assetLoading=new Map();
+  var banks=new Map(),bankSeq=0;
+  var hints=[],creationHint=null;
+  var legacyTargets=new WeakMap?new WeakMap():new Map();
+  var legacyTargetNodes=[];
+  var errors=[],errorSeq=0;
+  var timing={lastMs:0,avgMs:0,maxMs:0,samples:0,ticks:0,occQueries:0};
+  var srcStats={contextsCreated:0,started:0,ended:0,active:0,peak:0,loopsActive:0,loopsPeak:0,oscActive:0};
+  var nodeStats={gain:0,filter:0,panner:0,oscillator:0,bufferSource:0,convolver:0,compressor:0};
+  var managedStats={filtersActive:0,pannersActive:0};
+  var activeSources=new Set();
+  var activeOscillators=new Set();
+  var tickTimer=null,lastTickReal=0,lastTickNow=0;
+  var lifecycle={installed:false,unlocked:false,hidden:false,paused:false,pausedReason:null,needsGesture:false,wasRunningBeforeHidden:false,contextState:'none',lastGestureAt:0,visibilityHandler:null,pagehideHandler:null,pageshowHandler:null,gestureHandlers:[],resume:'unsupported',interrupted:false};
+  var recoveryBtn=null,recoveryTimer=null;
+  var nativeConnect=null;
+  try{if(win.AudioNode&&win.AudioNode.prototype&&typeof win.AudioNode.prototype.connect==='function')nativeConnect=win.AudioNode.prototype.connect;}catch(e){}
+  var underlyingConnect=null,prevAC=null,acWrapped=null,wacWrapped=null;
+  var mixerHooked=false,mixerOrig=null,mixerApplyOrig=null,mixerSuspendOrig=null,mixerResumeOrig=null;
+  var pollTimer=null,connectReinstalls=0,ctorReinstalls=0;
+  var internalBuild=false;
+  var maxVoiceErrors=24;
+  var diagEnabled=config.diagEnabled;
+  var nativePerf=null;try{nativePerf=win.performance&&win.performance.now?win.performance.now.bind(win.performance):null;}catch(e){}
+
+  // ---- errors ---------------------------------------------------------------
+  function recordError(where,e){
+    errorSeq++;
+    var msg=String(e&&e.message||e||'error');
+    errors.push({n:errorSeq,at:nowReal(),where:String(where||'audio'),message:msg});
+    if(errors.length>maxVoiceErrors)errors.shift();
+  }
+  mgr.recordError=recordError;
+
+  // ---- context, constructors, connect interception ---------------------------
+  function attachContext(c){
+    if(!c)return null;
+    if(ctx&&ctx!==c)return ctx;
+    if(ctx===c)return ctx;
+    ctx=c;
+    try{c.__fbAudioManaged=true;}catch(e){}
+    buildBuses();
+    try{ctx.addEventListener('statechange',onContextState);}catch(e){}
+    installSourceTracking();
+    return ctx;
+  }
+  function ensureContext(){
+    if(ctx)return ctx;
+    if(mgr.disposed)return null;
+    try{
+      var AC=win.AudioContext||win.webkitAudioContext;
+      if(typeof AC!=='function'){recordError('ensureContext','Web Audio API unavailable');return null;}
+      // Use the constructor currently installed on the window. If it is our
+      // wrapper it creates the shared context through the real constructor.
+      var c=new AC();
+      // The constructor wrapper counts real constructions; only count here when
+      // the current constructor is not our wrapper (fallback path).
+      if(!ctx){srcStats.contextsCreated++;attachContext(c);}
+      return ctx;
+    }catch(e){recordError('ensureContext',e);return null;}
+  }
+  function getContext(){return ctx||ensureContext();}
+
+  function makeACWrapper(PrevAC){
+    if(typeof PrevAC!=='function')return null;
+    function WrappedAC(){
+      if(mgr.disposed){return Reflect.construct(PrevAC,arguments,PrevAC);}
+      if(ctx&&!mgr._creatingCtx)return ctx;
+      var outer=!mgr._creatingCtx;
+      if(outer)mgr._creatingCtx=true;
+      var c;
+      try{c=Reflect.construct(PrevAC,arguments,PrevAC);}
+      finally{if(outer)mgr._creatingCtx=false;}
+      if(outer){if(!ctx){srcStats.contextsCreated++;attachContext(c);}}
+      return c;
+    }
+    WrappedAC.prototype=PrevAC.prototype;
+    try{Object.setPrototypeOf(WrappedAC,PrevAC);}catch(e){}
+    try{WrappedAC.__fbAudioManagerWrapperV1=true;}catch(e){}
+    return WrappedAC;
+  }
+  function installConstructors(){
+    try{
+      var keys=['AudioContext','webkitAudioContext'],changed=false;
+      for(var i=0;i<keys.length;i++){
+        var k=keys[i],cur=win[k];
+        if(typeof cur!=='function')continue;
+        if(cur.__fbAudioManagerWrapperV1&&cur.__fbAudioOwner===mgr)continue;
+        var w=makeACWrapper(cur);
+        if(!w)continue;
+        try{w.__fbAudioOwner=mgr;}catch(e){}
+        try{win[k]=w;changed=true;if(k==='AudioContext'){acWrapped=w;prevAC=cur;}else wacWrapped=w;}catch(e){recordError('installConstructors',e);}
+      }
+      if(changed)ctorReinstalls++;
+    }catch(e){recordError('installConstructors',e);}
+  }
+  mgr._attachContext=attachContext;
+
+  function categoryForConnect(){
+    var h=null;
+    if(hints.length)h=hints[hints.length-1];
+    else if(creationHint&&nowReal()<creationHint.until)h=creationHint.category;
+    return h||null;
+  }
+  function busForCategory(cat,legacyDefault){
+    if(!buses)return null;
+    if(cat==='music')return buses.music;
+    if(cat==='dialogue')return buses.dialogue;
+    if(cat==='ambience')return legacyDefault?buses.ambienceInput:buses.subs.ambience;
+    if(cat==='legacyAmbience')return buses.ambienceInput;
+    if(cat&&buses.subs[cat])return buses.subs[cat];
+    if(legacyDefault)return buses.legacyInput;
+    return buses.sfx;
+  }
+  function routeVoiceNode(node,cat,legacyDefault){
+    if(!buses)return null;
+    return busForCategory(cat,legacyDefault);
+  }
+  function installConnect(){
+    try{
+      var proto=win.AudioNode&&win.AudioNode.prototype;
+      if(!proto||typeof proto.connect!=='function')return false;
+      var cur=proto.connect;
+      if(cur.__fbAudioManagerWrapperV1&&cur.__fbAudioOwner===mgr)return true;
+      underlyingConnect=cur;
+      var wrapper=function connect(dest){
+        try{
+          if(!mgr.disposed&&ctx&&buses){
+            if(dest===ctx.destination){
+              var target=routeVoiceNode(this,categoryForConnect(),false);
+              if(target){rawConnectTo(this,target,arguments);return dest;}
+            }else{
+              var marker=findLegacyTarget(dest);
+              if(marker){
+                var h=categoryForConnect();
+                var target2=routeVoiceNode(this,h,true);
+                if(target2){rawConnectTo(this,target2,arguments);return dest;}
+              }
+            }
+          }
+        }catch(e){recordError('connect',e);}
+        return rawConnectApply(this,arguments);
+      };
+      wrapper.__fbAudioManagerWrapperV1=true;
+      wrapper.__fbAudioOwner=mgr;
+      proto.connect=wrapper;
+      connectReinstalls++;
+      return true;
+    }catch(e){recordError('installConnect',e);return false;}
+  }
+  // Underlying connect (mixer wrapper or native). Kept in a closure variable
+  // that is refreshed every time our wrapper is installed.
+  // Internal manager wiring and routed legacy connections always use the
+  // native connect captured before ANY wrapper existed, so nested wrappers
+  // (FB-009 mixer, earlier installs) can never recurse into each other.
+  function rawConnectApply(node,args){try{return nativeConnect?nativeConnect.apply(node,args):undefined;}catch(e){recordError('rawConnect',e);return undefined;}}
+  function rawConnectTo(node,target,args){
+    try{
+      var out=[target];
+      for(var i=1;i<args.length;i++)out.push(args[i]);
+      return nativeConnect?nativeConnect.apply(node,out):undefined;
+    }catch(e){recordError('rawConnect',e);return undefined;}
+  }
+  function rawConnect(node,target){try{return nativeConnect?nativeConnect.call(node,target):undefined;}catch(e){recordError('rawConnect',e);return undefined;}}
+  function findLegacyTarget(dest){try{return legacyTargets.get(dest)||null;}catch(e){return null;}}
+  // Expose internals for the connect wrapper installed once per window.
+  mgr._ctx=function(){return ctx;};
+  mgr._buses=function(){return buses;};
+  mgr._activeHint=categoryForConnect;
+  mgr._busForCategory=busForCategory;
+  mgr._legacyTarget=findLegacyTarget;
+  mgr._rawConnect=rawConnectApply;
+
+  // ---- buses ----------------------------------------------------------------
+  function buildBuses(){
+    if(buses||!ctx)return buses;
+    try{
+      var c=ctx;
+      var master=c.createGain();master.gain.value=settings.master;
+      var music=c.createGain();music.gain.value=settings.music;
+      var dialogue=c.createGain();dialogue.gain.value=settings.dialogue;
+      var sfx=c.createGain();sfx.gain.value=settings.sfx;
+      var subs={};
+      SUBCATEGORIES.forEach(function(name){
+        var g=c.createGain();g.gain.value=(subVolumes[name]||1);
+        try{rawConnect(g,sfx);}catch(e){}
+        subs[name]=g;
+      });
+      try{rawConnect(music,master);rawConnect(dialogue,master);rawConnect(sfx,master);}catch(e){}
+      // Approved B1 legacy chain: 0.80 ambient trim -> limiter (-12 dB, 3:1) -> sfx.
+      var legacyInput=c.createGain();legacyInput.gain.value=0.80;
+      var ambienceInput=c.createGain();ambienceInput.gain.value=0.80;
+      var limiter=c.createDynamicsCompressor();
+      try{limiter.threshold.value=-12;limiter.ratio.value=3;}catch(e){}
+      try{rawConnect(legacyInput,limiter);rawConnect(ambienceInput,limiter);rawConnect(limiter,sfx);}catch(e){}
+      // Marker node for legacy code that connects to "ambientBus": connections to
+      // this node are redirected by the connect wrapper (never reaches it).
+      var legacyTarget=c.createGain();legacyTarget.gain.value=1;
+      try{legacyTargets.set(legacyTarget,{kind:'legacyAmbient'});legacyTargetNodes.push(legacyTarget);}catch(e){}
+      buses={master:master,music:music,dialogue:dialogue,sfx:sfx,subs:subs,legacyInput:legacyInput,ambienceInput:ambienceInput,limiter:limiter,legacyTarget:legacyTarget};
+      try{rawConnect(master,c.destination);}catch(e){recordError('master-connect',e);}
+      applyBusGains(0.02);
+      return buses;
+    }catch(e){recordError('buildBuses',e);return null;}
+  }
+  function effectiveGain(key){
+    var g=settings[key];
+    if(key==='sfx')g*=duckFactor('sfx');
+    if(key==='music')g*=duckFactor('music');
+    if(key==='dialogue')g*=duckFactor('dialogue');
+    return clamp01(g);
+  }
+  function duckFactor(key){
+    var f=1;
+    for(var id in ducks){if(!Object.prototype.hasOwnProperty.call(ducks,id))continue;var d=ducks[id];var v=d[key];if(typeof v==='number'&&isFinite(v))f=Math.min(f,clamp(v,0,1));}
+    return f;
+  }
+  function applyBusGains(tau){
+    if(!buses||!ctx)return;
+    try{
+      var t=ctx.currentTime;
+      if(tau&&tau>0){
+        buses.master.gain.setTargetAtTime(clamp01(settings.master),t,tau);
+        buses.music.gain.setTargetAtTime(effectiveGain('music'),t,tau);
+        buses.dialogue.gain.setTargetAtTime(effectiveGain('dialogue'),t,tau);
+        buses.sfx.gain.setTargetAtTime(effectiveGain('sfx'),t,tau);
+        SUBCATEGORIES.forEach(function(name){
+          var base=(name==='ambience')?clamp01(subVolumes[name]*duckFactor('ambience')):clamp01(subVolumes[name]||1);
+          buses.subs[name].gain.setTargetAtTime(base,t,tau);
+        });
+      }else{
+        buses.master.gain.value=clamp01(settings.master);
+        buses.music.gain.value=effectiveGain('music');
+        buses.dialogue.gain.value=effectiveGain('dialogue');
+        buses.sfx.gain.value=effectiveGain('sfx');
+        SUBCATEGORIES.forEach(function(name){
+          buses.subs[name].gain.value=(name==='ambience')?clamp01(subVolumes[name]*duckFactor('ambience')):clamp01(subVolumes[name]||1);
+        });
+      }
+    }catch(e){recordError('applyBusGains',e);}
+  }
+  function normalizeAudioInput(settingsOrAudio){
+    var out={master:1,music:1,sfx:1,dialogue:1};
+    if(!settingsOrAudio){return readStoredAudio(win);}
+    var a=isObj(settingsOrAudio.audio)?settingsOrAudio.audio:settingsOrAudio;
+    if(!isObj(a))return readStoredAudio(win);
+    ['master','music','sfx','dialogue'].forEach(function(k){out[k]=clamp01(a[k]===undefined?1:a[k]);});
+    return out;
+  }
+  function applySettings(settingsOrAudio,opt){
+    opt=opt||{};
+    if(settingsOrAudio&&isObj(settingsOrAudio.audio)&&settingsOrAudio.schema&&settingsOrAudio.schema!=='DUMB-AGENT-SETTINGS'){/* still accept audio block */}
+    var next=normalizeAudioInput(settingsOrAudio);
+    settings=next;
+    var tau=(opt.tau!==undefined)?Number(opt.tau):0.06;
+    if(ctx){
+      if(ctx.state==='running')applyBusGains(tau);
+      else applyBusGains(0);
+    }
+    return getVolumes();
+  }
+  function getVolumes(){
+    return {master:settings.master,music:settings.music,dialogue:settings.dialogue,sfx:settings.sfx,
+      effective:{master:clamp01(settings.master),music:effectiveGain('music'),dialogue:effectiveGain('dialogue'),sfx:effectiveGain('sfx')},
+      subcategories:merge(subVolumes,{ambience:clamp01(subVolumes.ambience*duckFactor('ambience'))}),
+      duck:activeDuckSummary()};
+  }
+  function activeDuckSummary(){var ids=Object.keys(ducks);return {active:ids.length,ids:ids,factors:{music:duckFactor('music'),sfx:duckFactor('sfx'),ambience:duckFactor('ambience'),dialogue:duckFactor('dialogue')}};}
+  function setCategoryVolume(name,value){
+    if(CATEGORIES.indexOf(name)<0)return false;
+    settings[name]=clamp01(value);
+    if(ctx)applyBusGains(ctx.state==='running'?0.04:0);
+    return true;
+  }
+  function setSubcategoryVolume(name,value){
+    if(SUBCATEGORIES.indexOf(name)<0)return false;
+    subVolumes[name]=clamp01(value);
+    if(ctx)applyBusGains(ctx.state==='running'?0.04:0);
+    return true;
+  }
+  function refreshSettings(){return applySettings(null,{tau:0.06});}
+
+  // ---- source tracking (diagnostics) ----------------------------------------
+  function trackSource(node,kind){
+    try{
+      if(activeSources.has(node))return;
+      activeSources.add(node);
+      srcStats.started++;srcStats.active=activeSources.size;srcStats.peak=Math.max(srcStats.peak,srcStats.active);
+      if(kind==='buffer'&&node.loop===true){srcStats.loopsActive++;srcStats.loopsPeak=Math.max(srcStats.loopsPeak,srcStats.loopsActive);node.__fbCountedLoop=true;}
+      if(kind==='osc'){activeOscillators.add(node);srcStats.oscActive=activeOscillators.size;}
+      node.addEventListener('ended',function onEnd(){
+        try{node.removeEventListener('ended',onEnd);}catch(e){}
+        if(!activeSources.has(node))return;
+        activeSources.delete(node);srcStats.ended++;srcStats.active=activeSources.size;
+        if(node.__fbCountedLoop){node.__fbCountedLoop=false;srcStats.loopsActive=Math.max(0,srcStats.loopsActive-1);}
+        if(activeOscillators.has(node)){activeOscillators.delete(node);srcStats.oscActive=activeOscillators.size;}
+      });
+    }catch(e){}
+  }
+  function installSourceTracking(){
+    if(!ctx||ctx.__fbSourceTracking)return;
+    try{
+      ctx.__fbSourceTracking=true;
+      var c=ctx;
+      ['createGain','createBiquadFilter','createStereoPanner','createPanner','createConvolver','createDynamicsCompressor','createOscillator','createBufferSource'].forEach(function(fn){
+        if(typeof c[fn]!=='function'||c[fn].__fbCounted)return;
+        var orig=c[fn];
+        var counted=function(){
+          var n=orig.apply(c,arguments);
+          try{
+            if(fn==='createGain')nodeStats.gain++;
+            else if(fn==='createBiquadFilter'){nodeStats.filter++;if(n&&(fn==='createBiquadFilter'))n.__fbFilter=true;}
+            else if(fn==='createStereoPanner'||fn==='createPanner')nodeStats.panner++;
+            else if(fn==='createConvolver')nodeStats.convolver++;
+            else if(fn==='createDynamicsCompressor')nodeStats.compressor++;
+            else if(fn==='createOscillator')nodeStats.oscillator++;
+            else if(fn==='createBufferSource')nodeStats.bufferSource++;
+          }catch(e){}
+          return n;
+        };
+        counted.__fbCounted=true;
+        try{Object.defineProperty(counted,'__fbOrig',{value:orig});}catch(e){}
+        c[fn]=counted;
+      });
+      var bufProto=win.AudioBufferSourceNode&&win.AudioBufferSourceNode.prototype;
+      var oscProto=win.OscillatorNode&&win.OscillatorNode.prototype;
+      function wrapStart(proto,kind){
+        if(!proto||typeof proto.start!=='function'||proto.start.__fbTracked)return;
+        var orig=proto.start;
+        proto.start=function(){
+          try{trackSource(this,kind);}catch(e){}
+          return orig.apply(this,arguments);
+        };
+        proto.start.__fbTracked=true;
+        try{proto.start.__fbOrig=orig;}catch(e){}
+      }
+      wrapStart(bufProto,'buffer');
+      wrapStart(oscProto,'osc');
+    }catch(e){recordError('installSourceTracking',e);}
+  }
+
+  // ---- FB-009 mixer compatibility -------------------------------------------
+  function neutralizeMixer(){
+    try{
+      var mix=win.FreebuffAgentAudio&&win.FreebuffAgentAudio.defaultMixer;
+      if(!mix)return false;
+      if(mix===mixerHooked)return true;
+      if(typeof mix.apply==='function'){
+        var origApply=mix.apply;
+        mix.apply=function(s){
+          try{mgr.applySettings(s);}catch(e){}
+          try{return origApply.call(mix,{audio:UNITY_AUDIO});}catch(e){return mix;}
+        };
+      }
+      if(typeof mix.suspendAll==='function'){
+        var origSus=mix.suspendAll;
+        mix.suspendAll=function(){
+          var n=origSus.apply(mix,arguments);
+          try{mgr.pause('interface');}catch(e){}
+          return n;
+        };
+      }
+      if(typeof mix.resumeAll==='function'){
+        var origRes=mix.resumeAll;
+        mix.resumeAll=function(){
+          var n=origRes.apply(mix,arguments);
+          try{mgr.resume();}catch(e){}
+          return n;
+        };
+      }
+      if(typeof mix.setCreationHint==='function'){
+        var origHint=mix.setCreationHint;
+        mix.setCreationHint=function(cat,holdMs){
+          var r=origHint.apply(mix,arguments);

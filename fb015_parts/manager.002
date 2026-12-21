@@ -1,0 +1,274 @@
+          try{if(cat==='music'||cat==='dialogue'||cat==='sfx'||cat==='ambience')mgr.setCreationHint(cat,holdMs||60);}catch(e){}
+          return r;
+        };
+      }
+      mixerHooked=mix;
+      // Neutralize the FB-009 mixer's own gains with the ORIGINAL apply (calling
+      // the wrapped apply here would push unity into the manager), then reload
+      // the persisted audio settings so they are never overwritten by unity.
+      try{if(typeof origApply==='function')origApply.call(mix,{audio:UNITY_AUDIO});else if(typeof mix.apply==='function')mix.apply({audio:UNITY_AUDIO});}catch(e){}
+      try{mgr.applySettings(null,{tau:0.02});}catch(e){}
+      return true;
+    }catch(e){recordError('neutralizeMixer',e);return false;}
+  }
+  function hookPoll(){
+    if(mgr.disposed)return;
+    if(!mixerHooked)neutralizeMixer();
+    try{
+      var proto=win.AudioNode&&win.AudioNode.prototype;
+      if(proto&&typeof proto.connect==='function'&&!(proto.connect.__fbAudioManagerWrapperV1&&proto.connect.__fbAudioOwner===mgr))installConnect();
+      var AC=win.AudioContext;
+      if(typeof AC==='function'&&(!AC.__fbAudioManagerWrapperV1||AC.__fbAudioOwner!==mgr))installConstructors();
+    }catch(e){}
+  }
+
+  // ---- lifecycle ------------------------------------------------------------
+  function onContextState(){
+    try{
+      lifecycle.contextState=ctx.state;
+      if(ctx.state==='running'){
+        lifecycle.unlocked=true;lifecycle.interrupted=false;
+        if(lifecycle.needsGesture){lifecycle.needsGesture=false;}
+        hideRecovery();
+      }else if(ctx.state==='suspended'||ctx.state==='interrupted'){
+        if(ctx.state==='interrupted')lifecycle.interrupted=true;
+        if(lifecycle.unlocked&&!lifecycle.paused&&!lifecycle.hidden&&mgr.started){
+          lifecycle.needsGesture=true;
+          showRecovery();
+        }
+      }
+    }catch(e){recordError('statechange',e);}
+  }
+  function unlock(){
+    try{
+      var c=getContext();
+      if(!c)return Promise.resolve(false);
+      lifecycle.unlocked=true;
+      if(lifecycle.paused||lifecycle.hidden)return Promise.resolve(c.state==='running');
+      if(c.state==='running'){lifecycle.needsGesture=false;hideRecovery();return Promise.resolve(true);}
+      var p;
+      try{p=c.resume();}catch(e){recordError('unlock-resume',e);return Promise.resolve(false);}
+      return Promise.resolve(p).then(function(){
+        var ok=ctx.state==='running';
+        if(ok){lifecycle.unlocked=true;lifecycle.needsGesture=false;hideRecovery();}
+        return ok;
+      }).catch(function(e){recordError('unlock',e);return false;});
+    }catch(e){recordError('unlock',e);return Promise.resolve(false);}
+  }
+  function onGesture(ev){
+    try{
+      if(ev&&ev.isTrusted===false)return;
+      lifecycle.lastGestureAt=nowReal();
+      if(!ctx)return;
+      if(lifecycle.paused||lifecycle.hidden)return;
+      if(ctx.state!=='running')unlock();
+    }catch(e){}
+  }
+  function onVisibility(){
+    try{
+      var hidden=!!doc.hidden;
+      if(hidden){
+        if(lifecycle.hidden)return;
+        lifecycle.hidden=true;
+        lifecycle.wasRunningBeforeHidden=!!(ctx&&ctx.state==='running');
+        if(ctx&&ctx.state==='running'){try{var p=ctx.suspend();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+      }else{
+        if(!lifecycle.hidden)return;
+        lifecycle.hidden=false;
+        if(ctx&&lifecycle.wasRunningBeforeHidden&&!lifecycle.paused){
+          try{
+            var pr=ctx.resume();
+            if(pr&&pr.then)pr.then(function(){if(ctx.state!=='running'){lifecycle.needsGesture=true;showRecovery();}}).catch(function(){lifecycle.needsGesture=true;showRecovery();});
+            else if(ctx.state!=='running'){lifecycle.needsGesture=true;showRecovery();}
+          }catch(e){lifecycle.needsGesture=true;showRecovery();}
+        }
+        lastTickReal=0;
+      }
+    }catch(e){recordError('visibility',e);}
+  }
+  function onPageHide(ev){
+    try{
+      if(ev&&ev.persisted){if(ctx&&ctx.state==='running'){try{ctx.suspend();}catch(e){}}return;}
+      dispose({closeContext:true,keepInstance:false});
+    }catch(e){}
+  }
+  function onPageShow(ev){
+    try{
+      if(ev&&ev.persisted){lifecycle.hidden=false;if(ctx&&ctx.state!=='running'&&!lifecycle.paused)unlock();}
+    }catch(e){}
+  }
+  function installLifecycle(){
+    if(lifecycle.installed)return;
+    lifecycle.installed=true;
+    if(doc){
+      lifecycle.visibilityHandler=onVisibility;
+      try{doc.addEventListener('visibilitychange',onVisibility);}catch(e){}
+      lifecycle.pagehideHandler=onPageHide;
+      try{win.addEventListener('pagehide',onPageHide);}catch(e){}
+      lifecycle.pageshowHandler=onPageShow;
+      try{win.addEventListener('pageshow',onPageShow);}catch(e){}
+      var types=['pointerdown','touchstart','touchend','click','keydown'];
+      types.forEach(function(t){
+        try{
+          var h=function(ev){onGesture(ev);};
+          win.addEventListener(t,h,{capture:true,passive:true});
+          lifecycle.gestureHandlers.push({type:t,fn:h,opts:{capture:true,passive:true}});
+        }catch(e){}
+      });
+    }
+    lifecycle.hidden=!!(doc&&doc.hidden);
+  }
+  function uninstallLifecycle(){
+    if(!lifecycle.installed)return;
+    lifecycle.installed=false;
+    try{if(lifecycle.visibilityHandler&&doc)doc.removeEventListener('visibilitychange',lifecycle.visibilityHandler);}catch(e){}
+    try{if(lifecycle.pagehideHandler)win.removeEventListener('pagehide',lifecycle.pagehideHandler);}catch(e){}
+    try{if(lifecycle.pageshowHandler)win.removeEventListener('pageshow',lifecycle.pageshowHandler);}catch(e){}
+    lifecycle.gestureHandlers.forEach(function(h){try{win.removeEventListener(h.type,h.fn,h.opts);}catch(e){}});
+    lifecycle.gestureHandlers=[];
+  }
+  function showRecovery(){
+    if(!config.recoveryUi||!doc||!lifecycle.unlocked)return;
+    try{
+      if(lifecycle.paused)return;
+      if(!recoveryBtn){
+        recoveryBtn=doc.createElement('button');
+        recoveryBtn.id='fb015-audio-recovery';
+        recoveryBtn.type='button';
+        recoveryBtn.textContent='TAP FOR SOUND';
+        recoveryBtn.setAttribute('aria-label','Restore game audio');
+        recoveryBtn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:2600;padding:5px 12px;font:bold 10px monospace;letter-spacing:.08em;background:#16241b;color:#d7e8d2;border:1px solid #647a65;border-radius:2px;opacity:.92;touch-action:manipulation;display:none;';
+        recoveryBtn.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();unlock();},{passive:true});
+        (doc.body||doc.documentElement).appendChild(recoveryBtn);
+      }
+      recoveryBtn.style.display='block';
+    }catch(e){}
+  }
+  function hideRecovery(){
+    try{
+      if(recoveryTimer){win.clearTimeout(recoveryTimer);recoveryTimer=null;}
+      if(recoveryBtn)recoveryBtn.style.display='none';
+    }catch(e){}
+  }
+
+  // ---- assets ---------------------------------------------------------------
+  function decodeAudio(c,arrayBuffer){
+    return new Promise(function(resolve,reject){
+      var done=false;
+      function ok(b){if(done)return;done=true;resolve(b);}
+      function no(e){if(done)return;done=true;reject(e);}
+      try{
+        var p=c.decodeAudioData(arrayBuffer,ok,no);
+        if(p&&typeof p.then==='function')p.then(ok,no);
+      }catch(e){no(e);}
+    });
+  }
+  function cacheStatus(){
+    var used=0;assetCache.forEach(function(v){used++;});
+    return {entries:used,max:config.maxCachedAssets,loading:assetLoading.size,keys:Array.from(assetCache.keys())};
+  }
+  function evictCache(){
+    try{
+      while(assetCache.size>config.maxCachedAssets){
+        var victim=null,victimAt=Infinity;
+        assetCache.forEach(function(v,k){
+          if(v.refs>0||v.pinned||v.sceneCurrent)return;
+          if(v.lastUsed<victimAt){victimAt=v.lastUsed;victim=k;}
+        });
+        if(!victim)break;
+        assetCache.delete(victim);
+      }
+    }catch(e){}
+  }
+  function loadAsset(def){
+    def=def||{};var key=def.key||def.url;if(!key)return Promise.resolve(null);
+    if(assetCache.has(key)){
+      var e=assetCache.get(key);e.lastUsed=nowReal();e.refs++;if(def.owner&&!e.owner)e.owner=def.owner;
+      return Promise.resolve(e.buffer);
+    }
+    if(assetLoading.has(key))return assetLoading.get(key);
+    var c=ensureContext();
+    if(!c)return Promise.resolve(null);
+    var owner=def.owner||null;
+    var job;
+    if(def.buffer){job=Promise.resolve(def.buffer);}
+    else if(typeof def.decode==='function'){
+      job=Promise.resolve().then(function(){return def.decode(c,key);});
+    }else if(typeof def.url==='string'&&typeof win.fetch==='function'){
+      job=win.fetch(def.url).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).then(function(ab){return decodeAudio(c,ab);});
+    }else{return Promise.resolve(null);}
+    job=job.then(function(buffer){
+      assetLoading.delete(key);
+      if(!buffer||!isFinite(buffer.duration)||buffer.duration<=0){recordError('loadAsset','invalid buffer for '+key);return null;}
+      if(assetCache.has(key)){var old=assetCache.get(key);return old.buffer;}
+      var entry={key:key,buffer:buffer,duration:buffer.duration,owner:owner,refs:(def.keep?1:0),pinned:!!def.pinned,lastUsed:nowReal(),createdAt:nowReal()};
+      assetCache.set(key,entry);
+      evictCache();
+      return buffer;
+    }).catch(function(e){assetLoading.delete(key);recordError('loadAsset:'+key,e);return null;});
+    assetLoading.set(key,job);
+    return job;
+  }
+  function createProceduralAsset(key,fn,opt){
+    opt=opt||{};
+    if(assetCache.has(key)){var e=assetCache.get(key);e.lastUsed=nowReal();return e.buffer;}
+    var c=ensureContext();if(!c)return null;
+    try{
+      var b=fn(c,mgr);
+      if(!b||!isFinite(b.duration)||b.duration<=0)throw Error('invalid procedural buffer');
+      assetCache.set(key,{key:key,buffer:b,duration:b.duration,owner:opt.owner||null,refs:opt.keep?1:0,pinned:!!opt.pinned,lastUsed:nowReal(),createdAt:nowReal()});
+      evictCache();
+      return b;
+    }catch(err){recordError('createProceduralAsset:'+key,err);return null;}
+  }
+  function getAsset(key){var e=assetCache.get(key);if(!e)return null;e.lastUsed=nowReal();return e.buffer;}
+  function hasAsset(key){return assetCache.has(key);}
+  function releaseAsset(key){
+    var e=assetCache.get(key);if(!e)return false;
+    e.refs=Math.max(0,e.refs-1);
+    if(e.refs===0&&!e.pinned&&e.evictNow){assetCache.delete(key);return true;}
+    return false;
+  }
+
+  // ---- spatial / occlusion --------------------------------------------------
+  function emitterPos(e){return e.def.position||{x:0,y:0};}
+  function attenuation(def,dist){
+    var range=num(def.range,12),ref=Math.max(0.01,num(def.refDistance,0.5));
+    if(!(dist<range))return 0;
+    var mode=def.rolloff||'quadratic';
+    var att;
+    if(mode==='linear'){att=clamp(1-dist/range,0,1);}
+    else if(mode==='inverse'){
+      var k=num(def.rolloffFactor,1);
+      var inv=dist<=ref?1:(ref/(ref+k*(dist-ref)));
+      var edge=clamp((range-dist)/(range*0.25),0,1);
+      att=inv*edge;
+    }else{
+      var f=clamp(1-dist/range,0,1);att=f*f;
+    }
+    if(dist<ref)att=1;
+    return clamp(att,0,1);
+  }
+  function wallRunsBetween(from,to){
+    if(!occlusionFns.isSolidTile||!config.metersPerUnit)return 0;
+    try{
+      var mpu=config.metersPerUnit;
+      var ax=from.x/mpu,ay=from.y/mpu,bx=to.x/mpu,by=to.y/mpu;
+      var x=Math.floor(ax),y=Math.floor(ay),ex=Math.floor(bx),ey=Math.floor(by);
+      if(x===ex&&y===ey)return 0;
+      var dx=bx-ax,dy=by-ay,sx=Math.sign(dx),sy=Math.sign(dy);
+      var tDeltaX=dx===0?Infinity:Math.abs(1/dx),tDeltaY=dy===0?Infinity:Math.abs(1/dy);
+      var tMaxX=dx===0?Infinity:(dx<0?ax-x:x+1-ax)*tDeltaX;
+      var tMaxY=dy===0?Infinity:(dy<0?ay-y:y+1-ay)*tDeltaY;
+      var inSolid=!!occlusionFns.isSolidTile(x,y),runs=0,steps=0;
+      while((x!==ex||y!==ey)&&steps++<128){
+        if(Math.abs(tMaxX-tMaxY)<1e-9){x+=sx;y+=sy;tMaxX+=tDeltaX;tMaxY+=tDeltaY;}
+        else if(tMaxX<tMaxY){x+=sx;tMaxX+=tDeltaX;}else{y+=sy;tMaxY+=tDeltaY;}
+        if(x===ex&&y===ey)break; // never count the endpoint cell
+        var solid=!!occlusionFns.isSolidTile(x,y);
+        if(solid&&!inSolid)runs++;
+        inSolid=solid;
+      }
+      return runs;
+    }catch(e){return 0;}
+  }
