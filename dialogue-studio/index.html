@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e12">
+  <title>Bean Boy Studios — Dialogue Recording Studio</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">BB</div>
+      <div class="brand-text">
+        <div class="brand-name">BEAN BOY STUDIOS</div>
+        <div class="brand-sub">DIALOGUE RECORDING STUDIO</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="top-select" for="packageSelect">
+        <span>PACKAGE</span>
+        <select id="packageSelect" aria-label="Select recording package" disabled></select>
+      </label>
+      <button id="importBtn" class="btn btn-secondary" type="button">IMPORT PACKAGE</button>
+      <button id="exportBtn" class="btn btn-primary" type="button" disabled>EXPORT ACCEPTED (.ZIP)</button>
+      <button id="testBtn" class="btn btn-secondary" type="button">MIC &amp; PLAYBACK TEST</button>
+    </div>
+  </header>
+
+  <input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+  <div id="globalNotice" class="global-notice" role="status" hidden></div>
+
+  <main id="emptyState" class="empty-state">
+    <section class="empty-card">
+      <div class="eyebrow">BEAN BOY STUDIOS</div>
+      <h1>Dialogue Recording Studio</h1>
+      <p class="lead">Import one dialogue package, hear each prerecorded NPC cue, record your response automatically after the cue, review and accept your take, then export your accepted recordings as one ZIP.</p>
+      <div class="empty-actions">
+        <button id="emptyImportBtn" class="btn btn-primary btn-large" type="button">IMPORT DIALOGUE PACKAGE (.ZIP)</button>
+        <a class="btn btn-secondary btn-large" href="samples/DUMB_B2_Recording_Package.zip" download>DOWNLOAD SAMPLE PACKAGE (.ZIP)</a>
+      </div>
+      <div class="empty-notes">
+        <p><strong>Sample package:</strong> includes synthetic demonstration voices for testing. It is not production D.U.M.B. audio.</p>
+        <p><strong>Privacy:</strong> everything runs in this browser. No account, no uploads, no external AI service, no telemetry.</p>
+        <p><strong>Storage:</strong> accepted takes and imported packages stay in this browser's local storage. Safari can clear website data. Export a ZIP to keep a durable backup.</p>
+        <p><strong>Best recording:</strong> use headphones to reduce speaker bleed from the NPC cue into your microphone.</p>
+      </div>
+    </section>
+  </main>
+
+  <main id="workspace" class="workspace" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Scenes and assignments">
+      <section class="panel package-card">
+        <div class="eyebrow">ACTIVE PACKAGE</div>
+        <h2 id="pkgTitle"></h2>
+        <div id="pkgProject" class="pkg-project"></div>
+        <div id="pkgMeta" class="pkg-meta"></div>
+        <div class="stats-grid">
+          <div class="stat"><span class="stat-value" id="totalCount">0</span><span class="stat-label">Total</span></div>
+          <div class="stat"><span class="stat-value" id="completedCount">0</span><span class="stat-label">Completed</span></div>
+          <div class="stat"><span class="stat-value" id="remainingCount">0</span><span class="stat-label">Remaining</span></div>
+        </div>
+        <progress id="overallProgress" max="1" value="0" aria-label="Overall completion"></progress>
+        <button id="resumeNextBtn" class="btn btn-secondary btn-wide" type="button">RESUME NEXT UNFINISHED</button>
+        <div id="revisionWarning" class="callout warning" hidden></div>
+        <div class="callout subtle">Stored only in this browser. Clearing Safari website data can erase recordings. Export a ZIP for a durable backup.</div>
+      </section>
+      <section class="panel scenes-panel">
+        <div class="eyebrow">SCENES</div>
+        <div id="scenesList" class="scenes-list"></div>
+        <div class="eyebrow assignments-heading" id="assignmentsHeading">ASSIGNMENTS IN SELECTED SCENE</div>
+        <div id="assignmentsList" class="assignments-list"></div>
+      </section>
+    </aside>
+
+    <section id="recordingPanel" class="panel recording-panel" aria-label="Recording assignment">
+      <div class="recording-head">
+        <div class="recording-titles">
+          <div id="sceneLabel" class="eyebrow"></div>
+          <div id="assignmentCounter" class="counter"></div>
+        </div>
+        <div id="statusChip" class="status-chip status-idle" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">READY</span>
+          <span id="statusTime"></span>
+        </div>
+      </div>
+      <div class="recording-meta">
+        <label class="scene-select" for="sceneSelect">
+          <span>SCENE</span>
+          <select id="sceneSelect" aria-label="Select scene"></select>
+        </label>
+        <div id="currentProjectLine" class="meta-line"></div>
+      </div>
+
+      <div id="recordingScroll" class="recording-scroll">
+        <section id="cueSection" class="cue-section">
+          <div class="eyebrow">PRECEDING NPC PERFORMANCE</div>
+          <div id="cueList" class="cue-list"></div>
+        </section>
+
+        <section id="scriptCard" class="script-card">
+          <div class="speaker-row">
+            <span class="eyebrow">RECORD AS</span>
+            <span id="recordSpeaker" class="speaker-name"></span>
+          </div>
+          <div id="nonverbalLabel" class="eyebrow nonverbal-label" hidden>NONVERBAL PERFORMANCE</div>
+          <div id="scriptText" class="script-text"></div>
+          <div id="nonverbalBlock" class="info-block" hidden>
+            <div class="info-label">NONVERBAL NOTE</div>
+            <div id="nonverbalText" class="info-text"></div>
+          </div>
+          <div id="directionBlock" class="info-block" hidden>
+            <div class="info-label">PERFORMANCE DIRECTION</div>
+            <div id="directionText" class="info-text"></div>
+          </div>
+          <div id="contextBlock" class="info-block" hidden>
+            <div class="info-label">SCENE / NARRATIVE CONTEXT</div>
+            <div id="contextText" class="info-text"></div>
+          </div>
+        </section>
+
+        <section id="reviewSection" class="review-section">
+          <div class="eyebrow">TAKE REVIEW</div>
+          <div id="takeInfo" class="take-info"></div>
+          <audio id="takePlayer" controls playsinline preload="metadata"></audio>
+          <div id="takePlayerEmpty" class="take-empty">No take recorded for this assignment yet.</div>
+          <div id="acceptedNote" class="callout subtle" hidden></div>
+        </section>
+
+        <div id="messageBox" class="message-box" role="alert" hidden></div>
+      </div>
+
+      <div id="controlsBar" class="controls-bar">
+        <div class="controls-primary">
+          <button id="playCueRecordBtn" class="btn btn-record primary-action" type="button">PLAY CUE &amp; RECORD</button>
+          <button id="stopRecordBtn" class="btn btn-stop" type="button" disabled>STOP RECORDING</button>
+        </div>
+        <div class="controls-secondary">
+          <button id="playCueOnlyBtn" class="btn btn-secondary" type="button">PLAY CUE ONLY</button>
+          <button id="reviewTakeBtn" class="btn btn-secondary" type="button" disabled>REVIEW TAKE</button>
+          <button id="retakeBtn" class="btn btn-secondary" type="button" disabled>RETAKE</button>
+          <button id="acceptNextBtn" class="btn btn-accept" type="button" disabled>ACCEPT &amp; NEXT</button>
+        </div>
+        <div class="controls-nav">
+          <button id="prevBtn" class="btn btn-ghost" type="button">PREVIOUS ASSIGNMENT</button>
+          <button id="nextBtn" class="btn btn-ghost" type="button">NEXT ASSIGNMENT</button>
+          <button id="sceneSelectBtn" class="btn btn-ghost" type="button">SCENE SELECTION</button>
+          <span class="privacy-note">Offline · No uploads · Headphones recommended</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="testPanel" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="testTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">BEAN BOY STUDIOS</div>
+          <h2 id="testTitle">MIC &amp; PLAYBACK TEST</h2>
+        </div>
+        <button id="closeTestBtn" class="btn btn-ghost" type="button">CLOSE</button>
+      </div>
+      <p class="modal-copy">Use headphones during production recording. This test uses the microphone only while the test is running. Check that the level meter moves when you speak, and that you can hear the test tone through your headphones or speaker.</p>
+      <div id="formatInfo" class="format-info"></div>
+      <div class="meter-row">
+        <span class="eyebrow">MIC LEVEL</span>
+        <progress id="micLevel" max="1" value="0"></progress>
+        <span id="micLevelText" class="meter-text">—</span>
+      </div>
+      <div id="testStatus" class="test-status">Microphone is off.</div>
+      <div class="modal-actions">
+        <button id="startMicTestBtn" class="btn btn-primary" type="button">START MIC TEST</button>
+        <button id="stopMicTestBtn" class="btn btn-secondary" type="button" disabled>STOP TEST</button>
+        <button id="playToneBtn" class="btn btn-secondary" type="button">PLAY TEST TONE</button>
+      </div>
+      <div id="testMessage" class="message-box" role="alert" hidden></div>
+    </div>
+  </div>
+</div>
+<script src="zip.js"></script>
+<script src="db.js"></script>
+<script src="manifest.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+<script src="app-render.js"></script>
+<script src="app-import.js"></script>
+<script src="app-record.js"></script>
+<script src="app-init.js"></script>
+</body>
+</html>
