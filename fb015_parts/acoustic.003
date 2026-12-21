@@ -1,0 +1,130 @@
+      else if(a==='pause')demoPause();
+      else if(a==='resume')demoResume();
+      else if(a==='cleanup')demoCleanup();
+      else if(a==='selftest'){if(!ST.selfTestRunning)selfTest();}
+      else if(a==='hide'){var out=p.querySelector('.out');var rows=p.querySelectorAll('.row');var hidden=out&&out.style.display==='none';if(out)out.style.display=hidden?'block':'none';if(ST.resultsEl)ST.resultsEl.style.display=hidden?'block':'none';for(var i=0;i<rows.length;i++)rows[i].style.display=hidden?'flex':'none';b.textContent=hidden?'COLLAPSE':'EXPAND TEST PANEL';}
+    }catch(e){log('Action error: '+String(e&&e.message||e));}
+  },true);
+  return p;
+}
+function updateReadout(){
+  try{
+    var m=mgr();if(!m||!ST.readout)return;
+    var d=m.diagnostics({emitters:true});
+    var lines=[];
+    lines.push('MODE FB-015 ACOUSTIC TEST · ctx '+d.context.state+' · paused='+d.paused+' · hidden='+d.lifecycle.hidden+' · needsGesture='+d.lifecycle.needsGesture);
+    lines.push('EMITTERS total='+d.emitters.total+' audible='+d.emitters.audible+' virtualized='+d.emitters.virtualized+' occluded='+d.emitters.occluded+' · VOICES oneShot='+d.voices.oneShots+' loops='+d.voices.loops+' dialogue='+d.voices.dialogue+' music='+d.voices.music);
+    lines.push('SOURCES active='+d.sources.active+' loopsActive='+d.sources.loopsActive+' peak='+d.sources.peak+' · CACHE '+d.assets.cached+'/'+d.assets.max+' · UPDATE avg='+d.update.avgMs+'ms max='+d.update.maxMs+'ms');
+    lines.push('VOL master='+d.categories.master+' music='+d.categories.music+' dialogue='+d.categories.dialogue+' sfx='+d.categories.sfx+' ambience='+d.categories.subcategories.ambience+' · duck='+JSON.stringify(d.ducks.factors));
+    var list=d.emitters.list||[];
+    var diag=list.filter(function(e){return /^diag:/.test(e.id);});
+    var show=diag.length?diag:list.slice(0,5);
+    show.slice(0,8).forEach(function(e){
+      lines.push('· '+e.id+' ['+e.state+'] d='+e.dist+'m gain='+e.gainCurrent+'→'+e.gainTarget+' pan='+e.pan+' occ='+(e.occlusion?e.occlusion.cls+' '+e.occlusion.gain+'/'+e.occlusion.cutoff+'Hz':'—')+' cutoff='+e.cutoff+' prio='+e.priority+(e.attenuated?' attenuated':'')+(e.suspended?' suspended':''));
+    });
+    if(!diag.length)lines.push('(diagnostic emitters inactive — press a test button; showing nearest real B1 emitters above)');
+    lines.push('LAST: '+ST.lastAction);
+    ST.readout.textContent=lines.join('\n');
+  }catch(e){}
+}
+function startReadout(){if(ST.readoutTimer)return;ST.readoutTimer=win.setInterval(updateReadout,350);}
+function stopReadout(){if(ST.readoutTimer){try{win.clearInterval(ST.readoutTimer);}catch(e){}ST.readoutTimer=null;}}
+
+// ---- automated self-test (in-browser, real B1 geometry) ---------------------
+function selfTest(){
+  var m=mgr();
+  if(!m||!hasWorld())return Promise.resolve({passed:0,failed:1,results:[{name:'environment',ok:false,detail:'manager or B1 world unavailable'}]});
+    ST.selfTestRunning=true;
+    if(ST.resultsEl)ST.resultsEl.textContent='Self-test running… (uses real B1 geometry; ~10 s)';
+    var results=[];function ok(name,cond,detail){results.push({name:name,ok:!!cond,detail:detail===undefined?'':String(detail)});return !!cond;}
+  var prevVol=m.getVolumes(),prevLimits=m.limits,prevInterval=70;
+  var prevPose={x:player.x,y:player.y,angle:player.angle,pitch:player.pitch||0};
+  function finish(){
+    try{m.removeEmitter('diag:selftest');m.cancelDialogue({owner:OWNER});m.stopOwner(OWNER,{fadeMs:0.02});m.disposeScene(OWNER);}catch(e){}
+    try{m.configure({limits:prevLimits,updateIntervalMs:prevInterval});}catch(e){}
+    try{m.applySettings(prevVol,{tau:0.02});}catch(e){}
+    try{player.x=prevPose.x;player.y=prevPose.y;player.angle=prevPose.angle;player.pitch=prevPose.pitch;}catch(e){}
+    BUFFERS=null;
+    var passed=results.filter(function(r){return r.ok;}).length,failed=results.length-passed;
+    ST.lastResults={passed:passed,failed:failed,results:results};
+    ST.selfTestRunning=false;
+    if(ST.resultsEl)ST.resultsEl.textContent='SELF-TEST '+passed+' passed, '+failed+' failed\n'+results.map(function(r){return (r.ok?'PASS':'FAIL')+' · '+r.name+(r.detail?' — '+r.detail:'');}).join('\n');
+    log('Self-test finished: '+passed+' passed, '+failed+' failed.');
+    return ST.lastResults;
+  }
+  return (async function(){
+    var b=null;
+    try{
+      m.setDiagnosticsEnabled(true);
+      m.configure({updateIntervalMs:30,limits:{maxPositionalEmitters:40}});
+      b=buffers();
+      ok('audio context shared and running',!!m.getContext()&&m.getContext().state==='running',m.getContext()?m.getContext().state:'none');
+      ok('manager singleton per window',win.FreebuffAudioManager.acquire(win)===m&&win.FreebuffAudioManager.getInstance(win)===m);
+      ok('diagnostic assets generated',!!(b&&b.loop&&b.voice&&b.groan),b?('loop '+b.loop.duration.toFixed(1)+'s'):'none');
+
+      // settings (apply + bus coupling, no storage write)
+      var rawBefore=null;try{rawBefore=win.localStorage.getItem('dumb_agent_settings_v1');}catch(e){}
+      m.applySettings({audio:{master:0.5,music:0.4,dialogue:0.3,sfx:0.2}},{tau:0.01});
+      var v=m.getVolumes();
+      ok('master/category volumes applied',Math.abs(v.effective.master-0.5)<0.001&&Math.abs(v.effective.music-0.4)<0.001&&Math.abs(v.effective.dialogue-0.3)<0.001&&Math.abs(v.effective.sfx-0.2)<0.001,JSON.stringify(v.effective));
+      var rawAfter=null;try{rawAfter=win.localStorage.getItem('dumb_agent_settings_v1');}catch(e){}
+      ok('settings storage not rewritten by manager',rawBefore===rawAfter);
+      m.applySettings(prevVol,{tau:0.01});
+
+      // positional attenuation + no restart on volume change (occlusion off)
+      var pt=nearestOpenTile(),run=straightRun(pt.x,pt.y,8);
+      var far=run[Math.min(run.length-1,6)]||pt;
+      teleportPlayer(pt.x+0.5,pt.y+0.5,Math.atan2((far.y-pt.y),(far.x-pt.x)));
+      m.registerEmitter({id:'diag:selftest',owner:OWNER,category:'ambience',route:'ambience',priority:5,buffer:b.loop,position:{x:(pt.x+0.5)*MPU(),y:(pt.y+0.5)*MPU()},baseGain:0.5,range:22,refDistance:0.5,rolloff:'quadratic',occlusion:false,fadeMs:80,metadata:{diagnostic:true}});
+      await sleep(140);
+      var eNear=m.inspectEmitter('diag:selftest');var act0=eNear.activateCount;
+      ok('near emitter is active and audible gain > 0',eNear&&eNear.active&&eNear.gainTarget>0.2,'gain='+(eNear&&eNear.gainTarget));
+      m.setCategoryVolume('sfx',0.2);await sleep(90);
+      var eVol=m.inspectEmitter('diag:selftest');
+      ok('volume change keeps active emitter voice',eVol&&eVol.active&&eVol.activateCount===act0,'activateCount '+act0+' -> '+(eVol&&eVol.activateCount));
+      m.applySettings(prevVol,{tau:0.01});
+      m.updateEmitter('diag:selftest',{position:{x:(far.x+0.5)*MPU(),y:(far.y+0.5)*MPU()}});await sleep(160);
+      var eFar=m.inspectEmitter('diag:selftest');
+      ok('distance attenuation: farther is quieter',eNear&&eFar&&eFar.active&&eFar.gainTarget<eNear.gainTarget,'near='+eNear.gainTarget+' far='+eFar.gainTarget+' dist='+eFar.dist+'m');
+      // out of range -> virtualized; back in range -> reactivated without duplicates
+      m.updateEmitter('diag:selftest',{position:{x:((pt.x+0.5)*MPU())+400,y:(pt.y+0.5)*MPU()}});await sleep(200);
+      var eOut=m.inspectEmitter('diag:selftest');
+      ok('out-of-range emitter is virtualized',eOut&&!eOut.active&&eOut.state==='virtualized','state='+(eOut&&eOut.state));
+      var loopsBefore=m.diagnostics({nearest:false}).sources.loopsActive;
+      m.updateEmitter('diag:selftest',{position:{x:(pt.x+0.5)*MPU(),y:(pt.y+0.5)*MPU()}});await sleep(200);
+      var eBack=m.inspectEmitter('diag:selftest');var loopsAfter=m.diagnostics({nearest:false}).sources.loopsActive;
+      ok('re-entering audible range creates no duplicate loop',eBack&&eBack.active&&eBack.activateCount===act0+1&&loopsAfter-loopsBefore<=1,'activateCount='+eBack.activateCount+' loops '+loopsBefore+' -> '+loopsAfter+' phase='+eBack.phase);
+      m.removeEmitter('diag:selftest');
+
+      // stereo pan and orientation (actual open tile, occlusion off)
+      m.registerEmitter({id:'diag:pan',owner:OWNER,category:'ambience',route:'ambience',priority:5,buffer:b.loop,position:{x:(pt.x+0.5)*MPU()+3,y:(pt.y+0.5)*MPU()+3},baseGain:0.2,range:20,refDistance:0.5,rolloff:'linear',occlusion:false,fadeMs:60});
+      teleportPlayer(pt.x+0.5,pt.y+0.5,0);await sleep(150);
+      var pR=m.inspectEmitter('diag:pan');
+      m.updateEmitter('diag:pan',{position:{x:(pt.x+0.5)*MPU()+3,y:(pt.y+0.5)*MPU()-3}});teleportPlayer(pt.x+0.5,pt.y+0.5,0);await sleep(150);
+      var pL=m.inspectEmitter('diag:pan');
+      m.updateEmitter('diag:pan',{position:{x:(pt.x+0.5)*MPU()+3,y:(pt.y+0.5)*MPU()+3}});teleportPlayer(pt.x+0.5,pt.y+0.5,Math.PI);await sleep(150);
+      var pTurned=m.inspectEmitter('diag:pan');
+      ok('stereo: emitter on Frank right pans right',pR&&pR.active&&pR.pan>0.2,'pan='+(pR&&pR.pan));
+      ok('stereo: emitter on Frank left pans left',pL&&pL.active&&pL.pan<-0.2,'pan='+(pL&&pL.pan));
+      ok('stereo: turning reverses left/right correctly',pTurned&&pTurned.pan< -0.2,'pan='+(pTurned&&pTurned.pan));
+      m.removeEmitter('diag:pan');
+
+      // closed door / open door / wall occlusion on real B1 geometry
+      var ds=findDoorSetup();
+      if(ok('real B1 door found for acoustic test',!!ds,ds?('door tile '+ds.door.x+','+ds.door.y):'none')){
+        if(ST.diagDoorSaved==null)ST.diagDoorSaved={door:ds.door,target:ds.door.target,amount:ds.door.amount};
+        teleportPlayer(ds.near.x,ds.near.y,ds.angle);
+        m.registerEmitter({id:'diag:selftest-door',owner:OWNER,category:'ambience',route:'ambience',priority:5,buffer:b.loop,position:{x:ds.far.x*MPU(),y:ds.far.y*MPU()},baseGain:0.5,range:18,refDistance:0.5,rolloff:'linear',baseCutoff:4500,fadeMs:80});
+        var d=ds.door;var wasOpen=d.target>0.5;
+        if(wasOpen){try{toggleDoor(d);}catch(e){}await sleep(800);}
+        await sleep(220);
+        var closedE=m.inspectEmitter('diag:selftest-door');
+        ok('closed door attenuates and muffles',closedE&&closedE.active&&closedE.occlusion&&closedE.occlusion.closedDoors>0.5&&closedE.gainTarget<0.25&&closedE.cutoff<2000,'occ='+(closedE&&closedE.occlusion&&closedE.occlusion.cls)+' gain='+(closedE&&closedE.gainTarget)+' cutoff='+(closedE&&closedE.cutoff));
+        try{toggleDoor(d);}catch(e){}await sleep(850);
+        var openE=m.inspectEmitter('diag:selftest-door');
+        ok('open door restores acoustic clarity',openE&&openE.active&&openE.occlusion&&openE.occlusion.closedDoors<0.05&&openE.gainTarget>closedE.gainTarget*2&&openE.cutoff>closedE.cutoff*2,'occ='+(openE&&openE.occlusion&&openE.occlusion.cls)+' gain='+(openE&&openE.gainTarget)+' cutoff='+(openE&&openE.cutoff));
+        try{toggleDoor(d);}catch(e){}await sleep(700);
+        m.removeEmitter('diag:selftest-door');
+      }
+      var wp=findWallPair();
+      if(ok('real B1 wall pair found for acoustic test',!!wp,wp?'open-wall-open':'none')){
