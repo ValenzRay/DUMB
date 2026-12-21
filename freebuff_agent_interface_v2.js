@@ -25,6 +25,15 @@
  *   open(view?, opts?) / close(reason?) / setView(view) / isOpen() / currentView()
  *   status()
  *   open('settings',{explicit:true}) opens SETTINGS directly on a closed interface.
+ *
+ * FB-014 guarded additive extension (inert unless the host exposes
+ * host.hasAchievements() === true, set by
+ * freebuff_agent_interface_achievements_v1.js): adds the ACHIEVEMENTS tab
+ * (Rookie: MAP, OBJECTIVES, ACHIEVEMENTS, SETTINGS; Veteran: OBJECTIVES,
+ * ACHIEVEMENTS, SETTINGS; default tab unchanged) and the achievements view
+ * fed by host.getAchievementView() / host.subscribeAchievements(fn).
+ * Public additions: enableAchievementsTab(), refreshAchievements(),
+ * hasAchievementsTab(). Existing hosts and pages are unchanged.
  */
 (function(){
 'use strict';
@@ -216,6 +225,83 @@ if(!hasObjectives){
   if(objectivesViewEl&&objectivesViewEl.parentNode)objectivesViewEl.parentNode.removeChild(objectivesViewEl);
 }
 
+// ---- achievements view (FB-014 optional, guarded extension) -----------------
+var achievementsEnabled=false,achTabEl=null,achViewEl=null,achListEl=null,achievementsDirty=true;
+var ACH_CSS=[
+'#fbagent .fbagent-achwrap{display:flex;flex-direction:column;gap:8px}',
+'#fbagent .fbagent-achtotal{padding:6px 9px;border:1px solid rgba(137,180,139,.24);border-radius:2px;background:rgba(8,20,13,.55);font:bold 10px/1.2 monospace;letter-spacing:.14em;color:#9dff8a}',
+'#fbagent .fbagent-achtotal b{color:#f0d79f}',
+'#fbagent .fbagent-achsec{margin:0;border:1px solid rgba(137,180,139,.24);border-radius:2px;background:rgba(8,20,13,.55)}',
+'#fbagent .fbagent-achsec h3{margin:0;padding:6px 9px;border-bottom:1px solid rgba(137,180,139,.2);font:bold 10px/1.15 monospace;letter-spacing:.14em;color:#9dff8a;background:rgba(10,24,16,.5)}',
+'#fbagent .fbagent-achsec[data-section="pending"] h3{color:#f0d79f;border-bottom-color:rgba(240,215,159,.28)}',
+'#fbagent .fbagent-ach{padding:7px 9px 8px;border-top:1px solid rgba(137,180,139,.12)}',
+'#fbagent .fbagent-ach:first-of-type{border-top:0}',
+'#fbagent .fbagent-achrow{display:flex;align-items:flex-start;gap:8px}',
+'#fbagent .fbagent-achmark{flex:none;min-width:20px;text-align:center;font:bold 12px/1.35 monospace;color:#9dff8a}',
+'#fbagent .fbagent-ach[data-state="locked"] .fbagent-achmark{color:rgba(185,214,186,.65)}',
+'#fbagent .fbagent-ach[data-state="classified"] .fbagent-achmark{color:#f0d79f}',
+'#fbagent .fbagent-achmain{flex:1;min-width:0}',
+'#fbagent .fbagent-achtname{margin:0;font:bold 12px/1.3 monospace;letter-spacing:.06em;color:#d7e8d2;overflow-wrap:anywhere}',
+'#fbagent .fbagent-ach[data-state="unlocked"] .fbagent-achtname{color:#f0eee2}',
+'#fbagent .fbagent-ach[data-state="locked"] .fbagent-achtname{color:#a9bfa8;font-weight:normal}',
+'#fbagent .fbagent-achdesc{margin:3px 0 0;font:10px/1.42 monospace;letter-spacing:.02em;color:rgba(190,214,190,.84);overflow-wrap:anywhere}',
+'#fbagent .fbagent-achprog{margin:3px 0 0;font:9px/1.4 monospace;letter-spacing:.06em;color:#f0d79f}',
+'#fbagent .fbagent-achmeta{margin:3px 0 0;font:9px/1.4 monospace;letter-spacing:.08em;color:rgba(154,190,156,.72)}',
+'@media (orientation:landscape) and (max-height:460px){#fbagent .fbagent-ach{padding:5px 8px 6px}#fbagent .fbagent-achtname{font-size:11px}#fbagent .fbagent-achdesc{font-size:9.5px}}'
+].join('\n');
+function achievementsSupported(){try{return !!(host.hasAchievements&&host.hasAchievements());}catch(e){return false;}}
+function enableAchievementsTab(){
+  if(achievementsEnabled||!achievementsSupported())return false;
+  var bodyEl=root.querySelector('.fbagent-body');
+  if(!bodyEl||!settingsTabEl||!settingsViewEl||!settingsTabEl.parentNode||!settingsViewEl.parentNode)return false;
+  achievementsEnabled=true;
+  addStyle('fbagent-ach-style',ACH_CSS);
+  achTabEl=doc.createElement('button');achTabEl.type='button';achTabEl.className='fbagent-tab';achTabEl.id='fbagent-tab-achievements';
+  achTabEl.setAttribute('data-fbagent-action','view');achTabEl.dataset.view='achievements';achTabEl.setAttribute('role','tab');achTabEl.textContent='ACHIEVEMENTS';
+  settingsTabEl.parentNode.insertBefore(achTabEl,settingsTabEl);
+  achViewEl=doc.createElement('div');achViewEl.className='fbagent-view fbagent-scroll';achViewEl.setAttribute('data-fbagent-view','achievements');achViewEl.setAttribute('data-fbagent-scroll','true');achViewEl.hidden=true;
+  achListEl=doc.createElement('div');achListEl.className='fbagent-achwrap';achListEl.id='fbagent-achlist';achListEl.setAttribute('aria-label','Achievements');
+  achViewEl.appendChild(achListEl);
+  settingsViewEl.parentNode.insertBefore(achViewEl,settingsViewEl);
+  if(typeof host.subscribeAchievements==='function'){
+    try{host.subscribeAchievements(function(){achievementsDirty=true;if(open&&view==='achievements')renderAchievements();});}catch(e){}
+  }
+  return true;
+}
+function achievementsHtml(vm){
+  var total=vm&&isFinite(Number(vm.total))?Number(vm.total):0;
+  var unlocked=vm&&isFinite(Number(vm.unlocked))?Number(vm.unlocked):0;
+  var sections=vm&&Array.isArray(vm.sections)?vm.sections:[];
+  var html='<div class="fbagent-achtotal" id="fbagent-achsummary">COMMENDATIONS RECORDED: <b>'+unlocked+'</b> / '+total+'</div>';
+  var any=false;
+  sections.forEach(function(sec){if(sec&&Array.isArray(sec.items)&&sec.items.length)any=true;});
+  if(!any)return html+'<div class="fbagent-objempty">NO COMMENDATIONS RECORDED</div>';
+  sections.forEach(function(sec){
+    var items=sec&&Array.isArray(sec.items)?sec.items:[];
+    if(!items.length)return;
+    html+='<section class="fbagent-achsec" data-section="'+esc(sec.key)+'"><h3>'+esc(sec.title)+'</h3>';
+    items.forEach(function(a){
+      var st=a.state==='unlocked'?'unlocked':(a.state==='classified'?'classified':'locked');
+      var mark=st==='unlocked'?'&#10003;':(st==='classified'?'[?]':'[ ]');
+      html+='<article class="fbagent-ach" data-achievement-id="'+esc(a.id)+'" data-state="'+st+'">'
+       +'<div class="fbagent-achrow"><span class="fbagent-achmark" aria-label="'+st+'">'+mark+'</span><div class="fbagent-achmain">'
+       +'<p class="fbagent-achtname">'+esc(a.title)+'</p>';
+      if(a.description)html+='<p class="fbagent-achdesc">'+esc(a.description)+'</p>';
+      if(a.progress&&a.progress.text)html+='<p class="fbagent-achprog">PROGRESS: '+esc(a.progress.text)+'</p>';
+      if(st==='unlocked'&&a.unlockedAtText)html+='<p class="fbagent-achmeta">RECORDED '+esc(a.unlockedAtText)+'</p>';
+      html+='</div></div></article>';
+    });
+    html+='</section>';
+  });
+  return html;
+}
+function renderAchievements(){
+  if(!achListEl||!achievementsEnabled)return;
+  var vm=null;try{vm=host.getAchievementView?host.getAchievementView():null;}catch(e){vm=null;}
+  achListEl.innerHTML=achievementsHtml(vm);
+  achievementsDirty=false;
+}
+
 // ---- state ------------------------------------------------------------------
 var open=false,view='settings',confirmKind=null;
 var defaultView=hasMap?'map':(hasObjectives?'objectives':'settings');
@@ -300,19 +386,23 @@ function setView(next){
   if(!open)return false;
   if(next==='map'&&!hasMap)next=defaultView;
   if(next==='objectives'&&!hasObjectives)next=defaultView;
-  if(next!=='map'&&next!=='objectives'&&next!=='settings')next=defaultView;
+  if(next==='achievements'&&!achievementsEnabled)next=defaultView;
+  if(next!=='map'&&next!=='objectives'&&next!=='settings'&&next!=='achievements')next=defaultView;
   view=next;
   root.dataset.view=view;
   if(mapViewEl)mapViewEl.hidden=view!=='map';
   if(objectivesViewEl)objectivesViewEl.hidden=view!=='objectives';
+  if(achViewEl)achViewEl.hidden=view!=='achievements';
   settingsViewEl.hidden=view!=='settings';
   if(mapTabEl){mapTabEl.dataset.active=String(view==='map');mapTabEl.setAttribute('aria-selected',String(view==='map'));}
   if(objectivesTabEl){objectivesTabEl.dataset.active=String(view==='objectives');objectivesTabEl.setAttribute('aria-selected',String(view==='objectives'));}
+  if(achTabEl){achTabEl.dataset.active=String(view==='achievements');achTabEl.setAttribute('aria-selected',String(view==='achievements'));}
   if(settingsTabEl){settingsTabEl.dataset.active=String(view==='settings');settingsTabEl.setAttribute('aria-selected',String(view==='settings'));}
   setMsg('');
   try{if(host.setView)host.setView(view);}catch(e){}
   if(view==='settings')refreshSettingsUi();
   if(view==='objectives'){renderObjectives();if(objectivesViewEl){try{objectivesViewEl.scrollTop=0;}catch(e){}}}
+  if(view==='achievements'){renderAchievements();if(achViewEl){try{achViewEl.scrollTop=0;}catch(e){}}}
   return true;
 }
 function hideConfirm(){confirmKind=null;confirmEl.hidden=true;}
@@ -495,13 +585,18 @@ function status(){
     restartDisabled:restartBtn.disabled,
     tabs:Array.prototype.slice.call(root.querySelectorAll('.fbagent-tab')).map(function(b){return {view:b.dataset.view,active:b.dataset.active==='true'};}),
     mapViewPresent:!!(mapViewEl&&mapViewEl.isConnected),objectivesViewPresent:!!(objectivesViewEl&&objectivesViewEl.isConnected),mapSettingsPresent:sizeBtns.some(function(b){return b.isConnected;})||!!(hideMinimapBtn&&hideMinimapBtn.isConnected),
+    hasAchievements:achievementsEnabled,achievementsViewPresent:!!(achViewEl&&achViewEl.isConnected),achievementsDirty:achievementsDirty,
     bounds:(function(){var r=root.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})()
   };
 }
+enableAchievementsTab();
 win.FreebuffAgentInterface={
   version:2,
   open:openInterface,close:closeInterface,setView:setView,isOpen:function(){return open;},currentView:function(){return view;},
   status:status,
+  enableAchievementsTab:enableAchievementsTab,
+  refreshAchievements:function(){achievementsDirty=true;if(open&&view==='achievements')renderAchievements();},
+  hasAchievementsTab:function(){return achievementsEnabled;},
   // Test helpers (do not use in gameplay code).
   _root:root
 };
