@@ -10,13 +10,13 @@ permissions:
 concurrency: fb015-assemble
 jobs:
   assemble:
-    if: hashFiles('fb015_parts/READY') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: fb-015-audio-v1
       - name: Assemble parts
+        if: hashFiles('fb015_parts/READY') != ''
         run: |
           set -euo pipefail
           python3 - <<'PY'
