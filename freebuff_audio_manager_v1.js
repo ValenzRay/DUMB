@@ -783,6 +783,10 @@ function createManager(win,opts){
       return runs;
     }catch(e){return 0;}
   }
+  function doorSignature(){
+    try{if(typeof occlusionFns.doorRevision==='function')return String(occlusionFns.doorRevision()==null?'0':occlusionFns.doorRevision());}catch(e){}
+    return '0';
+  }
       var panNode=null,panVal=spatial?spatial.pan:clamp(num(opt.pan,0),-1,1);
       if(c.createStereoPanner){panNode=c.createStereoPanner();panNode.pan.value=panVal;managedStats.pannersActive++;}
       var bus=null;
