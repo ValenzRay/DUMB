@@ -1,6 +1,11 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-20. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-21. Owner: Ray. Compact handoff; full prior history remains in Git.
 
+## B2 NPC integration V2 — Holding Ward review, 2026-12-21
+- Ray approved Sarah V1. V2 adds close-range retreat, Piper V6 in the north middle bed, optional rescue, real recordings, guard against three living ward patients, Not yet and repeat interaction, exit and refuge transfer. Pending device review. Temporary subtitle for Frank's secure room line. V5 preview only, campaign objective/save hooks pending.
+- Open playtest_b2_piper_v2.html. Ward Live starts at west door, Cleared by bed. Both sides tested in local simulation. Shared patient_b2_v31.bin and existing V1 game dependencies required.
+- Freebuff FB-014 through FB-014B dossier approved. FB-013 extended stability pending.
+ 
 ## B2 NPC integration V1 — Sarah, awaiting Ray's iPhone review
 - Standalone playtest_b2_sarah_v1.html on fb-012-studio. Keep b2_sarah*.js and launcher in future Pages deployments. Uses existing V5 field assets, V4 nurse motion, individually timed Sarah and Frank clips. No change to earlier launchers or recording studio.
 - Closet live route, cleared route (four roamers removed), central hall, observer and elevator starts. Full population target 9 including checkpoint, 4 roamers, 3 isolated ward patients and 08. Sarah is invulnerable, waits for Frank, breaks off for danger and resumes. She unlocks Medical Storage but leaves it closed, walks away before Frank's aside and returns to refuge.
@@ -205,3 +210,4 @@ Supersedes rejected “I happen to like being me” and all alternative replies.
 
 ## Stable design and baseline
 Retro JS/Canvas raycasting, 1997 underground research facility, Frank Irons charcoal suit; Classic 64, dual joysticks, shared action button. Rookie aids/map vs Veteran. V7 hands approved, V5 armed atlas, V6 clearance; no more Frank appearance overhaul. B1 restroom restriction approved as contingency instead of mirror punch synchronization. B1/B2 share lift interior. Original V8 candidates: playtest_frank_hud_v8a.html and playtest_frank_hud_v8b.html. B2 initial scientist V2 original dialogue 39.627s and progression gate. B1 survivors: Eric file clerk, Carla research assistant, Q.SARDOR guard. Prior full history: DEVELOPMENT_STATUS.md at 862b099e15d15fb376cb11be0489e17c3b929448.
+
