@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang=en><head><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name=theme-color content="#101719"><title>Big Boy · B2 / D.U.M.B.</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{--gold:#ffbe67;--line:#354347;--ash:#a6b6b9;--text:#f2f2e9;color:var(--text);background:#0f1619;font:14px system-ui,sans-serif;margin:0;display:grid;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overscroll-behavior:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;user-select:none;-webkit-user-select:none}
+header,footer{max-width:840px;width:100%;margin:auto;padding:13px 16px}
+header,.row,.between,.transport,.tools{display:flex;align-items:center;gap:7px}header,.between{justify-content:space-between}
+h1{font:900 26px/1 system-ui;margin:4px 0 0;text-transform:uppercase;letter-spacing:-.7px}h1:after{content:"";display:inline-block;margin-left:12px;width:38px;height:14px;background:repeating-linear-gradient(-60deg,#566462 0 3px,transparent 3px 6px)}
+small,.mono,#phase,#step,.num{font:600 11px/1.4 ui-monospace,'Courier New',monospace;letter-spacing:1.25px;text-transform:uppercase}small,#step{color:var(--gold)}
+button,select,input{font:600 14px system-ui;color:inherit;cursor:pointer;touch-action:manipulation}button,select{border-radius:7px;border:1px solid var(--line);background:#1a2528;min-height:41px;padding:0 10px}button{display:flex;align-items:center;justify-content:center;min-width:40px}
+button:active{transform:scale(.96)}button[aria-pressed=true]{border-color:#957543;background:#2d291f;color:var(--gold)}button:hover,select:hover{border-color:#98a5a3}button:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+header button{font:600 11px monospace;letter-spacing:.5px;min-height:33px;background:transparent}#info{font:italic bold 16px Georgia;min-width:33px;padding:0;border-radius:50%}
+main{position:relative;border-block:1px solid var(--line);overflow:hidden;background:radial-gradient(ellipse 58% 86% at 50% 42%,#415456,#253439 60%,#121e22)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#phase,#step{position:absolute;pointer-events:none;text-shadow:0 1px 4px #000;top:14px}#phase{left:16px;border-left:2px solid var(--gold);padding-left:8px}#step{right:16px}
+.tools{position:absolute;bottom:10px;left:12px;right:12px;justify-content:space-between;pointer-events:none}.tools button,.tools select{pointer-events:auto;min-height:35px;font-size:13px;background:#101719df;border-color:#455453}
+#zoom button{min-width:35px;padding:0;font-size:18px}
+#loading{position:absolute;top:48%;width:100%;text-align:center}
+#pick{display:flex;gap:7px}#pick select{flex:1;min-width:0;font-size:16px;font-weight:680;background:#202d30}#pick button{font-size:22px;color:var(--gold)}
+#play{flex:1;background:var(--gold);color:#201c16;font-weight:760;border:none;gap:8px}#play:before{content:'';border-left:10px solid;border-block:6px solid transparent}#play.run:before{width:4px;height:12px;border-inline:4px solid;border-block:0}
+#rail{position:relative;flex:1;display:flex;align-items:center;height:40px}
+input{appearance:none;width:100%;background:transparent;margin:0;position:relative;height:38px;z-index:2;touch-action:none}
+input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#ffe0ac;box-shadow:0 0 0 3px #ffb75031}
+input::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:var(--gold)}
+#track{height:4px;width:100%;position:absolute;border-radius:6px;background:linear-gradient(90deg,var(--gold) var(--p,0%),#405055 var(--p,0%))}
+#track i{position:absolute;width:2px;background:#111b1f;height:6px;top:-1px}
+.num{color:var(--ash);font-size:11px;letter-spacing:.25px}
+.transport>*{min-width:45px;padding:0 9px;font-size:13px}
+#health{margin-top:11px;display:grid;grid-template-columns:auto repeat(3,1fr);align-items:center;gap:6px}#health span{color:var(--ash);margin-right:6px;font-size:10px}#health button{min-height:35px;font-size:12px;padding:0 5px}
+#health button:disabled{opacity:.55;cursor:default}#health button[aria-pressed=true]{opacity:1}
+dialog{background:#142125;color:var(--text);border:1px solid #536363;border-radius:10px;width:min(93%,404px);padding:21px;line-height:1.45}
+dialog::backdrop{background:#020609cc}a{color:var(--gold)}dialog p{color:#cbdbdc}dialog button{width:100%}
+@media(max-width:380px){header,footer{padding:9px}.transport{gap:4px}.transport>*{padding:0 6px}#health{gap:4px}}
+@media(orientation:landscape) and (max-height:560px),(min-width:1000px){
+body{grid-template-columns:minmax(0,1fr) clamp(273px,32vw,380px);grid-template-rows:1fr 1fr}main{grid-row:1/3;grid-column:1;border:0;border-right:1px solid var(--line)}header,footer{grid-column:2;padding:10px;margin:auto 0}header{align-self:end;margin-bottom:0}footer{align-self:start;margin-top:0}.transport{gap:4px}.transport>*{padding-inline:6px}#health{grid-template-columns:repeat(3,1fr)}#health span{grid-column:1/4}#pick select{font-size:14px;padding-inline:6px}header button{padding-inline:6px}small{font-size:10px}h1{font-size:23px}#audio{min-width:35px}#health button{min-height:32px}
+}
+@media(orientation:landscape) and (max-height:310px){header,footer{padding-block:4px}#health{margin-top:6px}#health span{display:none}#rail{height:32px}}
+</style></head>
+<body>
+<header><div><small>B2 / Boss · V3</small><h1>Big Boy</h1></div><div class=row><button id=filter aria-pressed=true>Classic 64</button><button id=info aria-label="Review notes">i</button></div></header>
+<main><canvas aria-label="Big Boy 3D animation. Drag to orbit. Pinch to zoom."></canvas>
+<div id=phase>Loading rig</div><div id=step>01 / 11</div><div id=loading class=mono>Preparing motion…</div>
+<div class=tools><div class=row><select id=view aria-label="Camera angle"><option>Auto</option><option>Front</option><option>Profile</option><option>Rear</option><option>Face</option><option>Claw</option><option hidden>Orbit</option></select><button id=spin aria-pressed=false>Spin</button></div>
+<div id=zoom class=row><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Reset camera">↺</button></div></div></main>
+<footer><div id=pick><button id=prev aria-label="Previous clip">‹</button><select aria-label="Animation" id=clip></select><button id=next aria-label="Next clip">›</button></div>
+<div class=row><div id=rail><div id=track></div><input type=range min=0 max=1000 value=0 id=time aria-label="Scrub animation"></div><span class=num id=readout>0.0 / 8.6</span></div>
+<div class=transport><button id=play>Play</button><button id=again aria-label="Replay" style="font-size:20px">↻</button><button id=speed aria-label="Playback rate">1×</button><button id=loop aria-pressed=false>Loop</button><button id=audio aria-pressed=false>Sound</button></div>
+<div id=health><span class=mono>Damage</span><button>Fresh</button><button>Wounded</button><button>Critical</button></div>
+</footer>
+<dialog><small>Bean Boy Studios / D.U.M.B.</small><h2>Animation review</h2><p>Choose a clip or tap the arrows. Drag the timeline to inspect a pose. Drag the model to orbit, pinch to zoom, or move two fingers to pan. Reset with ↺.</p><p>Auto frames each action. Stay in Auto for the hidden arm reveal. Try Profile for the slam, then compare Claw swipe, Body hit and Head hit at half speed.</p><p>Damage previews change the wounds, breathing and energy. Arrival always starts fresh and Death shows the final state. Sound is an optional effects sketch. Combat, dialogue and the elevator scene come later.</p><p>Hybrid head adapted from <a href="https://sketchfab.com/3d-models/low-poly-male-base-slender-9a6fd72aa31540f2a6a8e8d236778a2f">Slender</a> by Mesh-Base, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Reshaped head, eyes, colors and facial motion. <a href="LICENSE">Three.js license</a>.</p><form method=dialog><button>Close</button></form></dialog>
+<script type=module src="./viewer.js"></script></body></html>

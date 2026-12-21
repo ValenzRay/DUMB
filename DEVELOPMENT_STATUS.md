@@ -1,6 +1,11 @@
 # D.U.M.B. — development checkpoint
 Updated 2026-12-21. Owner: Ray. Compact handoff; full prior history remains in Git.
 
+## B2 Boss V3 — Big Boy, 2026-12-21
+- V2 locomotion approved. No comparison models requested going forward. V3 pending Ray's review at https://bean-boy-big-boy-v3.abuzzhydrangea33.chatgpt.site. Source b2_big_boy_v3/dist/index.html, uses V2 rig, CPU pose controller and shader effects. 11 clips including full arrival, four attacks, four reactions, wounded idle and death. Optional synthetic cue sounds for timing. No campaign changes. Use node test.mjs from b2_big_boy_v3 for a camera/controls smoke test (mock DOM, no GPU). Clear the baked floor array before regenerating via floor.mjs.
+- V4 gameplay to implement real collisions, wound placement, threshold staggers and brief weak point interruption. Three single-use gurneys, persistent wreckage. Final death on mutated side, visible human bracelet, no joke, dialogue or victory music. Descent continues briefly after collapse. Keycard stays with scientist.
+- Next NPC integration includes scientist conversations, escort and elevator staging, plus Piper exit and restraint sound notes below.
+
 ## B2 Boss V2 — rig and locomotion, 2026-12-21
 - V1 appearance, landing, rise and bracelet reveal approved. V2 review pending Ray at https://bean-boy-b2-hybrid-v2.abuzzhydrangea33.chatgpt.site. Under b2_hybrid_v1/motion/dist, rig.glb contains the 20-joint skin, locomotion.js drives idle, walk, pursuit, pivot and gaze in place. Lineup uses a full 3D posed Frank V5.3 and Hale. From b2_hybrid_v1 use python rig.py to rebuild the rig, then cd motion and run node test.mjs.
 - Next V3 requires separate landing-to-reveal choreography, roar and attacks. No elevator or campaign changes this pass.
