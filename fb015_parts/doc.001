@@ -1,0 +1,77 @@
+# FB-015 · Global Audio Management & Acoustic Infrastructure V1
+
+Branch: `fb-015-audio-v1` (created from approved foundation `fb-014b-dossier`, tip `fc8597a`; not merged to `main`).
+Playtest: https://valenzray.github.io/DUMB/playtest_freebuff_campaign_audio_v1.html
+Isolation: every approved gameplay, campaign, interface, dossier, save, achievement, dialogue-studio and asset file is unchanged. FB-015 is additive (6 scripts, 1 playtest page, this document, and an FB-015 section prepended to `FREEBUFF_REPORT.md`).
+
+## 1. Playtest access modes
+
+| Mode | URL | What runs |
+| --- | --- | --- |
+| Normal campaign (optimized) | `playtest_freebuff_campaign_audio_v1.html` | Approved campaign + FB-015 manager and B1/B2 adapters. No diagnostic DOM, no diagnostic timers. |
+| Developer audio diagnostics | `...?fb015=diag` | Normal + a small top-right `FB-015 AUDIO` chip. Tap it for live diagnostics, emitter inspector, COPY REPORT and EXPORT .TXT. Diagnostics are off when the panel is closed. |
+| Acoustic test mode | `...?fb015=acoustic` | Normal + dev-only in-game panel in B1 (real map, doors, walls, player pose; diagnostic sounds generated in code, owner `FB015-DIAG`). Includes RUN SELF-TEST. |
+| Baseline audio | `...?fb015=baseline` | Approved audio only (no manager, no adapters) + `freebuff_audio_probe_v1.js` counters, for baseline/optimized comparison. |
+
+Combining `?fb014=dev` still enables the approved FB-014 developer tools. All earlier playtest URLs are untouched.
+
+## 2. Existing audio architecture findings (audit before changes)
+
+| System | Context | Playback / routing | Findings |
+| --- | --- | --- | --- |
+| B1 approved scene (`dumb_b1_v81.html`) | One `AudioContext` (`tapeContext`, created during media load) | `startAmbience()` builds `ambientBus` (gain 0.80) → limiter(-12 dB, 3:1) → `destination` and starts 38 looping ambient voices (`source → lowpass → gain → stereo panner → ambientBus`), each with its own filter and panner, all processed continuously. `updateAmbience()` runs every frame/100 ms for all 38. TV tape loop, footsteps (`footBus`), doors, pickups, terminals, elevator and survivor/Frank dialogue connect to `ambientBus`; `patientLine`, `finalPatientVoiceTick`, `fatalSound` and patient music connect directly to `destination`. `SurvivorVoice.start` (approved `b1_dialogue_d042d2.js`) connects its dry/wet bus to `ambientBus`. | ~39 always-active looping sources (38 ambient + TV tape), 39 panners and 40 filters regardless of Frank's position. No virtualization. Measured baseline below. |
+| B1 FB-009/011 mixer (`freebuff_agent_audio_v2.js`) | Wraps `AudioContext` and `AudioNode.prototype.connect` | Redirects `connect(destination)` through category gains (master/music/dialogue/sfx) → master → destination. B1 host calls `apply(settings)` and `track(tapeContext,'sfx')` every 400 ms. | A second gain stage and connect wrapper on top of the approved chain. Without care, layering a manager would double-attenuate. |
+| B1 pause (`freebuff_agent_pause_v1.js`) | – | Calls mixer `suspendAll()`/`resumeAll()`; wraps rAF, `performance.now()` and B1 loop. | Good integration point for manager pause. |
+| B2 scene (`playtest_b2_scientist_v81_scene.html`) | One `AudioContext` per subsystem: `B2Acoustics`, scientist briefing runtime, HUD checkpoint bridge (`frank_hud_v81_checkpoint_bridge.js`) | `B2Acoustics` closure: master 0.62 → limiter(-15,4) → destination, ~25–29 defined sources (lamps, CRT/oscillators, medical, metal, shaft), distance-gated lazy voices (cap 10 nearest), grid wall occlusion (0.19^walls, cutoff 4500·0.30^walls) and plane-door occlusion (0.34^(1−amount), cutoff 0.33^), own `visibilitychange` suspend/resume and gesture unlock. Briefing decodes `B2_SCIENTIST_BRIEFING_MP3` (634,505 bytes, 39.63 s) and chains voice to `destination`. | **Three independent AudioContexts in one gameplay window** (measured with the probe on baseline: 3 created after injection). B2Acoustics already solves virtualization/occlusion for B2 and is kept as the B2 compatibility consumer. |
+| Dossier audio (`freebuff_dossier_audio_v2.js`) | Own parent-page AudioContext | Procedural closing/insertion sounds, reads FB-009 settings at play. | Out of scope; untouched. |
+| B1 title front-end (`playtest_b1_demo_v1.html`) | Own AudioContext for title menu tones | Approved front-end only. | Untouched; separate document from the B1 gameplay window. |
+| FB-009 settings (`freebuff_agent_settings_v1.js`) | – | `dumb_agent_settings_v1`, schema `DUMB-AGENT-SETTINGS` v1, `audio.{master,music,sfx,dialogue}` default 1, restore defaults, separate from campaign save. | Preserved. No ambience slider existed → ambience routes under SFX. |
+| Dialogue studio / clips | – | Approved recordings (`audio/MNT_01..06.mp3`, briefing MP3, patient/Frank voices). | Never modified, trimmed, normalised or replaced. |
+
+Problems identified: (a) 39 always-processing loops in B1; (b) no shared routing/limits/categories for legacy B1 chains; (c) duplicate gains/contexts between independently developed audio systems (B2 = 3 contexts); (d) no common emitter/dialogue/ducking/voice-bank interface for future encounters; (e) FB-009 `connect` wrapper created recursion risk when another wrapper loads after it.
+
+## 3. New architecture overview
+
+| File | Role |
+| --- | --- |
+| `freebuff_audio_manager_v1.js` | B1/B2-agnostic manager. Singleton per window (`acquire(win,opts)`), shared `AudioContext` wrapper, routing, settings mirror, positional emitters, virtualization, occlusion, priorities/limits, one-shots, loops, music, dialogue (explicit completion/cancel), opt-in ducking, voice banks, pause/resume, lifecycle, transitions/cleanup, asset cache, diagnostics. No campaign/DOM-HUD dependencies. |
+| `freebuff_audio_adapter_b1_v1.js` | Runs inside B1. Adopts `tapeContext`, configures B1 occlusion queries (read-only `tileAt` + hinged `doors`/`doorPose`), replaces `startAmbience`/`updateAmbience` with 38 virtualized emitters, wraps legacy entry points with route hints, points `ambientBus` at the manager legacy marker, neutralizes FB-009 mixer gains, migrates late injection. Falls back to the original `startAmbience` on failure. |
+| `freebuff_audio_adapter_b2_v1.js` | Runs inside B2 at iframe load. Configures B2 `CELL=1.4`, `get()` walls and `levelDoors` plane queries for manager emitters; makes B2Acoustics/briefing/HUD share one context; neutralizes mixer gains; exposes B2 legacy counts. Keeps approved `B2Acoustics` unchanged. |
+| `freebuff_audio_probe_v1.js` | Dev/measurement counter (contexts, started/ended/active/peak sources, loops, oscillators, created nodes). Injected in all modes; no playback effect. |
+| `freebuff_fb015_acoustic_test_v1.js` | Dev-only acoustic test controller loaded inside B1 only for `?fb015=acoustic`. Diagnostic buffers generated procedurally (`fb015-diag:*`), real geometry demos, emitter inspector, 41-check self-test. |
+| `freebuff_fb015_page_extension_v1.js` | Page-level mode handling, synchronous per-window injection via preloaded sources, persistent lightweight scan (covers B1→B2, restarts, menu), diagnostics overlay, copy/export report, benchmark helper. |
+| `playtest_freebuff_campaign_audio_v1.html` | Identical shell to `playtest_freebuff_campaign_reports_v3.html` (same approved script chain) + FB-015 title/notes/links + page extension script. |
+
+Manager shape: one instance per gameplay window, installed before other audio systems load. `installConstructors` wraps `AudioContext`/`webkitAudioContext` so later `new AudioContext()` calls return the single shared context (B2: 3 → 1). `installConnect` wraps `AudioNode.prototype.connect`; the original native `connect` is captured once at creation so internal wiring and routed legacy connections never recurse through nested wrappers. A 180 ms poll re-installs the manager wrapper outermost and neutralizes the FB-009 mixer if it loads later (it is neutralised with its **original** `apply({audio:{1,1,1,1}})` and the manager re-reads stored settings). Routed connections use the native connect.
+
+## 4. Audio routing
+
+```
+                                   ┌─ music ────────────────────────────────┐
+                                   ├─ dialogue ─────────────────────────────┤
+AudioContext.destination ◄─ master ◄┤                                        │
+                                   └─ sfx ◄─ subs: player, weapon, enemyVoice, enemyAttack,
+                                              npc, doors, ui, cinematic, ambience, default
+   B1 legacy non-hinted nodes ─► legacyInput(0.80) ─► limiter(-12 dB, 3:1) ─► sfx
+   B1 legacy ambience/hint 'legacyAmbience' ─► ambienceInput(0.80) ─► limiter ─► sfx
+   Hint 'dialogue' (Frank/Survivor/patient lines) ─► dialogue
+   Hint 'music' (patient score) ─► music
+   Manager emitters/one-shots/music/dialogue ─► their category/subcategory bus
+```
+
+* Master = `master` bus; effect: `settings.master × duckFactor('master')`. Music, dialogue and sfx each have their own bus; `sfx` includes the `ambience` subcategory (there is no player-facing ambience slider). Subcategories are internal and do not change the approved settings UI.
+* Legacy B1 graphs connect to the `ambientBus` binding, which the adapter points to a marker node. The connect wrapper sees the marker and redirects to the active route hint's bus (dialogue/music) or `legacyInput` (default) → 0.80 trim → limiter → sfx, matching the approved sound balance. Connections to `AudioContext.destination` are redirected to sfx unless a hint is active. TV tape keeps its direct path (now via sfx). `patientScore` gain ducking during `patientLine` stays in the approved graph.
+* All gain changes use `setTargetAtTime` (no abrupt jumps): category changes 40 ms, settings apply 60 ms, emitter fade 140–180 ms, pan 80 ms, cutoff 120 ms, duck attack/release configurable (defaults 260/600 ms; legacy B1/B2 dialogue is **not** ducked unless requested).
+
+## 5. Public API (`window.FreebuffAudioManager`)
+
+`acquire(win,{metersPerUnit,context,recoveryUi,limits,occlusion,maxCachedAssets})` → instance (singleton per window). `getInstance(win)`. `createManager(win,opts)` for isolated instances. `PRIORITY` = `{ESSENTIAL_DIALOGUE:1, CRITICAL_FEEDBACK:2, ENEMY_ATTACK:3, VOCALIZATION:4, ENVIRONMENT:5, DISTANT_INCIDENTAL:6}`. `CATEGORIES`, `SUBCATEGORIES`, `DEFAULT_LIMITS`, `DEFAULT_OCCLUSION`, `DEFAULT_DUCK`, `SETTINGS_KEY='dumb_agent_settings_v1'`.
+
+Instance methods (all return plain results/objects, errors are recorded and never thrown into gameplay):
+
+* Lifecycle/context: `init(opts)`, `attachContext(ctx)`, `getContext()`, `ensureContext()`, `getLegacyAmbientTarget()`, `getBuses()`, `configure(patch)` (`metersPerUnit`, `defaultCategory`, `updateIntervalMs`, `limits`, `occlusion`, `occlusionFns`, `recoveryUi`, `maxCachedAssets`, `smoothTau`), `unlock()` → Promise, `start()`, `state()`, `isReady()`, `pause(reason)`, `resume()`, `isPaused()`, `lockScene(owner)`, `currentScene()`, `dispose(opt)`.
+* Assets: `loadAsset({key,url,decode,buffer,owner,keep,pinned})` → Promise\<AudioBuffer\>, `createProceduralAsset(key, fn(ctx,mgr), {owner})`, `hasAsset(key)`, `getAsset(key)`, `releaseAsset(key)`, `cacheStatus()`.
+* Playback: `playOneShot({buffer|assetKey, owner, category, subcategory, priority, gain, rate, pan, positional, position|emitterId, range, refDistance, rolloff, rolloffFactor, minGain, maxGain, baseCutoff, occlusion, fadeInMs, metadata, onEnded, onCanceled})` → handle `{ok,id,stop(fadeMs),cancel(),setGain,setPosition,isActive(),onEnded(fn),onCanceled(fn),info()}` or `{ok:false,reason}` (`paused`, `hidden`, `suspended`, `voice-limit`, `asset-not-loaded`, `no-audio-context`, `disposed`).
+* Loops/music: `createLoop(opt)`, `startMusic({buffer,owner,gain,fadeInMs,cutoff,offset,loop,metadata})`, `stopMusic({fadeMs})`.
+* Dialogue: `playDialogue({buffer, owner, priority=1, gain, rate, positional, position|emitterId, route, duck, interrupt, exclusive, allowOverlap, interruptFadeMs, metadata, onEnded(event), onCanceled(event)})`; `cancelDialogue({owner?,id?,fadeMs?})`. `onEnded` fires once when the source naturally finishes; `onCanceled` fires on `handle.cancel()`, `cancelDialogue`, priority eviction or `stopOwner` — never both. The manager never queues or auto-plays a following clip; the cinematic controller decides when to request the next clip. Priority-1 dialogue cannot be displaced by lower-priority one-shots; a higher-priority dialogue (lower number) may replace a lower one unless `allowOverlap`; `interrupt`/`exclusive` request replacement only when the incoming dialogue is more important.
+* Ducking: `duck(id,{music,sfx,ambience,dialogue,master,attackMs,releaseMs})`, `unduck(id)`. Multiple ducks combine by minimum factor. `playDialogue({duck})` registers a unique duck id per voice and removes it on completion/cancel/stop.
