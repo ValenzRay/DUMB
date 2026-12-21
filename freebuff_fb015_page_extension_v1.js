@@ -358,7 +358,7 @@ var diagApi=DEV?{
 
 window.FreebuffFB015Benchmark={
   version:1,
-  start:function(win,ms){return benchmarkStart(win);},
+  start:function(win,ms){return benchmarkStart(win,ms);},
   stop:function(){return stopBenchmark();},
   now:benchmarkNow,
   // convenience: start, wait, stop in the active gameplay window
