@@ -7,9 +7,10 @@
  *
  * What it does:
  *   1. Seeds the scan with the campaign shell entry
- *      (playtest_freebuff_campaign_pwa_v1.html) plus the FB-016 PWA modules,
- *      and the approved campaign content (B1 scene, B1 demo, B2 scene and the
- *      embedded release media module).
+ *      (playtest_freebuff_campaign_fb016a_v1.html, FB-016A) plus the FB-016A /
+ *      FB-016 PWA modules (the approved FB-016 entry playtest_freebuff_campaign_pwa_v1.html
+ *      and its modules stay in the inventory) and the approved campaign content
+ *      (B1 scene, B1 demo pages, B2 scene and the embedded release media module).
  *   2. Recursively follows file-name references inside HTML/JS/JSON/CSS
  *      (script/link/fetch/string paths and runtime-generated relative paths
  *      that end in a known runtime extension) and keeps referenced files that
@@ -47,11 +48,15 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_pwa_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb016a_v1.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
   'freebuff_fb016_test_v1.js', 'freebuff_agent_settings_v1.js',
+  // FB-016A title front-end launcher + OPTIONS management UI + self-test, and the approved FB-016 entry
+  // with its own launcher/UI modules (kept so the historical entry point stays in the inventory).
+  'freebuff_campaign_page_fb016a_v1.js', 'freebuff_fb016a_ui_v1.js', 'freebuff_fb016a_test_v1.js',
+  'playtest_freebuff_campaign_pwa_v1.html', 'freebuff_campaign_page_v3.js',
   // Read by approved code via synchronous XHR (boot page preloads them from the verified cache):
   'freebuff_fb016_preload_v1.js', 'freebuff_audio_manager_v1.js', 'freebuff_audio_probe_v1.js',
   'freebuff_audio_adapter_b1_v1.js', 'freebuff_audio_adapter_b2_v1.js', 'freebuff_fb015_acoustic_test_v1.js',
@@ -60,6 +65,7 @@ const SHELL_EXTRA = [
 const CAMPAIGN_SEEDS = [
   'dumb_b1_v81.html',
   'playtest_b1_demo_v1.html',
+  'playtest_b1_demo_fb016a_v1.html',
   'playtest_b2_scientist_v81_scene.html',
   'dumb_release_media.js'
 ];

@@ -1065,7 +1065,1109 @@
           "bytes": 24300166
         }
       }
+    },
+    "fb016.1.1": {
+      "id": "fb016.1.1",
+      "createdAt": "2026-12-22T22:12:13.552Z",
+      "label": "FB-016A title front-end integration and backup restoration correction",
+      "baseline": "fb-015-audio-v1",
+      "entry": "playtest_freebuff_campaign_fb016a_v1.html",
+      "virtualEntry": "run/playtest_freebuff_campaign_fb016a_v1.html",
+      "assets": [
+        {
+          "path": "audio/MNT_01.mp3",
+          "bytes": 64128,
+          "sha256": "d92f6e68fd51f032dd534e2cc8a62e76231b75c2c8e7de838953e80d1cb3ab3d",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "audio/MNT_02.mp3",
+          "bytes": 112128,
+          "sha256": "0c8288e04afb2d414ef4e13626c6ba79353a4dd78b545e7be226637f0bdc4a00",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "audio/RES_01.mp3",
+          "bytes": 64896,
+          "sha256": "6d83bef2670e343e0fe7663eb76d83cb7066f4b9322b44e82720b0f9cdfebc4b",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "audio/RES_02.mp3",
+          "bytes": 86400,
+          "sha256": "296182e14b24ce2d740f044815f84c59ab843afd40ea28a38a09750cd0511748",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "audio/SEC_01.mp3",
+          "bytes": 122496,
+          "sha256": "837bf7860de1005762ceac5798e681c7e3c7508c1a50476b7697e267b4d3bc81",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "audio/SEC_02.mp3",
+          "bytes": 74496,
+          "sha256": "e59b3a4a6609e1757017c6ccaca5242b1b0261c317702dd1020731cae39c0cbe",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "b1_completed_atlas_loader_v2.js",
+          "bytes": 2423,
+          "sha256": "95ff324e173664e94d7c112de6dddd08b0ac5f9a9777d8ea45555415067d4cc6",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b1_completed_frank_v1.js",
+          "bytes": 16293,
+          "sha256": "f28bf477bca20fda8c7dfe8e9c02885e3cd09c3009a28440285d4341f1f6ae96",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b1_completed_survivors_asset_pack.json",
+          "bytes": 925928,
+          "sha256": "83e007fe493bc8b4f4a34a2e88810b327e0eaec69ce44de96ecd8781884eb3d5",
+          "group": "campaign",
+          "category": "model",
+          "level": "B1"
+        },
+        {
+          "path": "b1_dialogue_d042d2.js",
+          "bytes": 10359,
+          "sha256": "465107822645d148c85a969dce1fc2a45ed1dccf20f16ee2b8d02aa974e9a2c2",
+          "group": "campaign",
+          "category": "dialogue-data",
+          "level": "B1"
+        },
+        {
+          "path": "b1_guard_contact_v1.json",
+          "bytes": 80192,
+          "sha256": "83b769656513c8d67cadb9b3bbb75728e87bc02d6907712bc0e6bd3a7339bc73",
+          "group": "campaign",
+          "category": "data",
+          "level": "B1"
+        },
+        {
+          "path": "b1_guard_true3d_v1.js",
+          "bytes": 4726,
+          "sha256": "b7f89b9c57c96dee4305edaeecf853f91a3ebab6ba5e0e0c03622f204aae2c3d",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b1_guard_true3d_v1.json",
+          "bytes": 979345,
+          "sha256": "0b1953628bae2f6e0d91b48c3e2fe0bbb27cd951d546b36c17042d6080a6442b",
+          "group": "campaign",
+          "category": "model",
+          "level": "B1"
+        },
+        {
+          "path": "b1_progression_d048.js",
+          "bytes": 2308,
+          "sha256": "9ea86a53722a88dc61bef06e9227662d5c2c6435b51c504c6fbd384af90ef9f3",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b1_survivors_completed_v2.js",
+          "bytes": 65452,
+          "sha256": "5e8b9f2410b101a30c44da97acd02319d5439439d2b5e4bccf058e60f4b879be",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b1_survivors_d042d.js",
+          "bytes": 62556,
+          "sha256": "f27deb8933d9d5f82b28b9734372a8a17ffe3d7096f8fe7097bc32e2199219e4",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "b2_patient_approved_geometry_v81.js",
+          "bytes": 190653,
+          "sha256": "21608dc22252fa03a3b3211cf8ac9b4810f4655e9d78d5e48ae3bb3a6d0e6235",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "b2_patient_variants_v1.js",
+          "bytes": 4342,
+          "sha256": "2557956f6c8aaa84925d84d2b2de87492639d19b921bee68daf5b989d0ae7e3b",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "b2_reanimation_voice_v1.js",
+          "bytes": 4990,
+          "sha256": "f481d314d0ac3278aa601ae6141ed7efb1caca55ac557ba09f174bc60e8b7bb8",
+          "group": "campaign",
+          "category": "dialogue-data",
+          "level": "B2"
+        },
+        {
+          "path": "b2_scientist_briefing_audio_v2.js",
+          "bytes": 846045,
+          "sha256": "cff35fbf20a59b7c2a670304df825f7523f410aeb17047ce6aea83bf76042f9d",
+          "group": "campaign",
+          "category": "audio-infrastructure",
+          "level": "B2"
+        },
+        {
+          "path": "b2_scientist_briefing_render_v2.js",
+          "bytes": 4440,
+          "sha256": "01655f183dda1d2c8877b2f02380ee5253f1d78e3195c0b9cabc8596d79f746c",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "b2_scientist_briefing_rig_v1.json",
+          "bytes": 565908,
+          "sha256": "0d3ff1144aaaf4527018ef91f5f835cafec3f80df8662a25c5c1dc66bee7f3cb",
+          "group": "campaign",
+          "category": "model",
+          "level": "B2"
+        },
+        {
+          "path": "b2_scientist_initial_blocking_v1.js",
+          "bytes": 2823,
+          "sha256": "cdbac43b4e96d1a1e8111231433154eb9e74a93dea0ff6af6d8c5783e1e99640",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "beretta_two_hand_art_v2.js",
+          "bytes": 4073,
+          "sha256": "53e02f29134a9a3d29c7380f02d753916cc38f25a2b7771bc9856d343bbac211",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "combat_feedback_v1.js",
+          "bytes": 2273,
+          "sha256": "1dd972079fcd174604a83f78811e7018420163a423c474bec8ffc8a16bd25e01",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "combat_input_d0441.js",
+          "bytes": 2102,
+          "sha256": "4466c0f8948b0c870b75e5cde13d71f7e1636808b9948f8790684bfbd4fffd0d",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "dumb_b1_v81.html",
+          "bytes": 1101424,
+          "sha256": "1861bbf97afee12dddb626aefbc86a445f7979a841315a896be12051cd74a78b",
+          "group": "campaign",
+          "category": "level",
+          "level": "B1"
+        },
+        {
+          "path": "dumb_release_media.js",
+          "bytes": 8316388,
+          "sha256": "dcc9a6196a53251b8e4af77647cb85972a98b7f4581c0e89872e8e128e76ee5d",
+          "group": "campaign",
+          "category": "cinematic-video",
+          "level": "B1"
+        },
+        {
+          "path": "dumb_shared_service_lift_v1.js",
+          "bytes": 5333,
+          "sha256": "66579221cb594e468beb88148b15681e952236c717bebe9b753def0fb7415fe1",
+          "group": "campaign",
+          "category": "data",
+          "level": "B1"
+        },
+        {
+          "path": "frank_b1_dialogue_v1.js",
+          "bytes": 132564,
+          "sha256": "556e9b7f0e779f2cee7891aa6028ffe8a2bd77fcb2186c2f1ad093cc05314ae4",
+          "group": "campaign",
+          "category": "dialogue-data",
+          "level": "B1"
+        },
+        {
+          "path": "frank_d037b4_reflection.js",
+          "bytes": 24999,
+          "sha256": "ab9406cc5bcfad22905b598780265c81cb990fe11a5de8ed57f80b66a07dc61b",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v5_armed_atlas.json",
+          "bytes": 70024,
+          "sha256": "3d4e8161f4b4830acf8ad7af4bc1b2b09f6860fec82e17874de274afd318a12f",
+          "group": "campaign",
+          "category": "model",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v7_pose_atlas.json",
+          "bytes": 31356,
+          "sha256": "196e72ab2bbc3d8f2456921d9a12f69fc199fdb56c8652722df02bf921bb2b35",
+          "group": "campaign",
+          "category": "model",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v81_b2.js",
+          "bytes": 821,
+          "sha256": "fb94c908ad1550f7120b3d0390456207777298194ed35d86813f17ebbe34a6c3",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "frank_hud_v81_checkpoint_bridge.js",
+          "bytes": 57320,
+          "sha256": "46db4a522f26450955667275bffecf99523511bfe5a584538991d046333a18c3",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "frank_hud_v81_checkpoint_bridge_v2.js",
+          "bytes": 3601,
+          "sha256": "8a5b224804d3cfbbfd000ed45a4632005ce73fab6050d213557054cd786c0864",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v81_shared.js",
+          "bytes": 4984,
+          "sha256": "4d42b5daec56b46a87b91a7957fe1464b382488983b6e7d874368cab20ada586",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v8_b1.js",
+          "bytes": 1301,
+          "sha256": "da3de281245ab776d7753076fb7ed082050d558265f35f6d9d1316c755eb93ab",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_hud_v8_shared.js",
+          "bytes": 4683,
+          "sha256": "2b18084963a10aa4dc59c297c34ebd2fdd608880475b77032e7ac89a68dfc22a",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_mh2a_data.js",
+          "bytes": 750600,
+          "sha256": "2da2a9f134ad1e2059783a983ac48d3cfbca7d065036aa0460f8bd50fec91c9e",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_punch_d0442.js",
+          "bytes": 860,
+          "sha256": "4c65cda60495084833bb33f653b9f85a8ac80cf53af740430aa31f1392c04ee1",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "frank_vitals_d043.js",
+          "bytes": 1165,
+          "sha256": "58f42e069f6be6b1cef24fae15a465f86ae9f37b423994a20e127513f1b33b22",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_achievement_engine_v1.js",
+          "bytes": 8695,
+          "sha256": "445a432440b9ddf035d6ab11a1366a8a93789890ebf8a9d55f5ec0186091d0db",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_achievement_notify_v1.js",
+          "bytes": 6613,
+          "sha256": "2121502c162d87b49b5be8a8f1f052657ba4dc4492c9df7c047b5749d49793fc",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_achievement_registry_v1.js",
+          "bytes": 2306,
+          "sha256": "79ef645d668bbda8c4d6234a2081018c72d4b5b76902d7d04a09b24bdaf494d0",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_agent_audio_v1.js",
+          "bytes": 8634,
+          "sha256": "3ba3bea9d8e33e1c60c515a178c8a6043683f8f6fde1544cf8589a722ea4d35a",
+          "group": "campaign",
+          "category": "audio-infrastructure",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_audio_v2.js",
+          "bytes": 7016,
+          "sha256": "6a14edf081aab28d93847f2fac7dc3f9b19453895f944901d7ceefcd471568c0",
+          "group": "campaign",
+          "category": "audio-infrastructure",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_interface_achievements_v1.js",
+          "bytes": 2605,
+          "sha256": "d98cbbaf3ef41978b8f76846482f29739051e0a43fa95370efe32072e7c23f93",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_interface_v1.js",
+          "bytes": 26885,
+          "sha256": "62543fc2ae9a63b9ade3ed50aa01902acab64bc553f69bd87b049dd35df6fc47",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_interface_v2.js",
+          "bytes": 41913,
+          "sha256": "3e5dfec6f296be2b5ffed1ee98c1de1178eb5a9b0e12c80867e25ba4901badcc",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_pause_v1.js",
+          "bytes": 5567,
+          "sha256": "a80bafd8c73bc275abab7c49d3c36cd31aeac2deb65c1e707c4fbc8af590ce17",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_agent_settings_v1.js",
+          "bytes": 9193,
+          "sha256": "870a079af6c534ce8059ddd42cac2c2080b416e636544980841891ef554b7858",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_audio_adapter_b1_v1.js",
+          "bytes": 13352,
+          "sha256": "35b73c7cc38decbfe5a66fa65724b99bd62ab989a1689310b7447dc932f2548b",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_audio_adapter_b2_v1.js",
+          "bytes": 4408,
+          "sha256": "4b6f30c4be765cd69820f73b17483f1a9ec2d771de6239bc6fae014e9e0f940e",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_audio_manager_v1.js",
+          "bytes": 98483,
+          "sha256": "0b0d34a9205d1f56de1371bf8bb32d8cbd735624ee69c1c3b05b7283caf20430",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_audio_probe_v1.js",
+          "bytes": 5122,
+          "sha256": "be65d6891acb8bd1868eef25c69e77725e5440f38b26254e190a7f8c36cd5c31",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_b1_agent_v2.js",
+          "bytes": 20083,
+          "sha256": "54a140953502f7e0a509d6a422d7a9b7764a9eedd75befaf5ce9f47399be8cf3",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_encounter_v2.js",
+          "bytes": 16854,
+          "sha256": "c8ed06ab2601fdd2b5bbb708bf6c0d0c0702c859570d0d41167c0f0b70ed9ee8",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_map_v1.js",
+          "bytes": 7006,
+          "sha256": "0593bfd1a84d4279c90310b1660e14c71bc6560615d24d45eef5714d7df7ad2e",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_objectives_v3.js",
+          "bytes": 16910,
+          "sha256": "81e3f1afff42e619767ca9a3124702c44a4a65ff67e325c5ef92491332411271",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_reports_v1.js",
+          "bytes": 8724,
+          "sha256": "8ff004dc15500db515cd3700551e3268cd9e08d4ad48e85744f70de0325cb315",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_save_v2.js",
+          "bytes": 9327,
+          "sha256": "cc4bd155c625bc4d70abad3396a4388a52eaf0f1624a9b5897617f65856dab5e",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_survivor_audio_v1.js",
+          "bytes": 2268,
+          "sha256": "971eead4fdbaab83df484356dd047046cd6d8ac42952a7bb201a5e39ea44a5f8",
+          "group": "campaign",
+          "category": "audio-infrastructure",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b1_ui_v2.js",
+          "bytes": 1457,
+          "sha256": "2807a57d1af536f81ecfae2b1d9795d278193148a77368b99a1e61e3e993ea44",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "freebuff_b2_agent_clock_v1.js",
+          "bytes": 2964,
+          "sha256": "1e7bfc873c3409a8d56894494e4cd61c1d3ca2ebcff9f24be81d4879090ba06a",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_agent_gate_v1.js",
+          "bytes": 11600,
+          "sha256": "8125023ffe452537929991651a5ddc9b0c96e9457eaa65fd6b2acbce69159635",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_agent_v1.js",
+          "bytes": 15180,
+          "sha256": "bcb8fe9f9775b2b97fee090155c9a4ed1987ee137e79fc665f78c66f67c31c30",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_agent_v2.js",
+          "bytes": 3743,
+          "sha256": "ddba2fc938d220f04ac4ab6aa0ed98ec14fa15c78bdeb66b7840caebf94fe433",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_flicker_v1.js",
+          "bytes": 1046,
+          "sha256": "0703794e2dfe1ed4c5903a8ec0c8ff5ace55c8b0d0fc57fa9b38e300d99e9af7",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_holster_v1.js",
+          "bytes": 4102,
+          "sha256": "a9be4e1b8d7e5dec45422039151d6a993292de2362d47bdbc22b95905bba9664",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_map_v2.js",
+          "bytes": 24898,
+          "sha256": "5322c4fca4d6a1b6d0b48134a9a240ffc8b4feeb5ef5dad7d832de7035215f9a",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_map_v3.js",
+          "bytes": 25023,
+          "sha256": "fd8e83b87f7cecc8d949b3d5ad9c3a14a6ee9d77e4bc0de89e0b614a058cf820",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_objectives_v1.js",
+          "bytes": 16039,
+          "sha256": "dd7179408a2a2b2d2c665a4010b622b653bfb93bf86235aaf47a348566d41ab8",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_objectives_v4.js",
+          "bytes": 22346,
+          "sha256": "1889db0a0b325fca5f194879e6352424e25fcc590818892e7633cb0fbccd74b2",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_reports_v1.js",
+          "bytes": 10732,
+          "sha256": "1e91c60ec5f162ff4617f6cfa12364e82c3dea3b6f20fd0e676b763adb1383a5",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_save_dev_v1.js",
+          "bytes": 4941,
+          "sha256": "f8dbaad8a7064953af6e5fb9861d95b21bb0b1b6b22ff1c5ce2a10cd81498ab4",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_save_gate_v1.js",
+          "bytes": 9469,
+          "sha256": "d9ccc16e19e6f6e65c822a62a6338bbef69dcad504fca6a1bd0b3abe51dd2cb3",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_save_v1.js",
+          "bytes": 18034,
+          "sha256": "2412b6e64d77b184615f57dc3b9dac18daf4ceb07ca1f842b15782d2eda45578",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_save_v2.js",
+          "bytes": 19865,
+          "sha256": "d4488a317d076415884dd10ef0e85757080bd6ab95ab4e476dc8179d1b1018fc",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_b2_weapon_consistency_v1.js",
+          "bytes": 3804,
+          "sha256": "d27d35f746dc055443ab2570397fb1901a0c010854877af1fe794056ff741760",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_campaign_b2_entry_v2.js",
+          "bytes": 9442,
+          "sha256": "2b664ce2f4b999345caa3920ed3f6feff661c2652f98a047c448eb8ee1084004",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B2"
+        },
+        {
+          "path": "freebuff_campaign_manager_v1.js",
+          "bytes": 17841,
+          "sha256": "93d9d5b4ccb35971ddb2dba92b8f61ba0396eb7d882f271edfc8e84cf010aeb2",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_campaign_page_fb016a_v1.js",
+          "bytes": 39708,
+          "sha256": "03f1dc5b8d1bf1e6a18e1018318e4c4b5f9e41257d6dd68abd435d86fb2f0dcb",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_campaign_page_v3.js",
+          "bytes": 27249,
+          "sha256": "d0cecea05aa80535929c8283e394cfebc2d80548d869f199ebf56214063ec7e7",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_campaign_page_v4.js",
+          "bytes": 2647,
+          "sha256": "a5838348542623bb744d8722fd50dbc1bc29a190fbd0ead099453d1ae376a5ae",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_campaign_page_v5.js",
+          "bytes": 2759,
+          "sha256": "b93e2441f2e1d639618e6e66093594fa4d0cbac8c2f84cddffb011f4aed5c612",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_campaign_page_v7.js",
+          "bytes": 26872,
+          "sha256": "126f539466bf7f8f0e472d687ad0db24263a639db15f6d1e3dd3b63b68788cb4",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_dossier_audio_v2.js",
+          "bytes": 7743,
+          "sha256": "ad2c437819e9fc81e908b2e7276a24d13dd1f345cca25a72c2e84684eeb57798",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_dossier_renderer_v2.js",
+          "bytes": 41677,
+          "sha256": "cfb70bdce1a54de24a051dc0cad22d15115750597968860fc3ec71908c17c266",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb014_devtools_v1.js",
+          "bytes": 7868,
+          "sha256": "ef2d5297542cb5f9b91991edf8f99bd9d8855a587b808517e97c9f797a62bdfd",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb015_acoustic_test_v1.js",
+          "bytes": 43778,
+          "sha256": "b4bb15e05494e7cab713f9370c2640eb5454089727c09973c6879ca5bbb7ed49",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb015_page_extension_v1.js",
+          "bytes": 23903,
+          "sha256": "e516671e866b62def58553c97b141e7fe378bb60b304632bc2642c949eb7d99f",
+          "group": "shell",
+          "category": "audio-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_backup_v1.js",
+          "bytes": 25571,
+          "sha256": "bb73f045ffa84a61a516de8f35252acc062049698d00f4d1546f878e278d2540",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_boot_v1.js",
+          "bytes": 16418,
+          "sha256": "f07f98bdcc0f176268569b6b350a432b934e0fd7d613325066824740cd087445",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_preload_v1.js",
+          "bytes": 4840,
+          "sha256": "ff7825fcd5e440a920cb99d2e780597a0e66515b5d9ff0d055a946b82f581581",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_pwa_v1.js",
+          "bytes": 28384,
+          "sha256": "085889c95be9148ca8e970886c93c76f84ca676dfe9971ec812bb599687dd372",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_release_v1.js",
+          "bytes": 15519,
+          "sha256": "003b115ed06c4f9fdc37a1c5463129764e0bca2cc5b84b817a138aa05f33d727",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_test_v1.js",
+          "bytes": 28631,
+          "sha256": "b4902c0a7231a9652d9148116da834623e262f12e8e01d8efd660da3d4d717ec",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_ui_v1.js",
+          "bytes": 48603,
+          "sha256": "c8aff2c8456e9525efe90d4eb3cb61d193b1f7a6e307999f336ad80d0fad26ac",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016_update_v1.js",
+          "bytes": 29484,
+          "sha256": "cde45a40e95654cb5bfc3ed8643cacabdc13d2ffdcdb65747908cd5df784754e",
+          "group": "shell",
+          "category": "pwa-infrastructure",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016a_test_v1.js",
+          "bytes": 12468,
+          "sha256": "30c1b3773bc0a7b382b5cd6292188418f9e71064ee232b5884f63dad7acc7acd",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_fb016a_ui_v1.js",
+          "bytes": 62442,
+          "sha256": "8d5caeda4ffa55f530743a6e4bfda98a44029b4a6d31b51978d2c3e2afc8cd6c",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_map_save_v1.js",
+          "bytes": 5839,
+          "sha256": "eeac82c9a8f950cb47cf74e32ca4b26d5b690f2f85c72ebdc6556ef1ab47ed13",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_map_v2.js",
+          "bytes": 40802,
+          "sha256": "4584ab01dd9a3f45f3b8a9f9bdf61702613449b6b31f4fd4f9577b1ab5a81e65",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_map_v3.js",
+          "bytes": 43554,
+          "sha256": "a87e767f0e79444818fa6d443cc3f3c555a5d83966cdb1c3af26b1019102430e",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_objective_contract_v1.js",
+          "bytes": 6924,
+          "sha256": "a64e9eea2a07b17d1c6ceea80125cdecdcb9d239952ee15c2ce49b42d3d52993",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_objective_engine_v1.js",
+          "bytes": 21100,
+          "sha256": "2056a2def79bb2e80bf358e57f0af3287d37173ece36a99c3b844de2560885b6",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_objective_hud_v1.js",
+          "bytes": 9550,
+          "sha256": "2f93b31297e00f931592681ff28007e26cb6e28c00270b65e35dd089b54e575c",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "freebuff_save_engine_v1.js",
+          "bytes": 12293,
+          "sha256": "f76e33d1e99bad9aeacc190530b4a2447441d253be26147ce607422cde273c9b",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_stats_engine_v1.js",
+          "bytes": 14246,
+          "sha256": "dde89f49a75eec482939273e0e523d724a066e8008f88b0d5ba3fc64bb18e89b",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "freebuff_stats_store_v1.js",
+          "bytes": 8885,
+          "sha256": "2ed65633276cac876b407507af1df3d76cdd70f2c0a842dfb680a0e9ed785d24",
+          "group": "shell",
+          "category": "javascript",
+          "level": "shell"
+        },
+        {
+          "path": "maintenance_mh_v1_data.js",
+          "bytes": 577977,
+          "sha256": "adfe4358ec72d0992b997e417d4818fa25fb6b913b2a08e6a094010dfca35089",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "media/frank_mirror.m4a",
+          "bytes": 60082,
+          "sha256": "8a76fc8af813a99c990503708c7e436be83302d266e47485075801d0c6f323a9",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B1"
+        },
+        {
+          "path": "media/opening_v4_level40.mp4",
+          "bytes": 3655652,
+          "sha256": "c5b2d1e71f873ec90a21170d5e0953a1190e4640d588a50c831d4bd39d7c24bf",
+          "group": "campaign",
+          "category": "cinematic-video",
+          "level": "B1"
+        },
+        {
+          "path": "media/orientation.m4a",
+          "bytes": 824549,
+          "sha256": "b987fc4e1df88bf161e65b1d7d82e58a5e9a4428aaef2f59af4f59b0b47d977d",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B1"
+        },
+        {
+          "path": "media/patient_line1_v2.wav",
+          "bytes": 196878,
+          "sha256": "07c14617b28ec217cda74a20d3591657de89f8abf68dd0ffbc0b129900b3dfc9",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "media/patient_line2_v2.wav",
+          "bytes": 240078,
+          "sha256": "f42f36eb04d26d70b587c101564ddd1ec5994f882206f6c7d843a04eb42031fb",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "media/patient_line3_v2.wav",
+          "bytes": 231438,
+          "sha256": "98926d2fe07f7383f341f04058a4ff6974df868c3135c6271a9abdd86830d260",
+          "group": "campaign",
+          "category": "dialogue-recording",
+          "level": "B2"
+        },
+        {
+          "path": "melee_hit_d0444.js",
+          "bytes": 582,
+          "sha256": "6036f6803b3ec84e99095ee40a72d5a300e238e5353ba27ab328abcccba81582",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "patient_b1_retrofit_v81_encounter.js",
+          "bytes": 231046,
+          "sha256": "7cbd7d566f2c861c7a85127800bde1b95b16c051e46f1ea9866751fbc6eafe42",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "patient_combat_voices_c4a.js",
+          "bytes": 53302,
+          "sha256": "ba6c29e85736a44466c8fa0e8743cc2bf88d3b3327ff52b084ec903e9749fa19",
+          "group": "campaign",
+          "category": "dialogue-data",
+          "level": "B1"
+        },
+        {
+          "path": "patient_combat_voices_c4a_v2.js",
+          "bytes": 41327,
+          "sha256": "02185739a4b38e583120679273dd581099cc514da412da5d87c1a340eb6a3202",
+          "group": "campaign",
+          "category": "dialogue-data",
+          "level": "shared"
+        },
+        {
+          "path": "patient_mesh_d0452.js",
+          "bytes": 8305,
+          "sha256": "0aaafe1631aba987a6e777c8ffced979a9fe7f0142e1dbf909791b9d203ad275",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "patient_rig_d0453.js",
+          "bytes": 6441,
+          "sha256": "cc7d2df525d4a106bd12cc473e2cfe4c72d9d3f95fad1cbea6c936424f0ed595",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "shared"
+        },
+        {
+          "path": "playtest_b1_demo_fb016a_v1.html",
+          "bytes": 65814,
+          "sha256": "6542cac2d60d3de09ff314d0e9eb3928e96c1b93fbe61f2a6cb519c6987d3001",
+          "group": "campaign",
+          "category": "level",
+          "level": "B1"
+        },
+        {
+          "path": "playtest_b1_demo_v1.html",
+          "bytes": 59224,
+          "sha256": "eed2cc36e2a0b0d55b4416a838e42d1637d51133d5c132cf6ccfab6e8e74f5fd",
+          "group": "campaign",
+          "category": "level",
+          "level": "B1"
+        },
+        {
+          "path": "playtest_b2_scientist_v81_scene.html",
+          "bytes": 630066,
+          "sha256": "875e57d1da9f780bb085ae9b7cdbaa4e250eac6b4e3b0e7866f7df2f9a8f1265",
+          "group": "campaign",
+          "category": "level",
+          "level": "B2"
+        },
+        {
+          "path": "playtest_freebuff_campaign_fb016a_v1.html",
+          "bytes": 6563,
+          "sha256": "eeb346149a083b686c0f532ac35f10ac2219efc326f48caacb1eff6e85980d72",
+          "group": "shell",
+          "category": "interface",
+          "level": "shell"
+        },
+        {
+          "path": "playtest_freebuff_campaign_pwa_v1.html",
+          "bytes": 8942,
+          "sha256": "c971da4d9903819306f25b6af4e9df90e3742072c4b87974d92eed729ae6d5b0",
+          "group": "shell",
+          "category": "interface",
+          "level": "shell"
+        },
+        {
+          "path": "punch_sound_d0444.js",
+          "bytes": 2765,
+          "sha256": "305b95448a56a2af0ac308e47971dfa8fe72a8f6e735a636f865faaa7b431450",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "research_mh_v1_data.js",
+          "bytes": 361416,
+          "sha256": "4480c6f48fcecb4aa100495f77dfd407cec012173bf0b708ba69f79bdfecb616",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "security_mh_v1_data.js",
+          "bytes": 362611,
+          "sha256": "3723881f26fed2b67270eb5f03f7573e1b1cd5e992f0bf38c13be57cb2824e2c",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "v61_hud_review_data.js",
+          "bytes": 1021665,
+          "sha256": "4f2d9cb024fc08fe2ac2e5415df93784e7c922c28c7eb40c43ad66c996769fca",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "v62_frank_geometry_atlas.js",
+          "bytes": 467859,
+          "sha256": "a45eb505d83a215e2db3163dd0dbc27b0d1d0785f9ccf121d4ebd5f96edb3281",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        },
+        {
+          "path": "v64_restroom_action_guard.js",
+          "bytes": 2166,
+          "sha256": "f450a4c8e7ac7615d493544f60b764e8448d56496019a4362ff0a21fca7a9354",
+          "group": "campaign",
+          "category": "javascript",
+          "level": "B1"
+        }
+      ],
+      "totals": {
+        "assets": 135,
+        "bytes": 25130193,
+        "shell": {
+          "assets": 34,
+          "bytes": 764213
+        },
+        "campaign": {
+          "assets": 101,
+          "bytes": 24365980
+        }
+      }
     }
   },
-  "current": "fb016.1.0"
+  "current": "fb016.1.1"
 }
