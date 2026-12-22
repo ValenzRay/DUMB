@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "D.U.M.B. — Deep Underground Military Base",
+  "short_name": "D.U.M.B.",
+  "description": "Installable standalone build of the D.U.M.B. campaign playtest: B1 Reception / Administration and B2 Medical Intake / Triage, with offline campaign content, safe staged updates and portable progress backups.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

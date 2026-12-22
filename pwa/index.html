@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>D.U.M.B. — Deep Underground Military Base</title>
+<meta name="description" content="D.U.M.B. standalone app start page.">
+<meta name="theme-color" content="#101713">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D.U.M.B.">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+html,body{height:100%;margin:0;background:#101713;color:#e5e8db;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+main{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;place-items:center;text-align:center;padding:max(16px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));box-sizing:border-box;background:#101713}
+#bootBox{width:100%;max-width:560px;padding:18px 16px;border:1px solid #647a65;background:#243127;box-shadow:0 0 0 1px #101713,0 0 28px rgba(0,0,0,.55)}
+h1{margin:0 0 4px;font-size:20px;letter-spacing:.14em;color:#d7e8d2}
+.sub{margin:0 0 14px;font-size:10px;letter-spacing:.12em;color:#f0d79f}
+#bootStatus{margin:0 0 8px;font-size:12px;font-weight:bold;letter-spacing:.06em;color:#c9d9c4;min-height:1.3em}
+.barWrap{height:8px;border:1px solid #4f6c57;background:#101713;margin:0 0 8px;overflow:hidden}
+#bootBar{height:100%;width:0;background:#b5c9a0;transition:width .12s linear}
+#bootDetail{margin:0 0 10px;font-size:11px;color:#9fb39f;min-height:1.3em;overflow-wrap:anywhere}
+#bootActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#bootActions[hidden]{display:none}
+#bootActions button{flex:1 1 190px;min-height:44px;padding:8px 12px;border:1px solid #b5c9a0;background:#203126;color:#e0e6d8;font:bold 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;touch-action:manipulation;cursor:pointer}
+#bootActions button:active{background:#b5c9a0;color:#162218}
+#bootSpin{display:flex;gap:5px;justify-content:center;margin-top:4px}
+#bootSpin i{display:block;width:18px;height:4px;background:#4f6c57;animation:fb016pulse 1.2s infinite ease-in-out}
+#bootSpin i:nth-child(2){animation-delay:.2s}#bootSpin i:nth-child(3){animation-delay:.4s}
+@keyframes fb016pulse{0%,100%{background:#4f6c57}50%{background:#f0d79f}}
+.foot{margin:10px 0 0;font-size:10px;color:#647a65;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){#bootSpin i{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div id="bootBox">
+    <h1 id="bootTitle">D.U.M.B.</h1>
+    <p class="sub">DEEP UNDERGROUND MILITARY BASE // STANDALONE APP</p>
+    <p id="bootStatus" role="status" aria-live="polite">STARTING…</p>
+    <div class="barWrap" role="progressbar" aria-label="Application shell preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bootBar"></div></div>
+    <p id="bootDetail"></p>
+    <div id="bootSpin" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="bootActions" hidden></div>
+    <p class="foot">FB-016 STANDALONE PWA · RELEASE CONTENT IS SERVED FROM A VERIFIED LOCAL CACHE</p>
+  </div>
+</main>
+<script src="../freebuff_fb016_release_v1.js"></script>
+<script src="../freebuff_fb016_boot_v1.js"></script>
+</body>
+</html>
