@@ -1,9 +1,18 @@
 # D.U.M.B. — development checkpoint
 Updated 2026-12-22. Owner: Ray. Compact handoff; full prior history remains in Git.
 
-## Big Boy V3.1 — review pending, 2026-12-22
+## Approval and carry-forward register — 2026-12-22
+- Ray approved Big Boy V3.1 heavy claw strike and death animation (with integration corrections). No standalone V3.2. Retain shared corrected sweep; reassess death motion in actual first-person gameplay only if warranted.
+- Mandatory death integration: remove all synthetic placeholder beeps/chimes/clings and dust/delayed impact effects. Use organic labored breathing, strained final exhalation, deep body thud precisely at platform contact, optional subtle metallic resonance and platform vibration; then elevator machinery only. No victory music or dialogue.
+- Next: B2 NPC Integration V3 (Clive conversation, holster, escort, descent, boss intro). Piper V2 approved with stationary camera, natural offscreen exit, shortened footsteps/door close/refuge transfer, realistic buckle/strap foley. Outstanding Frank recording: “I've gotta secure the room first.” Preserve natural dialogue pauses.
+- B2 Boss V4: functional encounter and death corrections; final integration: six terminals, supplies, nine-patient population, ward isolation, checkpoint attack animation, patient audio and prior approved fixes. Verify existing implementations before redoing work.
+- FB-016 physical approval 9/10; backup import hangs. FB-016A assigned backup fix and original startup/title typography preservation, New Game/Continue Game/Options. No merge. Achievement refinement proposed as FB-017 after FB-016A; verify exact level-specific triggers before implementation.
+- B1 carry-forward verification: restroom sign enlargement, scripted patient activation/timers/wall blocking, violet projectile, recorded dialogue, intro audio/playback, survivor audio. Some already implemented in independent branches; verify in production.
+- This register supersedes older pending-review labels below; no gameplay changes in this documentation commit.
+
+## Big Boy V3.1 — approved with integration corrections, 2026-12-22
 - Private two-clip review https://bean-boy-big-boy-v31.abuzzhydrangea33.chatgpt.site under b2_big_boy_v31/dist. Reuse acting.js and finish.js for integration. Shared chest-relative sweep for clips 1, 2, 5, 6, 7. Death retains V3 through 3.38s, then uses separate spine, pelvis, arms and unfolding legs. Floor contact is visual via the vertex shader, not rigid body physics.
-- Run node verify.mjs for sampled path/torso proxy checks and node test.mjs for mock viewport smoke tests. iPhone visual review pending. V2 approved. No gameplay changes.
+- Run node verify.mjs for sampled path/torso proxy checks and node test.mjs for mock viewport smoke tests. Ray visual review approved with integration corrections. V2 approved. No gameplay changes.
 - Ray approved FB-013, FB-014B and FB-015. Keep Freebuff independent.
 
 ## B2 Boss V3 — Big Boy, 2026-12-21
