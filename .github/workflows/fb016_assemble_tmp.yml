@@ -1,0 +1,69 @@
+name: FB-016 temporary assembly
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: fb-016-playtest
+          fetch-depth: 0
+
+      - name: Repair two upload transcription errors
+        run: |
+          set -euo pipefail
+          sed -i 's/OgJHayvhTu5/OgHJayvhTu5/' fb016_upload_part_25
+          printf '%s\n' '6SWLepVeTk3spB1NsUqB96tzodu2OFy/5rTb0J+icrni0l/8Qm27MAAAAACkZqszynxNxwABrZIHgOAcBy6M+7HEZ/sCAAAAAARZWg==' > fb016_upload_part_26
+
+      - name: Reassemble and verify archive
+        run: |
+          set -euo pipefail
+          cat fb016_upload_part_?? > /tmp/fb016.b64
+          base64 -d /tmp/fb016.b64 > /tmp/fb016.tar.xz
+          echo '1118ea9517ceaa29338fad1881ec43d06304921ab4d2ee91c114cc904053cb17  /tmp/fb016.tar.xz' | sha256sum -c -
+          tar -xJf /tmp/fb016.tar.xz -C .
+
+      - name: Verify delivered files
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            'ca98792fbbed63a3e511b38fcd6558a310c514389201b973011e2d67a5999e4d  FB-016_STANDALONE_PWA_INFRASTRUCTURE.md' \
+            'cb2aa984c9d38b6e9c3f1ad2ee8800a4cb85a1e39e2ff83de336e2039f715f3c  FREEBUFF_REPORT.md' \
+            'bb73f045ffa84a61a516de8f35252acc062049698d00f4d1546f878e278d2540  freebuff_fb016_backup_v1.js' \
+            'f07f98bdcc0f176268569b6b350a432b934e0fd7d613325066824740cd087445  freebuff_fb016_boot_v1.js' \
+            'ff7825fcd5e440a920cb99d2e780597a0e66515b5d9ff0d055a946b82f581581  freebuff_fb016_preload_v1.js' \
+            '085889c95be9148ca8e970886c93c76f84ca676dfe9971ec812bb599687dd372  freebuff_fb016_pwa_v1.js' \
+            '003b115ed06c4f9fdc37a1c5463129764e0bca2cc5b84b817a138aa05f33d727  freebuff_fb016_release_v1.js' \
+            'b4902c0a7231a9652d9148116da834623e262f12e8e01d8efd660da3d4d717ec  freebuff_fb016_test_v1.js' \
+            'c8aff2c8456e9525efe90d4eb3cb61d193b1f7a6e307999f336ad80d0fad26ac  freebuff_fb016_ui_v1.js' \
+            'cde45a40e95654cb5bfc3ed8643cacabdc13d2ffdcdb65747908cd5df784754e  freebuff_fb016_update_v1.js' \
+            'c971da4d9903819306f25b6af4e9df90e3742072c4b87974d92eed729ae6d5b0  playtest_freebuff_campaign_pwa_v1.html' \
+            '23c5736d8e3e761f7c6f58180106d6877017dbec36690d250908bcafcfe4cdd7  pwa/icons/apple-touch-icon-180.png' \
+            '5f2ef2531175a4eabd743e5b528f7904321e5af6c70a59e05d4cacccc5ad0028  pwa/icons/icon-192.png' \
+            '13987352c97611fab0787944fb8cd76beb711a530ff105154b9fa54cafb28261  pwa/icons/icon-512.png' \
+            '217d328cb41c3e28aba713c50028cd45b76c944ac8db5ccffdf9bc60f6c0cc28  pwa/icons/icon-maskable-512.png' \
+            'ba4a582b4f5352d47e064cdf145a59daa7ee607d5723b8acf05d68f3d41ad24f  pwa/index.html' \
+            'db2be2ddcecae49ee5d435720ee9130a133ba1a12398ef0d7b9260a0f9688efb  pwa/manifest.webmanifest' \
+            'dfc848e6eb4a8ab26b4b68d5841bb16d8c459b981d9b1b15759fba746efb28c2  pwa/releases.json' \
+            '0996af73b418d1a5ed1e2c59c3a1518b5604703ea1dbcb3ddd1e5c8f3118e744  pwa/sw.js' \
+            'd5f7dd9c35312eb76f48cc5a143344dd90f6cc4dec5fc27f843c85898d5fe5e2  tools/fb016_generate_inventory.js' \
+            | sha256sum -c -
+
+      - name: Remove temporary files and commit
+        run: |
+          set -euo pipefail
+          rm -f fb016_upload_part_* .github/workflows/fb016_assemble_tmp.yml
+          git config user.name 'Freebuff'
+          git config user.email 'noreply@freebuff.com'
+          git add -A
+          git commit -m 'FB-016: deliver standalone PWA infrastructure' -m 'Add the installable standalone PWA shell, isolated versioned service worker under /DUMB/pwa/, asset inventory and generator, offline download/verify/repair, atomic staged updates with rollback, transactional backup export/import, app-management UI, diagnostics, tests and documentation on branch fb-016-playtest.' -m '🤖 Generated with Freebuff
+
+Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push origin HEAD:fb-016-playtest
