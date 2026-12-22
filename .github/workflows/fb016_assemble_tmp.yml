@@ -63,7 +63,12 @@ jobs:
           git config user.name 'Freebuff'
           git config user.email 'noreply@freebuff.com'
           git add -A
-          git commit -m 'FB-016: deliver standalone PWA infrastructure' -m 'Add the installable standalone PWA shell, isolated versioned service worker under /DUMB/pwa/, asset inventory and generator, offline download/verify/repair, atomic staged updates with rollback, transactional backup export/import, app-management UI, diagnostics, tests and documentation on branch fb-016-playtest.' -m '🤖 Generated with Freebuff
-
-Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          printf '%s\n' \
+            'FB-016: deliver standalone PWA infrastructure' \
+            '' \
+            'Add the installable standalone PWA shell, isolated versioned service worker under /DUMB/pwa/, asset inventory and generator, offline download/verify/repair, atomic staged updates with rollback, transactional backup export/import, app-management UI, diagnostics, tests and documentation on branch fb-016-playtest.' \
+            '' \
+            '🤖 Generated with Freebuff' \
+            'Co-Authored-By: Freebuff <noreply@freebuff.com>' > /tmp/fb016_msg.txt
+          git commit -F /tmp/fb016_msg.txt
           git push origin HEAD:fb-016-playtest
