@@ -1,5 +1,10 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-21. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-22. Owner: Ray. Compact handoff; full prior history remains in Git.
+
+## Big Boy V3.1 — review pending, 2026-12-22
+- Private two-clip review https://bean-boy-big-boy-v31.abuzzhydrangea33.chatgpt.site under b2_big_boy_v31/dist. Reuse acting.js and finish.js for integration. Shared chest-relative sweep for clips 1, 2, 5, 6, 7. Death retains V3 through 3.38s, then uses separate spine, pelvis, arms and unfolding legs. Floor contact is visual via the vertex shader, not rigid body physics.
+- Run node verify.mjs for sampled path/torso proxy checks and node test.mjs for mock viewport smoke tests. iPhone visual review pending. V2 approved. No gameplay changes.
+- Ray approved FB-013, FB-014B and FB-015. Keep Freebuff independent.
 
 ## B2 Boss V3 — Big Boy, 2026-12-21
 - V2 locomotion approved. No comparison models requested going forward. V3 pending Ray's review at https://bean-boy-big-boy-v3.abuzzhydrangea33.chatgpt.site. Source b2_big_boy_v3/dist/index.html, uses V2 rig, CPU pose controller and shader effects. 11 clips including full arrival, four attacks, four reactions, wounded idle and death. Optional synthetic cue sounds for timing. No campaign changes. Use node test.mjs from b2_big_boy_v3 for a camera/controls smoke test (mock DOM, no GPU). Clear the baked floor array before regenerating via floor.mjs.
