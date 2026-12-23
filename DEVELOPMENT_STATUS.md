@@ -1,10 +1,19 @@
 # D.U.M.B. — development checkpoint
 Updated 2026-12-22. Owner: Ray. Compact handoff; full prior history remains in Git.
 
+## B2 NPC integration V3 — research operations, 2026-12-22
+
+Private playtest https://bean-boy-b2-npc-v3.abuzzhydrangea33.chatgpt.site · Awaiting Ray’s iPhone review. Source in b2_npc_v3/dist. Isolated from Freebuff and main.
+
+- Chamber door starts after both interlocks. Enter and interact with Clive. Start conversation skips entry. Board the lift starts on the platform, walk toward Clive. Play B2 from arrival includes the initial briefing, Sarah, Piper and both functional interlocks (Staff Offices and Medical Storage).
+- The scientist’s second meeting uses 14 Clive and 11 Frank clips across the chamber, escort, lift and handoff. Five in-engine shots, short response after “I don’t know”, player-controlled escort with catch-up stops and cargo controls, moving shaft at 4.8 m/s, interrupted line, V3.1 arrival, reveal, roar and Frank’s response.
+- Piper now uses Frank's secure-room recording, strap and buckle effects, a fixed bedside view, short offscreen exit and refuge transfer. Review audio including the provisional roar derived from the patient voice and the impact/foley mix in context.
+- Checked interlock gating, chamber door and interaction, dialogue, escort through both doors, boarding, descent and handoff with equipped state restored in simulation. Piper reached refuge. No full-device certification. V3 ends at control return. Next is Boss V4 after review. Keep the card on the scientist’s remains. No boss death or B3 transition in V3.
+
 ## Approval and carry-forward register — 2026-12-22
 - Ray approved Big Boy V3.1 heavy claw strike and death animation (with integration corrections). No standalone V3.2. Retain shared corrected sweep; reassess death motion in actual first-person gameplay only if warranted.
 - Mandatory death integration: remove all synthetic placeholder beeps/chimes/clings and dust/delayed impact effects. Use organic labored breathing, strained final exhalation, deep body thud precisely at platform contact, optional subtle metallic resonance and platform vibration; then elevator machinery only. No victory music or dialogue.
-- Next: B2 NPC Integration V3 (Clive conversation, holster, escort, descent, boss intro). Piper V2 approved with stationary camera, natural offscreen exit, shortened footsteps/door close/refuge transfer, realistic buckle/strap foley. Outstanding Frank recording: “I've gotta secure the room first.” Preserve natural dialogue pauses.
+- B2 NPC Integration V3 is up for review above. The outstanding Frank ward recording is included.
 - B2 Boss V4: functional encounter and death corrections; final integration: six terminals, supplies, nine-patient population, ward isolation, checkpoint attack animation, patient audio and prior approved fixes. Verify existing implementations before redoing work.
 - FB-016 physical approval 9/10; backup import hangs. FB-016A assigned backup fix and original startup/title typography preservation, New Game/Continue Game/Options. No merge. Achievement refinement proposed as FB-017 after FB-016A; verify exact level-specific triggers before implementation.
 - B1 carry-forward verification: restroom sign enlargement, scripted patient activation/timers/wall blocking, violet projectile, recorded dialogue, intro audio/playback, survivor audio. Some already implemented in independent branches; verify in production.
