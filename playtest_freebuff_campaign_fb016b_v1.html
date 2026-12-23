@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D.U.M.B.">
+<meta name="format-detection" content="telephone=no"><title>D.U.M.B. — Deep Underground Military Base</title><style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0;background:#000;color:#e5e8db;font:14px monospace;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#stage{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000;z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#fade{position:fixed;inset:0;background:#000;z-index:30;opacity:0;pointer-events:none;transition:opacity .22s linear}
+/* Invisible safe-point marker: the FB-016 controller's isSafeGate() and the
+   page-v7 report renderer use #gate as the "title screen is active" flag.
+   It draws nothing; the visible title presentation is the stage front-end. */
+#gate{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:transparent}
+#gate[hidden]{display:none}
+#saveInfo{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;margin:0}
+#fb014Report[hidden]{display:none}
+#recovery,#newGameConfirm,#errorPanel{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+#recovery{z-index:60;background:rgba(4,5,6,.94)}
+#newGameConfirm{z-index:62;background:rgba(4,5,6,.9)}
+#errorPanel{z-index:64;background:rgba(4,5,6,.94)}
+#recovery[hidden],#newGameConfirm[hidden],#errorPanel[hidden]{display:none!important}
+#recoveryBox,#newGameConfirmBox,#errorBox{max-width:620px;width:100%;padding:15px 15px 13px;border:1px solid #5b6266;border-top:3px solid #a8321f;border-radius:2px;background:linear-gradient(180deg,#202427,#14171a);color:#e6e0d0;line-height:1.45;font-family:ui-monospace,Menlo,Consolas,'Courier New',monospace;box-sizing:border-box;box-shadow:0 0 0 1px #050607,0 16px 44px rgba(0,0,0,.75)}
+#recoveryTitle,#errorTitle,#newGameConfirmBox .ct{margin:0 0 8px;font:700 15px/1.15 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.14em;color:#f0ead9;text-transform:uppercase}
+#recoveryText,#newGameConfirmText,#errorText{margin:0 0 10px;font-size:12px;line-height:1.5;color:#d6d1c2;overflow-wrap:anywhere}
+#newGameConfirmBox .ct{color:#f0ead9}
+.ct{margin:0 0 6px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+.acts button{flex:1 1 180px;min-height:44px;padding:8px 12px;border:1px solid #5b6266;border-bottom-color:#07080a;border-radius:2px;background:linear-gradient(180deg,#3a4044 0%,#24292c 55%,#181b1d 100%);color:#ece6d6;font:700 12.5px/1.1 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.12em;text-transform:uppercase;touch-action:manipulation;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #050607;text-shadow:0 1px 0 #000}
+.acts button:active{background:linear-gradient(180deg,#121517,#24292c);box-shadow:inset 0 2px 4px #000;border-color:#8a2a1e;color:#ffd7c5}
+.acts button[hidden]{display:none!important}
+#recoveryRetry,#newGameConfirmYes{border-color:#e0765a;border-bottom-color:#3d0f08;background:linear-gradient(180deg,#b23a25,#7a2013);color:#fff4e8}
+#recoveryOptions{border-color:#8a2a1e;color:#f2d896}
+@media (orientation:landscape) and (max-height:460px){
+ #recoveryBox,#newGameConfirmBox,#errorBox{padding:9px 12px}
+ #recoveryTitle,#errorTitle,#newGameConfirmBox .ct{font-size:13px;margin-bottom:4px}
+ #recoveryText,#newGameConfirmText,#errorText{font-size:11px;margin-bottom:6px;line-height:1.38}
+ .acts{margin-top:6px}
+ .acts button{min-height:38px;font-size:11px;flex-basis:140px;padding:5px 9px}
+}
+</style></head><body>
+<iframe id="stage" src="about:blank" allow="autoplay; fullscreen; accelerometer; gyroscope" title="D.U.M.B."></iframe>
+<div id="fade" aria-hidden="true"></div>
+<div id="gate" hidden aria-hidden="true"></div>
+<p id="saveInfo" hidden></p>
+<div id="fb014Report" hidden aria-hidden="true"></div>
+<div id="recovery" hidden role="alertdialog" aria-modal="true" aria-labelledby="recoveryTitle"><div id="recoveryBox"><p id="recoveryTitle">RECOVERY</p><p id="recoveryText"></p><div class="acts"><button id="recoveryRetry" type="button" hidden>RETRY</button><button id="recoveryOptions" type="button" hidden>OPEN OPTIONS</button><button id="recoveryTitleMenu" type="button" hidden>RETURN TO TITLE</button></div></div></div>
+<div id="newGameConfirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="newGameTitle"><div id="newGameConfirmBox"><p class="ct" id="newGameTitle">NEW GAME — OVERWRITE SAVED PROGRESS?</p><p id="newGameConfirmText"></p><div class="acts"><button id="newGameConfirmYes" type="button">START NEW GAME — OVERWRITE</button><button id="newGameConfirmNo" type="button">CANCEL</button></div></div></div>
+<div id="errorPanel" hidden role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div id="errorBox"><p id="errorTitle">TRANSITION FAILED</p><p id="errorText"></p><div class="acts"><button id="retryTransition" type="button">RETRY TRANSITION</button><button id="recoverCheckpoint" type="button">CONTINUE FROM SAVED CHECKPOINT</button></div></div></div>
+<script src="freebuff_save_engine_v1.js"></script>
+<script src="freebuff_campaign_manager_v1.js"></script>
+<script src="freebuff_campaign_page_fb016b_v1.js"></script>
+<script src="freebuff_campaign_page_v4.js"></script>
+<script src="freebuff_campaign_page_v5.js"></script>
+<script src="freebuff_stats_store_v1.js"></script>
+<script src="freebuff_stats_engine_v1.js"></script>
+<script src="freebuff_achievement_engine_v1.js"></script>
+<script src="freebuff_achievement_registry_v1.js"></script>
+<script src="freebuff_dossier_audio_v2.js"></script>
+<script src="freebuff_dossier_renderer_v2.js"></script>
+<script src="freebuff_campaign_page_v7.js"></script>
+<script src="freebuff_fb014_devtools_v1.js"></script>
+<script src="freebuff_fb016_preload_v1.js"></script>
+<script src="freebuff_fb015_page_extension_v1.js"></script>
+<script src="freebuff_agent_settings_v1.js"></script>
+<script src="freebuff_fb016_release_v1.js"></script>
+<script src="freebuff_fb016_backup_v1.js"></script>
+<script src="freebuff_fb016_update_v1.js"></script>
+<script src="freebuff_fb016_pwa_v1.js"></script>
+<script src="freebuff_fb016b_ui_v1.js"></script>
+<script src="freebuff_fb016b_test_v1.js"></script>
+</body></html>

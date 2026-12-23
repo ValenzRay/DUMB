@@ -48,7 +48,7 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_fb016a_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb016b_v1.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
@@ -56,6 +56,8 @@ const SHELL_EXTRA = [
   // FB-016A title front-end launcher + OPTIONS management UI + self-test, and the approved FB-016 entry
   // with its own launcher/UI modules (kept so the historical entry point stays in the inventory).
   'freebuff_campaign_page_fb016a_v1.js', 'freebuff_fb016a_ui_v1.js', 'freebuff_fb016a_test_v1.js',
+  // FB-016B title front-end launcher + redesigned OPTIONS UI + self-test.
+  'freebuff_campaign_page_fb016b_v1.js', 'freebuff_fb016b_ui_v1.js', 'freebuff_fb016b_test_v1.js',
   'playtest_freebuff_campaign_pwa_v1.html', 'freebuff_campaign_page_v3.js',
   // Read by approved code via synchronous XHR (boot page preloads them from the verified cache):
   'freebuff_fb016_preload_v1.js', 'freebuff_audio_manager_v1.js', 'freebuff_audio_probe_v1.js',
@@ -66,6 +68,7 @@ const CAMPAIGN_SEEDS = [
   'dumb_b1_v81.html',
   'playtest_b1_demo_v1.html',
   'playtest_b1_demo_fb016a_v1.html',
+  'playtest_b1_demo_fb016b_v1.html',
   'playtest_b2_scientist_v81_scene.html',
   'dumb_release_media.js'
 ];
