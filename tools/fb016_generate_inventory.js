@@ -6,11 +6,12 @@
  *        [--out pwa/releases.json] [--baseline fb-015-audio-v1] [--check]
  *
  * What it does:
- *   1. Seeds the scan with the campaign shell entry
- *      (playtest_freebuff_campaign_fb016a_v1.html, FB-016A) plus the FB-016A /
- *      FB-016 PWA modules (the approved FB-016 entry playtest_freebuff_campaign_pwa_v1.html
- *      and its modules stay in the inventory) and the approved campaign content
- *      (B1 scene, B1 demo pages, B2 scene and the embedded release media module).
+ *   1. Seeds the scan with the current campaign shell entry
+ *      (playtest_freebuff_campaign_fb016c_v1.html, FB-016C) plus the FB-016C /
+ *      FB-016B / FB-016A / FB-016 PWA modules (all earlier entries such as
+ *      playtest_freebuff_campaign_pwa_v1.html stay in the inventory) and the
+ *      approved campaign content (B1 scene, B1 demo pages, B2 scene and the
+ *      embedded release media module).
  *   2. Recursively follows file-name references inside HTML/JS/JSON/CSS
  *      (script/link/fetch/string paths and runtime-generated relative paths
  *      that end in a known runtime extension) and keeps referenced files that
@@ -48,7 +49,7 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_fb016b_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb016c_v1.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
@@ -58,7 +59,11 @@ const SHELL_EXTRA = [
   'freebuff_campaign_page_fb016a_v1.js', 'freebuff_fb016a_ui_v1.js', 'freebuff_fb016a_test_v1.js',
   // FB-016B title front-end launcher + redesigned OPTIONS UI + self-test.
   'freebuff_campaign_page_fb016b_v1.js', 'freebuff_fb016b_ui_v1.js', 'freebuff_fb016b_test_v1.js',
-  'playtest_freebuff_campaign_pwa_v1.html', 'freebuff_campaign_page_v3.js',
+  // FB-016C update-reliability launcher + streaming update manager + PWA controller + OPTIONS UI + self-test.
+  'freebuff_campaign_page_fb016c_v1.js', 'freebuff_fb016c_update_v1.js', 'freebuff_fb016c_pwa_v1.js',
+  'freebuff_fb016c_ui_v1.js', 'freebuff_fb016c_test_v1.js',
+  // Earlier entry points stay in the current inventory so every historical playtest entry remains available.
+  'playtest_freebuff_campaign_fb016b_v1.html', 'playtest_freebuff_campaign_pwa_v1.html', 'freebuff_campaign_page_v3.js',
   // Read by approved code via synchronous XHR (boot page preloads them from the verified cache):
   'freebuff_fb016_preload_v1.js', 'freebuff_audio_manager_v1.js', 'freebuff_audio_probe_v1.js',
   'freebuff_audio_adapter_b1_v1.js', 'freebuff_audio_adapter_b2_v1.js', 'freebuff_fb015_acoustic_test_v1.js',
@@ -255,6 +260,43 @@ function summarize(m) {
   return out;
 }
 
+// FB-016C: compact deterministic layout (one asset per line). The inventory is
+// ~30% smaller than the previous pretty-printed form and stays readable line by line.
+function serializeManifest(m) {
+  var out = '{\n';
+  var keys = Object.keys(m);
+  keys.forEach(function (k, ki) {
+    var last = ki === keys.length - 1;
+    if (k === 'releases') {
+      out += '"releases":{\n';
+      var ids = Object.keys(m.releases);
+      ids.forEach(function (id, ii) {
+        var r = m.releases[id];
+        out += JSON.stringify(id) + ':{';
+        var rk = Object.keys(r);
+        rk.forEach(function (key, jj) {
+          var rlast = jj === rk.length - 1;
+          if (key === 'assets') {
+            out += '\n"assets":[\n';
+            r.assets.forEach(function (a, ai) { out += JSON.stringify(a) + (ai < r.assets.length - 1 ? ',' : '') + '\n'; });
+            out += ']';
+          } else {
+            out += '\n' + JSON.stringify(key) + ':' + JSON.stringify(r[key]);
+          }
+          out += rlast ? '' : ',';
+        });
+        out += '}' + (ii < ids.length - 1 ? ',' : '') + '\n';
+      });
+      out += '}';
+    } else {
+      out += JSON.stringify(k) + ':' + JSON.stringify(m[k]);
+    }
+    out += last ? '\n' : ',\n';
+  });
+  out += '}\n';
+  return out;
+}
+
 if (CHECK) {
   if (!existing) { console.error('CHECK FAILED: ' + path.relative(ROOT, OUT) + ' does not exist. Run the generator.'); process.exit(1); }
   const ex = existing.releases && existing.releases[RELEASE_ID];
@@ -277,7 +319,7 @@ if (CHECK) {
 }
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify(manifest, null, 2) + '\n');
+fs.writeFileSync(OUT, serializeManifest(manifest));
 const byCat = {};
 for (const a of assets) byCat[a.category] = (byCat[a.category] || 0) + 1;
 console.log('WROTE ' + path.relative(ROOT, OUT));

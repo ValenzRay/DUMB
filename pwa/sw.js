@@ -19,7 +19,7 @@
  * or playtests.
  */
 'use strict';
-var SW_VERSION='fb016-sw-1.0.1';
+var SW_VERSION='fb016-sw-1.0.2';
 var APP_ID='dumb-pwa';
 var SCHEMA_META='DUMB-PWA-META';
 var PWA_ROOT=new URL('./',self.location.href);
@@ -98,13 +98,60 @@ function errorResponse(status,text){
 }
 
 // ---- range support for cached media (video/audio seek requests) ------------
+// FB-016C: serve byte ranges by streaming the cached body and skipping bytes
+// before the requested range. This never loads a whole cached video/audio
+// file into one ArrayBuffer. A buffered fallback is kept for responses whose
+// body stream or total length is unavailable.
 async function rangeResponse(cached,req){
   var range=req.headers.get('range');
   if(!range)return cached;
+  var total=Number(cached.headers.get('content-length')||cached.headers.get('x-dumb-bytes'));
+  if(!(total>=0)||!cached.body||typeof cached.body.getReader!=='function'||typeof ReadableStream==='undefined'){
+    return rangeBuffered(cached,req);
+  }
+  var m=/^bytes=(\d*)-(\d*)$/i.exec(String(range).trim());
+  if(!m||(m[1]===''&&m[2]===''))return new Response(cached.body,{status:200,headers:baseHeaders(cached.headers,total)});
+  var start,end;
+  if(m[1]===''){
+    var suffix=parseInt(m[2],10);
+    if(!isFinite(suffix)||suffix<=0)return rangeNotSatisfiable(cached,total);
+    start=Math.max(0,total-suffix);end=total-1;
+  }else{
+    start=parseInt(m[1],10);
+    end=m[2]===''?total-1:Math.min(total-1,parseInt(m[2],10));
+    if(!isFinite(start)||!isFinite(end)||start>end||start>=total)return rangeNotSatisfiable(cached,total);
+  }
+  var headers=baseHeaders(cached.headers,total);
+  headers.set('Content-Range','bytes '+start+'-'+end+'/'+total);
+  headers.set('Content-Length',String(end-start+1));
+  var reader=cached.body.getReader();
+  var pos=0,finished=false;
+  var stream=new ReadableStream({
+    pull:async function(controller){
+      try{
+        while(!finished){
+          var r=await reader.read();
+          if(r.done){finished=true;controller.close();return;}
+          var chunk=r.value,len=chunk.byteLength,from=pos,to=pos+len;
+          pos=to;
+          if(to<=start)continue;
+          var a=Math.max(0,start-from),b=Math.min(len,end-from+1);
+          if(b>a)controller.enqueue(chunk.subarray(a,b));
+          if(pos>end){finished=true;try{reader.cancel();}catch(e){}controller.close();}
+          return;
+        }
+      }catch(e){finished=true;try{controller.error(e);}catch(_){}}
+    },
+    cancel:function(){finished=true;try{reader.cancel();}catch(e){}}
+  },{highWaterMark:1});
+  return new Response(stream,{status:206,statusText:'Partial Content',headers:headers});
+}
+async function rangeBuffered(cached,req){
+  var range=req.headers.get('range');
   var buf;
   try{buf=await cached.arrayBuffer();}catch(e){return cached;}
   var total=buf.byteLength;
-  var m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  var m=/^bytes=(\d*)-(\d*)$/i.exec(String(range||'').trim());
   if(!m||(m[1]===''&&m[2]===''))return new Response(buf,{status:200,headers:baseHeaders(cached.headers,total)});
   var start,end;
   if(m[1]===''){

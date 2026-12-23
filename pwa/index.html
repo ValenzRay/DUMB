@@ -16,10 +16,12 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
-/* FB-016A: the installed app start page is a silent black pass-through. It
-   validates the cached release and opens the D.U.M.B. front-end (which plays
-   the approved startup presentation). Status text appears only when startup
-   takes longer than a moment or fails; there is no dashboard or menu here. */
+/* FB-016C: the installed app start page is a self-contained bootstrap and
+   recovery gate. It does not depend on release-pinned scripts, so it can
+   start, update and recover an older installed release without loading that
+   release's application code. Normal startup stays a silent dark pass-through
+   to the approved POWER ON presentation; the RECOVERY control is available
+   while this gate is on screen. */
 html,body{height:100%;margin:0;background:#000;color:#cfd6c8;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
 main{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;place-items:center;text-align:center;padding:max(16px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));box-sizing:border-box;background:#000}
 #bootBox{width:100%;max-width:430px;padding:0 12px;box-sizing:border-box;opacity:0;animation:fb016aReveal 0s linear 1.1s forwards}
@@ -35,7 +37,48 @@ h1{margin:0 0 8px;font-size:12px;font-weight:normal;letter-spacing:.3em;color:#8
 #bootActions button:active{background:#b5c9a0;color:#162218}
 #bootSpin,#bootSpin i{display:none}
 .foot{display:none}
+#bootRecovery{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:5;min-width:104px;min-height:44px;padding:0 14px;border:1px solid #3a4044;border-bottom-color:#07080a;border-radius:2px;background:linear-gradient(180deg,#22272a 0%,#14171a 100%);color:#9aa1a5;font:700 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;touch-action:manipulation;cursor:pointer;opacity:.9}
+#bootRecovery:active{background:#0d0f10;color:#ffd7c5;border-color:#8a2a1e}
+#bootRecovery[hidden]{display:none!important}
+#bootHint{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:4;margin:0;padding:0 132px 0 12px;text-align:right;font:10px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#5d6468;pointer-events:none}
+#bootHint[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#bootBox{animation-delay:.3s}}
+#rec{position:fixed;inset:0;z-index:30;display:flex;align-items:stretch;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-sizing:border-box;background:radial-gradient(130% 100% at 50% 0%,#2a2e31 0%,#15181a 46%,#060708 100%)}
+#rec[hidden]{display:none!important}
+#recCard{width:100%;max-width:720px;align-self:center;display:flex;flex-direction:column;margin:auto;border:1px solid #464c50;border-top-color:#6a7175;border-bottom-color:#050607;border-radius:3px;background:linear-gradient(180deg,#1b1f21 0%,#14171a 40%,#101214 100%);color:#dcd7c8;font:12px/1.45 ui-monospace,Menlo,Consolas,'Courier New',monospace;box-shadow:0 0 0 1px #050607,0 0 0 4px #0e1011,0 0 0 5px #2c3134,0 14px 44px rgba(0,0,0,.72);box-sizing:border-box}
+#recHead{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-bottom:2px solid #7d1f17;background:linear-gradient(180deg,#30363a 0%,#22272a 55%,#181c1e 100%);box-sizing:border-box}
+#recHead .lamp{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a7a,#c2301c 55%,#4d0f08);box-shadow:0 0 6px #d2402a,0 0 0 1px #1a0906}
+#recHead b{font:700 17px/1 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.1em;color:#ece6d6}
+#recHead span{flex:1;padding-left:10px;border-left:1px solid #4a5054;font:700 12px/1.1 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.18em;color:#e3b95e;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recBody{padding:10px 12px 12px;box-sizing:border-box}
+#recTitle{margin:0 0 6px;font:700 14px/1.2 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.12em;color:#f0ead9;text-transform:uppercase}
+#recInfo{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c9c4b6;font-size:11px}
+#recMsg{margin:0 0 8px;padding:7px 10px;border:1px solid #3c4246;border-left:4px solid #9aa1a5;border-radius:2px;background:#0d1012;color:#e3ded0;overflow-wrap:anywhere;font-size:11px}
+#recMsg[hidden]{display:none!important}
+#recMsg.ok{border-color:#4f5a3c;border-left-color:#b8c97f;background:#12160d;color:#dfe7c3}
+#recMsg.warn{border-color:#66542a;border-left-color:#e6b95c;background:#1a160c;color:#f2d896}
+#recMsg.bad{border-color:#7d1f17;border-left-color:#e0593f;background:#1d100d;color:#ffc7b8}
+#recBarWrap{height:10px;margin:0 0 6px;border:1px solid #3c4246;border-radius:2px;background:#090b0c;box-shadow:inset 0 1px 3px #000;overflow:hidden}
+#recBarWrap[hidden]{display:none!important}
+#recBar{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#b8402a 0 6px,#8c2717 6px 8px)}
+#recDetail{margin:0 0 8px;font-size:10.5px;color:#8f979b;overflow-wrap:anywhere}
+#recDetail[hidden]{display:none!important}
+.racts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.racts button{flex:1 1 200px;min-height:44px;padding:6px 12px;border:1px solid #5b6266;border-bottom-color:#07080a;border-radius:2px;background:linear-gradient(180deg,#3a4044 0%,#24292c 55%,#181b1d 100%);color:#ece6d6;font:700 12px/1.15 'Arial Narrow','Helvetica Neue',Impact,'Franklin Gothic Medium',sans-serif;letter-spacing:.12em;text-transform:uppercase;touch-action:manipulation;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #050607;box-sizing:border-box}
+.racts button:active{background:linear-gradient(180deg,#121517,#24292c);border-color:#8a2a1e;color:#ffd7c5}
+.racts button.primary{background:linear-gradient(180deg,#b23a25 0%,#872515 55%,#671a0e 100%);border-color:#d8694c;border-bottom-color:#3d0f08;color:#fff4e8}
+.racts button.secondary{border-color:#8a2a1e;color:#f2d896}
+.racts button[disabled]{opacity:.36;cursor:default}
+.racts button[hidden]{display:none!important}
+#recReport{margin:8px 0 0;max-height:36dvh;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;border:1px solid #3c4246;background:#080a0b;color:#cfd6d2;font:10px/1.42 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#recReport[hidden]{display:none!important}
+#recNote{margin:8px 0 0;font-size:10px;line-height:1.45;color:#8f979b}
+@media (orientation:landscape) and (max-height:460px){
+ #recHead{min-height:38px;padding:4px 10px}#recHead b{font-size:15px}#recBody{padding:7px 10px 9px}
+ #recTitle{font-size:12.5px;margin-bottom:4px}#recInfo{font-size:10px;margin-bottom:5px}#recMsg{margin-bottom:5px;padding:5px 8px}
+ .racts{margin-top:5px;gap:6px}.racts button{min-height:38px;flex-basis:150px;font-size:11px;padding:4px 9px}
+ #recNote{margin-top:5px}
+}
 </style>
 </head>
 <body>
@@ -48,8 +91,699 @@ h1{margin:0 0 8px;font-size:12px;font-weight:normal;letter-spacing:.3em;color:#8
     <div id="bootSpin" hidden aria-hidden="true"><i></i><i></i><i></i></div>
     <div id="bootActions" hidden></div>
   </div>
+  <button id="bootRecovery" type="button" aria-label="Open recovery">RECOVERY</button>
+  <p id="bootHint" aria-hidden="true">Tap RECOVERY or hold here for update / repair</p>
 </main>
-<script src="../freebuff_fb016_release_v1.js"></script>
-<script src="../freebuff_fb016_boot_v1.js"></script>
+<div id="rec" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div id="recCard">
+    <div id="recHead"><span class="lamp" aria-hidden="true"></span><b>D.U.M.B.</b><span>RECOVERY</span></div>
+    <div id="recBody">
+      <p id="recTitle">RECOVERY</p>
+      <p id="recInfo"></p>
+      <p id="recMsg" role="status" aria-live="polite" hidden></p>
+      <div id="recBarWrap" hidden><i id="recBar"></i></div>
+      <p id="recDetail" hidden></p>
+      <div class="racts">
+        <button id="recStartPrev" type="button" hidden>START LAST WORKING RELEASE</button>
+        <button id="recStartActive" type="button" hidden>START CURRENT RELEASE</button>
+        <button id="recInstall" type="button" class="primary" hidden>INSTALL / REPAIR RELEASE</button>
+        <button id="recCancel" type="button" hidden>CANCEL</button>
+        <button id="recCopy" type="button">COPY DIAGNOSTICS</button>
+        <button id="recReload" type="button" hidden>RELOAD RECOVERY</button>
+      </div>
+      <pre id="recReport" hidden></pre>
+      <p id="recNote">Recovery only checks, downloads and activates app files. Saved progress, settings and achievements are never changed. Keep the app open while a download runs.</p>
+    </div>
+  </div>
+</div>
+<script>
+/* FB-016C installed-app bootstrap + recovery gate.
+   Self-contained on purpose: it runs from the stable shell cache and never
+   loads scripts from the active release before the release is verified. */
+(function(){
+'use strict';
+var doc=document;
+function $(id){return doc.getElementById(id);}
+var PWA_ROOT=new URL('./',location.href);
+var REPO_ROOT=new URL('../',PWA_ROOT);
+var GATE_VERSION='fb016c-boot-1';
+var SHELL_CACHE='dumb-pwa-shell-v1',META_CACHE='dumb-pwa-meta-v1',ASSET_PREFIX='dumb-pwa-asset-';
+var META_URL=PWA_ROOT.href+'__meta__/releases';
+var STATE_KEY='dumb_pwa_state_v1',DIAG_KEY='dumb_pwa_diag_v1';
+var PRELOAD_KEY='__fb016_preload_v1';
+var RELOAD_FLAG='fb016_boot_reload_once';
+var PRELOAD_FILES=['freebuff_audio_manager_v1.js','freebuff_audio_probe_v1.js','freebuff_audio_adapter_b1_v1.js','freebuff_audio_adapter_b2_v1.js','freebuff_fb015_acoustic_test_v1.js','frank_hud_v81_checkpoint_bridge.js'];
+var MIME={html:'text/html; charset=utf-8',htm:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',webmanifest:'application/manifest+json; charset=utf-8',css:'text/css; charset=utf-8',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',mp4:'video/mp4',ogg:'audio/ogg',webm:'video/webm',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',ico:'image/x-icon',woff2:'font/woff2',txt:'text/plain; charset=utf-8'};
+var BOOT_GATE_MS=1300,HOLD_MS=600,LARGE_ASSET=1048576;
+var els={};
+var bootTimer=0,holdTimer=0,holdTarget=null;
+var recoveryOpen=false,bootStarted=false,bootAborted=false,bootNavigated=false;
+var job=null,manifest=null,meta=null,state=null,recInfo=null,recoveryReason='';
+var recBusy=false;
+
+function fmtBytes(n){n=Number(n);if(!isFinite(n)||n<0)return '0 B';if(n<1024)return Math.round(n)+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function nowIso(){try{return new Date().toISOString();}catch(e){return ''+Date.now();}}
+function isObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function mimeFor(p){var m=/\.([a-z0-9]+)(?:[?#].*)?$/i.exec(String(p||''));return (m&&MIME[m[1].toLowerCase()])||'application/octet-stream';}
+function normalizePath(p){p=String(p||'').replace(/\\/g,'/');try{p=decodeURIComponent(p);}catch(e){}var parts=p.split('/'),out=[];for(var i=0;i<parts.length;i++){var s=parts[i];if(!s||s==='.')continue;if(s==='..'){out.pop();continue;}out.push(s);}return out.join('/');}
+function encodePath(p){return normalizePath(p).split('/').map(encodeURIComponent).join('/');}
+function assetKey(releaseId,path){return PWA_ROOT.href+'__asset__/'+encodeURIComponent(String(releaseId))+'/'+encodePath(path);}
+function runUrlFor(id){try{return new URL('run/'+encodePath(manifest.releases[id].entry),PWA_ROOT).href;}catch(e){return null;}}
+function netUrl(logical){try{var p=normalizePath(logical);var ctrl=navigator.serviceWorker&&navigator.serviceWorker.controller;if(ctrl)return PWA_ROOT.href+'__net__/'+encodePath(p);return REPO_ROOT.href+encodePath(p);}catch(e){return null;}}
+
+// ---- bounded persistent diagnostic journal (no sensitive data) --------------
+function defaultJournal(){return {schema:'DUMB-PWA-DIAG',schemaVersion:1,entries:[],lastCompleted:null,lastError:null};}
+function readJournal(){
+  try{var raw=root_storage_get(DIAG_KEY);if(raw){var d=JSON.parse(raw);if(isObj(d)&&Array.isArray(d.entries)){if(d.entries.length>60)d.entries=d.entries.slice(-60);return d;}}}catch(e){}
+  return defaultJournal();
+}
+function writeJournal(j){
+  try{var s=JSON.stringify(j);if(s.length>12000){while(j.entries.length>8&&JSON.stringify(j).length>12000)j.entries.shift();}root_storage_set(DIAG_KEY,JSON.stringify(j));}catch(e){}
+}
+function journal(type,data,kind){
+  try{
+    var j=readJournal(),e={at:Date.now(),type:String(type).slice(0,40)};
+    if(isObj(data))Object.keys(data).forEach(function(k){var v=data[k];if(v===null||typeof v==='number'||typeof v==='boolean')e[k]=v;else if(typeof v==='string')e[k]=v.slice(0,160);});
+    j.entries.push(e);if(j.entries.length>50)j.entries=j.entries.slice(-50);
+    if(kind==='complete')j.lastCompleted={at:e.at,op:e.type,detail:String((data&&data.detail)||'')};
+    if(kind==='error')j.lastError={at:e.at,where:e.type,message:String((data&&data.message)||(data&&data.reason)||'error')};
+    writeJournal(j);
+  }catch(err){}
+}
+function root_storage_get(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
+function root_storage_set(k,v){try{window.localStorage.setItem(k,v);return true;}catch(e){return false;}}
+
+// ---- release state (separate from player save/settings/achievements) --------
+function defaultState(){return {schema:'DUMB-PWA-STATE',schemaVersion:1,ui:{installHintDismissed:false},download:null,pendingUpdate:null,update:null,lastUpdate:null,lastActivation:null,lastRecovery:null,lastBackup:null,lastImport:null,lastBootAttempt:null,lastOfflineVerifiedAt:0,lastUpdateCheckAt:0,lastUpdateCheckResult:null,installedAt:0,errors:[]};}
+function loadState(){
+  try{var raw=root_storage_get(STATE_KEY);if(raw){var d=JSON.parse(raw);if(isObj(d)){var def=defaultState();Object.keys(def).forEach(function(k){if(d[k]===undefined)d[k]=def[k];});return d;}}}catch(e){}
+  return defaultState();
+}
+function updateState(fn){
+  var s=loadState();try{fn(s);}catch(e){}s.schema='DUMB-PWA-STATE';s.schemaVersion=1;
+  try{root_storage_set(STATE_KEY,JSON.stringify(s));}catch(e){}
+  return s;
+}
+function defaultMeta(){return {schema:'DUMB-PWA-META',schemaVersion:1,appId:'dumb-pwa',activeRelease:null,previousRelease:null,staged:[],updatedAt:0,activatedAt:0};}
+async function readMeta(){
+  try{var c=await caches.open(META_CACHE);var r=await c.match(META_URL);if(r){var d=await r.json();if(isObj(d)&&d.schema==='DUMB-PWA-META'){var def=defaultMeta();Object.keys(def).forEach(function(k){if(d[k]===undefined)d[k]=def[k];});if(!Array.isArray(d.staged))d.staged=[];return d;}}}catch(e){}
+  return defaultMeta();
+}
+async function writeMeta(m){
+  try{var out=Object.assign(defaultMeta(),m||{});out.schema='DUMB-PWA-META';out.schemaVersion=1;out.appId='dumb-pwa';out.updatedAt=Date.now();if(!Array.isArray(out.staged))out.staged=[];
+    var c=await caches.open(META_CACHE);await c.put(META_URL,new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json; charset=utf-8'}}));return {ok:true,meta:out};
+  }catch(e){return {ok:false,reason:String(e&&e.name==='QuotaExceededError'?'quota':(e&&e.message||e))};}
+}
+function notifySW(){
+  try{var sw=navigator.serviceWorker;if(!sw)return;var targets=[];if(sw.controller)targets.push(sw.controller);if(sw.registration){if(sw.registration.waiting&&targets.indexOf(sw.registration.waiting)<0)targets.push(sw.registration.waiting);if(sw.registration.active&&targets.indexOf(sw.registration.active)<0)targets.push(sw.registration.active);}targets.forEach(function(t){try{t.postMessage({type:'FB016_META_CHANGED'});}catch(e){}});}catch(e){}
+}
+
+// ---- incremental SHA-256 (chunked; keeps large assets out of one ArrayBuffer) ----
+var K256=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function Sha256(){
+  this.h=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  this.w=new Uint32Array(64);this.buf=new Uint8Array(64);this.bufLen=0;this.total=0;
+}
+Sha256.prototype._block=function(d,o){
+  var w=this.w,i;
+  for(i=0;i<16;i++){var j=o+i*4;w[i]=((d[j]<<24)|(d[j+1]<<16)|(d[j+2]<<8)|d[j+3])>>>0;}
+  for(i=16;i<64;i++){var x=w[i-15],y=w[i-2];var s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);var s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+  var a=this.h[0],b=this.h[1],c=this.h[2],dd=this.h[3],e=this.h[4],f=this.h[5],g=this.h[6],h=this.h[7];
+  for(i=0;i<64;i++){
+    var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+    var ch=(e&f)^((~e)&g);
+    var t1=(h+S1+ch+K256[i]+w[i])>>>0;
+    var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+    var maj=(a&b)^(a&c)^(b&c);
+    var t2=(S0+maj)>>>0;
+    h=g;g=f;f=e;e=(dd+t1)>>>0;dd=c;c=b;b=a;a=(t1+t2)>>>0;
+  }
+  this.h[0]=(this.h[0]+a)>>>0;this.h[1]=(this.h[1]+b)>>>0;this.h[2]=(this.h[2]+c)>>>0;this.h[3]=(this.h[3]+dd)>>>0;
+  this.h[4]=(this.h[4]+e)>>>0;this.h[5]=(this.h[5]+f)>>>0;this.h[6]=(this.h[6]+g)>>>0;this.h[7]=(this.h[7]+h)>>>0;
+};
+Sha256.prototype.update=function(chunk){
+  var d=chunk; if(!(d instanceof Uint8Array))d=new Uint8Array(chunk.buffer||chunk,chunk.byteOffset||0,chunk.byteLength);
+  var len=d.length;this.total+=len;var pos=0;
+  if(this.bufLen>0){var need=64-this.bufLen,take=Math.min(need,len);this.buf.set(d.subarray(0,take),this.bufLen);this.bufLen+=take;pos+=take;if(this.bufLen===64){this._block(this.buf,0);this.bufLen=0;}}
+  while(pos+64<=len){this._block(d,pos);pos+=64;}
+  if(pos<len){this.buf.set(d.subarray(pos),0);this.bufLen=len-pos;}
+  return this;
+};
+Sha256.prototype.hex=function(){
+  var bits=this.total*8,hi=Math.floor(bits/4294967296)>>>0,lo=bits>>>0;
+  var padLen=this.bufLen<56?(56-this.bufLen):(120-this.bufLen);
+  var pad=new Uint8Array(padLen+8);pad[0]=0x80;var dv=new DataView(pad.buffer);dv.setUint32(padLen,hi);dv.setUint32(padLen+4,lo);
+  this.update(pad);
+  var out=new Uint8Array(32),od=new DataView(out.buffer);for(var i=0;i<8;i++)od.setUint32(i*4,this.h[i]);
+  var s='';for(i=0;i<out.length;i++)s+=(out[i]<16?'0':'')+out[i].toString(16);return s;
+};
+var HEX='0123456789abcdef';
+function toHex(b){var s='';for(var i=0;i<b.length;i++)s+=HEX[b[i]>>4]+HEX[b[i]&15];return s;}
+
+// ---- manifest + cache inspection -------------------------------------------
+function validateAsset(a){
+  if(!isObj(a)||typeof a.path!=='string'||!a.path||a.path.charAt(0)==='/'||a.path.indexOf('..')>=0)return false;
+  if(!a.sha256||!/^[0-9a-f]{64}$/.test(a.sha256))return false;
+  if(!(typeof a.bytes==='number'&&isFinite(a.bytes)&&a.bytes>=0))return false;
+  if(a.group!=='shell'&&a.group!=='campaign')return false;
+  return true;
+}
+function validateManifest(m){
+  if(!isObj(m)||m.schema!=='DUMB-PWA-RELEASES'||m.schemaVersion!==1||m.appId!=='dumb-pwa')return false;
+  if(typeof m.current!=='string'||!m.current||!isObj(m.releases))return false;
+  var ids=Object.keys(m.releases);
+  if(!ids.length)return false;
+  for(var i=0;i<ids.length;i++){
+    var rel=m.releases[ids[i]];if(!isObj(rel)||rel.id!==ids[i]||typeof rel.entry!=='string'||!rel.entry||rel.entry.charAt(0)==='/'||rel.entry.indexOf('..')>=0)return false;
+    if(!Array.isArray(rel.assets)||!rel.assets.length)return false;
+    var seen={},hasEntry=false;
+    for(var k=0;k<rel.assets.length;k++){var a=rel.assets[k];if(!validateAsset(a)||seen[a.path])return false;seen[a.path]=true;if(a.path===rel.entry)hasEntry=true;}
+    if(!hasEntry)return false;
+  }
+  return !!m.releases[m.current];
+}
+function fetchTimeout(url,opts,ms){
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null;opts=opts||{};
+  if(ctl&&!opts.signal)opts=Object.assign({},opts,{signal:ctl.signal});
+  var p=fetch(url,opts);
+  if(!ctl)return p;
+  return new Promise(function(resolve,reject){
+    var t=setTimeout(function(){try{ctl.abort();}catch(e){}reject(Error('timeout'));},Math.max(500,ms||9000));
+    p.then(function(r){clearTimeout(t);resolve(r);},function(e){clearTimeout(t);reject(e);});
+  });
+}
+async function getManifest(){
+  try{
+    var r=await fetchTimeout(PWA_ROOT.href+'releases.json?t='+Date.now(),{cache:'no-store',credentials:'same-origin'},9000);
+    if(r&&r.ok){var m=await r.json();if(validateManifest(m))return {ok:true,manifest:m,source:'network'};}
+  }catch(e){}
+  try{
+    var c=await caches.open(SHELL_CACHE);var hit=await c.match(PWA_ROOT.href+'releases.json');
+    if(hit){var m2=await hit.json();if(validateManifest(m2))return {ok:true,manifest:m2,source:'cache'};}
+  }catch(e){}
+  return {ok:false,reason:'manifest-unavailable'};
+}
+async function hashResponseBody(hit){
+  var hasher=new Sha256(),bytes=0;
+  if(hit&&hit.body&&typeof hit.body.getReader==='function'){
+    var reader=hit.body.getReader();
+    try{while(true){var r=await reader.read();if(r.done)break;var c=r.value;bytes+=c.byteLength;hasher.update(c);}}
+    finally{try{reader.releaseLock&&reader.releaseLock();}catch(e){}}
+    return {bytes:bytes,sha256:hasher.hex()};
+  }
+  var buf=await hit.arrayBuffer();hasher.update(new Uint8Array(buf));return {bytes:buf.byteLength,sha256:hasher.hex()};
+}
+async function checkShell(release){
+  var assets=(release.assets||[]).filter(function(a){return a.group==='shell';});
+  var missing=[],present=0;
+  try{
+    var cache=await caches.open(ASSET_PREFIX+release.id);
+    for(var i=0;i<assets.length;i++){
+      var a=assets[i],hit=null;try{hit=await cache.match(assetKey(release.id,a.path));}catch(e){hit=null;}
+      if(!hit){missing.push(a);continue;}
+      var sha=hit.headers.get('x-dumb-sha256'),bytes=Number(hit.headers.get('x-dumb-bytes'));
+      if(sha!==a.sha256||bytes!==a.bytes){missing.push(a);continue;}
+      present++;
+    }
+  }catch(e){return {ok:false,missing:assets,present:0,total:assets.length,reason:String(e&&e.message||e)};}
+  return {ok:missing.length===0&&present===assets.length,missing:missing,present:present,total:assets.length};
+}
+async function inspectMissing(release,deep,onProgress){
+  var assets=(release.assets||[]).filter(function(a){return !deep?true:(a.group==='shell'||a.group==='campaign');});
+  var cache=await caches.open(ASSET_PREFIX+release.id),missing=[],verified=0,bytes=0;
+  for(var i=0;i<assets.length;i++){
+    var a=assets[i],hit=null;try{hit=await cache.match(assetKey(release.id,a.path));}catch(e){hit=null;}
+    var ok=!!hit;
+    if(ok){var sha=hit.headers.get('x-dumb-sha256'),b=Number(hit.headers.get('x-dumb-bytes'));ok=(sha===a.sha256&&b===a.bytes);}
+    if(ok&&deep){try{var h=await hashResponseBody(hit);ok=(h.bytes===a.bytes&&h.sha256===a.sha256);}catch(e){ok=false;}}
+    if(ok){verified++;bytes+=a.bytes;}else missing.push(a);
+    if(onProgress&&(i%4===0||i===assets.length-1)){try{onProgress(i+1,assets.length);}catch(e){}}
+    if(deep&&i%4===3)await new Promise(function(r){setTimeout(r,0);});
+  }
+  return {missing:missing,verified:verified,total:assets.length,bytes:bytes};
+}
+
+// ---- streaming verified download (chunked SHA-256, bounded memory) ----------
+function makeJob(){return {cancelled:false,controllers:[],abortRequests:function(){this.controllers.slice().forEach(function(c){try{c.abort();}catch(e){}});},abortAll:function(){this.cancelled=true;this.abortRequests();}};}
+async function downloadAsset(jb,release,asset,cache,onBytes){
+  if(jb.cancelled)throw Error('cancelled');
+  var base=netUrl(asset.path);if(!base)throw Error('no-url');
+  var url=base+(base.indexOf('?')>=0?'&':'?')+'fb016dl='+Date.now()+'-'+Math.floor(Math.random()*1e6);
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  if(ctl)jb.controllers.push(ctl);
+  var timedOut=false,idle=0;
+  function arm(){if(!ctl)return;clearTimeout(idle);idle=setTimeout(function(){timedOut=true;try{ctl.abort();}catch(e){}},30000);}
+  arm();
+  try{
+    var resp=await fetch(url,{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined});
+    if(!resp||!resp.ok)throw Error('http-'+(resp?resp.status:'none'));
+    var ct=String(resp.headers.get('content-type')||'').toLowerCase(),isHtml=/\.html?$/i.test(asset.path);
+    if(!isHtml&&/text\/html|application\/xhtml/.test(ct))throw Error('html-instead-of-asset');
+    var hasher=new Sha256(),chunks=[],bytes=0;
+    if(resp.body&&typeof resp.body.getReader==='function'){
+      var reader=resp.body.getReader();
+      try{
+        while(true){
+          var r=await reader.read();if(r.done)break;
+          var c=r.value;bytes+=c.byteLength;arm();
+          if(bytes>asset.bytes){try{reader.cancel();}catch(e){}throw Error('size-mismatch:'+bytes+'/'+asset.bytes);}
+          hasher.update(c);chunks.push(c);if(onBytes)onBytes(c.byteLength);
+        }
+      }catch(e){
+        if(e&&e.message&&e.message.indexOf('size-mismatch')===0)throw e;
+        if(jb.cancelled)throw Error('cancelled');
+        if(timedOut)throw Error('timeout');
+        throw Error('network:'+String(e&&e.message||e));
+      }
+    }else{
+      var buf=await resp.arrayBuffer();bytes=buf.byteLength;if(bytes>asset.bytes)throw Error('size-mismatch:'+bytes+'/'+asset.bytes);
+      var u=new Uint8Array(buf);hasher.update(u);chunks.push(u);if(onBytes)onBytes(bytes);
+    }
+    if(jb.cancelled)throw Error('cancelled');
+    if(bytes!==asset.bytes)throw Error('size-mismatch:'+bytes+'/'+asset.bytes);
+    var sha=hasher.hex();
+    if(sha!==asset.sha256)throw Error('hash-mismatch');
+    var blob=new Blob(chunks,{type:mimeFor(asset.path)});chunks=null;
+    await cache.put(assetKey(release.id,asset.path),new Response(blob,{status:200,statusText:'OK',headers:{'Content-Type':mimeFor(asset.path),'Content-Length':String(bytes),'X-DUMB-Release':String(release.id),'X-DUMB-Sha256':String(asset.sha256),'X-DUMB-Bytes':String(asset.bytes)}}));
+  }catch(e){
+    if(jb.cancelled)throw Error('cancelled');
+    if(timedOut)throw Error('timeout');
+    if(e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||''))))throw Error('quota');
+    throw e instanceof Error?e:Error(String(e));
+  }finally{
+    clearTimeout(idle);
+    if(ctl){var ix=jb.controllers.indexOf(ctl);if(ix>=0)jb.controllers.splice(ix,1);}
+  }
+}
+function runAssetDownloads(jb,release,assets,onProgress){
+  return new Promise(function(resolve){
+    var small=[],big=[],total={assets:assets.length,bytes:0},done={assets:0,bytes:0},failure=null;
+    assets.forEach(function(a){total.bytes+=a.bytes;if(a.bytes>=LARGE_ASSET)big.push(a);else small.push(a);});
+    var cache=null;
+    function report(current){if(onProgress)try{onProgress({done:done,total:total,current:current});}catch(e){}}
+    function pool(list,limit){
+      return new Promise(function(res){
+        var i=0,active=0;
+        function next(){
+          if(failure||jb.cancelled||i>=list.length){if(active===0)res();return;}
+          var a=list[i++];active++;
+          downloadAsset(jb,release,a,cache,function(n){if(onProgress&&a.bytes>=LARGE_ASSET)onProgress({done:done,total:total,current:a,partial:n});})
+            .then(function(){done.assets++;done.bytes+=a.bytes;report(a);},function(e){if(!failure){failure={reason:String((e&&e.message)||e||'error'),path:a.path};try{jb.abortRequests();}catch(e2){}}})
+            .then(function(){active--;next();});
+        }
+        for(var k=0;k<Math.min(limit,list.length);k++)next();
+        if(!list.length)res();
+      });
+    }
+    (async function(){
+      try{cache=await caches.open(ASSET_PREFIX+release.id);}catch(e){resolve({ok:false,reason:'cache-unavailable',path:null,done:done,total:total});return;}
+      if(jb.cancelled){resolve({ok:false,reason:'cancelled',path:null,done:done,total:total});return;}
+      report(null);
+      await pool(small,2);
+      if(!failure&&!jb.cancelled)await pool(big,1);
+      if(failure||jb.cancelled)return resolve({ok:false,reason:failure?failure.reason:(jb.cancelled?'cancelled':'error'),path:failure?failure.path:null,done:done,total:total});
+      resolve({ok:true,done:done,total:total});
+    })();
+  });
+}
+
+// ---- service worker registration (first install only activates immediately) --
+async function registerSW(){
+  if(!('serviceWorker' in navigator))return {ok:false,supported:false,reason:'unsupported'};
+  try{
+    var reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    if(!navigator.serviceWorker.controller&&!reg.active){
+      var w=reg.installing||reg.waiting;
+      if(w){
+        await new Promise(function(resolve){var done=false;function fin(){if(done)return;done=true;resolve();}if(w.state==='installed'||w.state==='activated'){fin();return;}w.addEventListener('statechange',function(){if(w.state==='installed'||w.state==='activated'||w.state==='redundant')fin();});setTimeout(fin,5000);});
+        var target=reg.waiting||reg.installing;
+        if(target){try{target.postMessage({type:'FB016_SKIP_WAITING',safe:true,reason:'first-install-no-game'});}catch(e){}}
+        try{await Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(r,5000);})]);}catch(e){}
+        if(!navigator.serviceWorker.controller){await new Promise(function(resolve){if(navigator.serviceWorker.controller)return resolve();var done=false;function fin(){if(done)return;done=true;try{navigator.serviceWorker.removeEventListener('controllerchange',fin);}catch(e){}resolve();}try{navigator.serviceWorker.addEventListener('controllerchange',fin);}catch(e){}setTimeout(fin,2500);});}
+      }
+      try{await Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(r,5000);})]);}catch(e){}
+      return {ok:true,registration:reg,controlled:!!navigator.serviceWorker.controller};
+    }
+    try{await Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(r,4000);})]);}catch(e){}
+    return {ok:true,registration:reg,controlled:!!navigator.serviceWorker.controller};
+  }catch(e){return {ok:false,supported:true,reason:String(e&&e.message||e)};}
+}
+async function preparePreload(release){
+  try{
+    var cache=await caches.open(ASSET_PREFIX+release.id),files={};
+    for(var i=0;i<PRELOAD_FILES.length;i++){var n=PRELOAD_FILES[i],hit=await cache.match(assetKey(release.id,n));if(!hit)return false;files[n]=await hit.text();}
+    sessionStorage.setItem(PRELOAD_KEY,JSON.stringify({releaseId:release.id,at:Date.now(),files:files}));return true;
+  }catch(e){return false;}
+}
+
+// ---- boot UI helpers --------------------------------------------------------
+function setBoot(status,detail){if(els.status)els.status.textContent=status||'';if(els.detail)els.detail.textContent=detail||'';}
+function setBar(done,total){if(!els.bar)return;var p=total>0?Math.max(0,Math.min(100,Math.round(done/total*100))):0;els.bar.style.width=p+'%';if(els.bar.parentNode)els.bar.parentNode.setAttribute('aria-valuenow',String(p));}
+function clearBootActions(){if(els.actions)els.actions.innerHTML='';}
+function addBootAction(label,fn){if(!els.actions)return;var b=doc.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);els.actions.appendChild(b);return b;}
+function showBootError(title,text,actions){
+  if(bootAborted||recoveryOpen)return;
+  setBar(0,0);
+  if(els.title)els.title.textContent=title||'STARTUP BLOCKED';
+  setBoot(text||'','');
+  clearBootActions();(actions||[]).forEach(function(a){addBootAction(a.label,a.fn);});
+  if(els.actions)els.actions.hidden=false;
+  if(els.box)els.box.style.opacity='1';
+  journal('boot-error',{title:title||'',detail:String(text||'').slice(0,160)},'error');
+}
+function hideGateUi(){if(els.hint)els.hint.hidden=true;}
+function cancelGate(){if(bootTimer){clearTimeout(bootTimer);bootTimer=0;}if(holdTimer){clearTimeout(holdTimer);holdTimer=0;}}
+
+// ---- recovery UI -------------------------------------------------------------
+function setRecMsg(text,kind){if(!els.recMsg)return;els.recMsg.hidden=!text;els.recMsg.textContent=text||'';els.recMsg.className=kind||'';}
+function setRecProgress(done,total,detail){if(els.recBarWrap){els.recBarWrap.hidden=false;}if(els.recBar)els.recBar.style.width=(total>0?Math.max(0,Math.min(100,Math.round(done/total*100))):0)+'%';if(els.recDetail){els.recDetail.hidden=!detail;els.recDetail.textContent=detail||'';}}
+function clearRecProgress(){if(els.recBarWrap)els.recBarWrap.hidden=true;if(els.recDetail)els.recDetail.hidden=true;}
+async function openRecovery(reason){
+  if(recoveryOpen)return;
+  recoveryReason=reason||'manual';
+  recoveryOpen=true;bootAborted=true;cancelGate();hideGateUi();
+  if(job){try{job.abortAll();}catch(e){}}
+  if(els.recoverBtn)els.recoverBtn.hidden=true;
+  if(els.main)els.main.style.display='none';
+  if(els.rec)els.rec.hidden=false;
+  if(els.recReload)els.recReload.hidden=false;
+  journal('recovery-open',{reason:recoveryReason});
+  setRecMsg('Checking saved release state…','');
+  await loadRecoveryState();
+  renderRecovery();
+}
+async function loadRecoveryState(){
+  state=loadState();
+  try{meta=await readMeta();}catch(e){meta=defaultMeta();}
+  var mf=await getManifest();
+  manifest=mf.ok?mf.manifest:null;
+  var failing=(state.lastBootAttempt&&state.lastBootAttempt.confirmed===false)?String(state.lastBootAttempt.release||''):'';
+  var active=(meta.activeRelease&&manifest&&manifest.releases[meta.activeRelease])?meta.activeRelease:((meta.activeRelease&&!manifest)?meta.activeRelease:(manifest?manifest.current:null));
+  var previous=(meta.previousRelease&&meta.previousRelease!==active)?meta.previousRelease:null;
+  var target=manifest?manifest.current:null;
+  recInfo={failing:failing,active:active,previous:previous,target:target,activeShell:null,prevShell:null,manifestSource:mf.ok?mf.source:null};
+  if(manifest){
+    if(active&&manifest.releases[active])recInfo.activeShell=await checkShell(manifest.releases[active]);
+    if(previous&&manifest.releases[previous])recInfo.prevShell=await checkShell(manifest.releases[previous]);
+  }
+}
+function renderRecovery(){
+  if(!recoveryOpen||!recInfo)return;
+  var r=recInfo,mf=manifest;
+  var lines=[];
+  if(!mf){
+    lines.push('Release list: unavailable (offline and no cached copy).');
+    if(r.active)lines.push('Installed release: '+r.active);
+    setRecMsg('Connect to the internet once so the release list can be read. Your saves are safe.','warn');
+  }else{
+    if(r.failing)setRecMsg('Release '+r.failing+' did not finish starting. Your saved progress, settings and achievements are safe.','warn');
+    else if(recoveryReason==='update-available'&&r.target&&r.active&&r.target!==r.active)setRecMsg('Update '+r.target+' is available. Release '+r.active+' was not changed. Tap INSTALL UPDATE to download, verify and start it, or tap CONTINUE '+r.active+' to use the installed release without updating.','');
+    else setRecMsg('Choose an action below. Files are verified before a release is started.','');
+    lines.push('Active release: '+String(r.active||'none')+(r.activeShell?('  ·  application files '+(r.activeShell.ok?'complete ('+r.activeShell.present+'/'+r.activeShell.total+')':'incomplete ('+r.activeShell.present+'/'+r.activeShell.total+')')):''));
+    if(r.previous)lines.push('Last working release: '+r.previous+(r.prevShell?('  ·  application files '+(r.prevShell.ok?'complete ('+r.prevShell.present+'/'+r.prevShell.total+')':'incomplete ('+r.prevShell.present+'/'+r.prevShell.total+')')):'  ·  not in release list'));
+    lines.push('Latest release: '+r.target+(r.target!==r.active?'  ·  update available':'  ·  installed'));
+  }
+  if(els.recInfo)els.recInfo.textContent=lines.join('\n');
+  var hasPrev=!!(mf&&r.previous&&mf.releases[r.previous]&&r.prevShell&&r.prevShell.ok);
+  var activeOK=!!(mf&&r.active&&mf.releases[r.active]&&r.activeShell&&r.activeShell.ok);
+  if(els.recStartPrev){
+    els.recStartPrev.hidden=!hasPrev;
+    els.recStartPrev.disabled=recBusy||!hasPrev;
+    els.recStartPrev.textContent='START LAST WORKING RELEASE '+r.previous;
+    els.recStartPrev.className=(hasPrev&&(r.failing||!activeOK))?'primary':'';
+    els.recStartPrev.onclick=function(){if(!recBusy)startRelease(r.previous,true);};
+  }
+  if(els.recStartActive){
+    els.recStartActive.hidden=!(mf&&r.active&&mf.releases[r.active]);
+    els.recStartActive.disabled=recBusy||!activeOK;
+    els.recStartActive.textContent=(r.active===r.failing?'TRY ':(recoveryReason==='update-available'?'CONTINUE ':'START '))+r.active+(recoveryReason==='update-available'?' WITHOUT UPDATING':'');
+    els.recStartActive.className=activeOK&&!hasPrev?'primary':'secondary';
+    els.recStartActive.onclick=function(){if(!recBusy&&activeOK)startRelease(r.active,false);};
+  }
+  if(els.recInstall){
+    if(mf&&r.target){
+      var isUpdate=r.target!==r.active;
+      els.recInstall.hidden=false;els.recInstall.disabled=recBusy;
+      els.recInstall.textContent=(isUpdate?'INSTALL UPDATE ':'REPAIR RELEASE ')+r.target;
+      els.recInstall.className=(isUpdate||(!hasPrev&&!activeOK))?'primary':'';
+    }else{els.recInstall.hidden=true;}
+  }
+  if(els.recCancel)els.recCancel.hidden=!recBusy;
+  if(els.recReload)els.recReload.disabled=recBusy;
+  if(els.recCopy)els.recCopy.disabled=recBusy;
+}
+async function startRelease(id,isRollback){
+  if(recBusy||!manifest||!manifest.releases[id])return;
+  recBusy=true;renderRecovery();
+  try{
+    var mm=await readMeta();
+    var from=mm.activeRelease||null;
+    var prev=mm.previousRelease||null;
+    if(isRollback&&prev===id)prev=null;
+    if(prev===id)prev=null;
+    mm.activeRelease=id;mm.previousRelease=prev;mm.staged=(mm.staged||[]).filter(function(x){return x.id!==id;});mm.activatedAt=Date.now();
+    var wr=await writeMeta(mm);
+    if(!wr.ok){setRecMsg('Could not save release state ('+wr.reason+'). Nothing was changed.','bad');recBusy=false;renderRecovery();return;}
+    updateState(function(s){s.lastBootAttempt={release:id,previous:mm.previousRelease||null,at:Date.now(),confirmed:false};s.lastRecovery={type:isRollback?'recovery-rollback':'recovery-start',from:from,to:id,at:Date.now(),reason:recoveryReason};});
+    notifySW();journal('recovery-start',{release:id,from:from,rollback:!!isRollback},'complete');
+    bootNavigated=true;
+    var u=runUrlFor(id);if(!u){setRecMsg('Release entry is missing.','bad');recBusy=false;renderRecovery();return;}
+    location.replace(u);
+  }catch(e){recBusy=false;setRecMsg('Recovery action failed ('+String(e&&e.message||e)+'). Nothing was changed.','bad');renderRecovery();}
+}
+async function installTarget(){
+  if(recBusy||!manifest||!manifest.releases[manifest.current])return;
+  var target=manifest.current,rel=manifest.releases[target];
+  recBusy=true;if(els.recCancel)els.recCancel.hidden=false;if(els.recInstall)els.recInstall.disabled=true;
+  clearRecProgress();
+  var mm=await readMeta(),active=mm.activeRelease||null;
+  journal('recovery-install-start',{release:target,from:active||''});
+  try{
+    var todo=[];
+    if(active===target){
+      setRecMsg('Verifying release '+target+' against its manifest…','');
+      var deep=await inspectMissing(rel,true,function(done,total){setRecMsg('Verifying release '+target+'…','');setRecProgress(done,total,done+' / '+total+' files checked');});
+      todo=deep.missing;
+      if(!todo.length){
+        // Content is intact: clear the failed boot marker and start it.
+        recBusy=false;clearRecProgress();
+        journal('recovery-verified',{release:target,detail:'all assets verified'},'complete');
+        var mm2=await readMeta();mm2.activeRelease=target;mm2.activatedAt=Date.now();var w2=await writeMeta(mm2);
+        if(!w2.ok){setRecMsg('Could not save release state ('+w2.reason+').','bad');renderRecovery();return;}
+        updateState(function(s){s.lastBootAttempt={release:target,previous:mm2.previousRelease||null,at:Date.now(),confirmed:false};s.lastRecovery={type:'recovery-verify',to:target,at:Date.now()};});
+        notifySW();
+        bootNavigated=true;location.replace(runUrlFor(target));return;
+      }
+    }else{
+      var shallow=await inspectMissing(rel,false);
+      todo=shallow.missing;
+    }
+    if(bootAborted&&!recoveryOpen){recBusy=false;return;}
+    if(todo.length){
+      setRecMsg('Downloading and verifying release '+target+' ('+todo.length+' files). Verified files are kept if the connection drops.','');
+      job=makeJob();
+      var res=await runAssetDownloads(job,rel,todo,function(ev){
+        if(!ev||!ev.done||!ev.total)return;
+        var pct=ev.total.bytes>0?Math.round((ev.done.bytes+(ev.partial||0))/ev.total.bytes*100):0;
+        setRecProgress(ev.total.bytes>0?(ev.done.bytes+(ev.partial||0)):ev.done.assets,ev.total.bytes>0?ev.total.bytes:ev.total.assets,'Downloading '+ev.done.assets+' / '+ev.total.assets+' files · '+fmtBytes(ev.done.bytes)+' / '+fmtBytes(ev.total.bytes)+' ('+pct+'%)'+(ev.current?(' · '+ev.current.path):''));
+      });
+      job=null;
+      if(!res.ok){
+        recBusy=false;clearRecProgress();
+        if(res.reason==='cancelled'){setRecMsg('Download stopped. Verified files were kept — tap INSTALL / REPAIR to continue.','warn');journal('recovery-install-stopped',{release:target,detail:'cancelled'});}
+        else{setRecMsg('Download stopped ('+String(res.reason||'error')+'). Verified files were kept — connect to the internet and tap INSTALL / REPAIR again to continue.','bad');journal('recovery-install-failed',{release:target,reason:String(res.reason||'error')},'error');}
+        renderRecovery();return;
+      }
+      var post=await inspectMissing(rel,false);
+      if(post.missing.length){recBusy=false;setRecMsg('Verification after download found '+post.missing.length+' missing file(s). Tap INSTALL / REPAIR again.','bad');journal('recovery-install-failed',{release:target,reason:'verification-incomplete'},'error');renderRecovery();return;}
+    }
+    // Pick a verified rollback release (never an unverified one).
+    var prev=null;
+    if(active&&active!==target&&manifest.releases[active]){var as=await checkShell(manifest.releases[active]);if(as.ok)prev=active;}
+    if(!prev&&mm.previousRelease&&mm.previousRelease!==target&&manifest.releases[mm.previousRelease]){var ps=await checkShell(manifest.releases[mm.previousRelease]);if(ps.ok)prev=mm.previousRelease;}
+    var mm3=await readMeta();
+    mm3.activeRelease=target;mm3.previousRelease=prev;mm3.staged=[];mm3.activatedAt=Date.now();
+    var wr=await writeMeta(mm3);
+    if(!wr.ok){recBusy=false;setRecMsg('Release is verified but the state could not be saved ('+wr.reason+'). Tap INSTALL / REPAIR again.','bad');renderRecovery();return;}
+    updateState(function(s){s.lastBootAttempt={release:target,previous:prev||null,at:Date.now(),confirmed:false};s.lastActivation={from:active,to:target,at:Date.now(),status:'pending-boot'};s.lastRecovery={type:'recovery-install',from:active,to:target,at:Date.now()};s.lastUpdate={from:active,to:target,at:Date.now(),result:'activated'};s.update={id:target,status:'activated',at:Date.now()};s.pendingUpdate=null;});
+    notifySW();
+    journal('recovery-installed',{release:target,from:active||'',detail:target+' verified and activated'},'complete');
+    recBusy=false;clearRecProgress();
+    setRecMsg('Release '+target+' is downloaded and verified. Starting…','ok');
+    bootNavigated=true;
+    setTimeout(function(){location.replace(runUrlFor(target));},450);
+  }catch(e){
+    job=null;recBusy=false;clearRecProgress();
+    setRecMsg('Update / repair failed ('+String(e&&e.message||e)+'). Nothing in the active release was changed.','bad');
+    journal('recovery-install-failed',{release:target,reason:String(e&&e.message||e)},'error');
+    renderRecovery();
+  }
+}
+function swStatus(){
+  return new Promise(function(resolve){
+    try{
+      var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!sw)return resolve(null);
+      var ch=new MessageChannel(),done=false,t=setTimeout(function(){if(!done){done=true;resolve(null);}},900);
+      ch.port1.onmessage=function(ev){if(done)return;done=true;clearTimeout(t);resolve(ev.data||null);};
+      sw.postMessage({type:'FB016_STATUS'},[ch.port2]);
+    }catch(e){resolve(null);}
+  });
+}
+async function buildReport(){
+  var st=loadState(),mm=await readMeta(),j=readJournal(),sws=await swStatus();
+  var cachesOut='';try{var names=await caches.keys(),parts=[];for(var i=0;i<names.length;i++){if(String(names[i]).indexOf('dumb-pwa-')!==0)continue;var c=await caches.open(names[i]);var ks=await c.keys();parts.push(names[i]+':'+ks.length);}cachesOut=parts.join(', ');}catch(e){cachesOut='unavailable';}
+  var storageOut='unavailable';try{if(navigator.storage&&navigator.storage.estimate){var es=await navigator.storage.estimate();var pe=(navigator.storage.persisted?await navigator.storage.persisted():null);storageOut='usage='+Math.round((es.usage||0)/1048576)+'MB quota='+Math.round((es.quota||0)/1048576)+'MB persisted='+pe;}}catch(e){}
+  var lines=[];
+  lines.push('D.U.M.B. PWA DIAGNOSTIC REPORT (recovery gate)');
+  lines.push('capturedAt: '+nowIso());
+  lines.push('page: '+location.href);
+  lines.push('shell: gate='+GATE_VERSION+' sw='+String(sws&&sws.swVersion||'unknown')+' controller='+!!(navigator.serviceWorker&&navigator.serviceWorker.controller)+' online='+(navigator.onLine!==false)+(navigator.standalone===true?' standalone':''));
+  lines.push('recoveryReason: '+recoveryReason+'  manifestSource: '+String(recInfo&&recInfo.manifestSource||'none'));
+  lines.push('releases: active='+String(mm.activeRelease||'none')+' previous='+String(mm.previousRelease||'none')+' staged='+(mm.staged||[]).map(function(x){return x.id;}).join(',')+' manifestCurrent='+String(manifest?manifest.current:'unavailable'));
+  lines.push('failingBoot: '+String(recInfo&&recInfo.failing||'none'));
+  lines.push('lastBootAttempt: '+JSON.stringify(st.lastBootAttempt));
+  lines.push('lastActivation: '+JSON.stringify(st.lastActivation));
+  lines.push('lastRecovery: '+JSON.stringify(st.lastRecovery));
+  lines.push('lastUpdate: '+JSON.stringify(st.lastUpdate));
+  lines.push('downloadState: '+JSON.stringify(st.download));
+  lines.push('updateState: '+JSON.stringify(st.update));
+  lines.push('lastUpdateCheck: '+JSON.stringify(st.lastUpdateCheckResult));
+  lines.push('lastCompleted: '+JSON.stringify(j.lastCompleted));
+  lines.push('lastError: '+JSON.stringify(j.lastError));
+  lines.push('lastLifecycle: '+JSON.stringify(st.lastLifecycle||null));
+  lines.push('storage: '+storageOut);
+  lines.push('caches: '+cachesOut);
+  lines.push('journal:');
+  (j.entries||[]).slice(-40).forEach(function(e){var copy={};Object.keys(e).forEach(function(k){if(k!=='at'&&k!=='type')copy[k]=e[k];});lines.push('  '+new Date(e.at).toISOString()+' '+e.type+' '+JSON.stringify(copy));});
+  return lines.join('\n');
+}
+async function copyDiagnostics(){
+  var text='';try{text=await buildReport();}catch(e){text='Diagnostic report failed: '+String(e&&e.message||e);}
+  if(els.recReport){els.recReport.hidden=false;els.recReport.textContent=text;}
+  var ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true;}}catch(e){ok=false;}
+  if(!ok){try{var ta=doc.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px;top:0';doc.body.appendChild(ta);ta.select();ok=!!(doc.execCommand&&doc.execCommand('copy'));doc.body.removeChild(ta);}catch(e){ok=false;}}
+  setRecMsg(ok?'Diagnostic report copied. The report is also shown below.':'Copy was blocked — the report is shown below; select it and copy.','ok');
+  try{els.recReport.scrollIntoView&&els.recReport.scrollIntoView({block:'nearest'});}catch(e){}
+}
+
+// ---- normal boot (fully inline; no release-pinned script is loaded) ---------
+async function startBoot(){
+  if(bootStarted||bootAborted)return;
+  bootStarted=true;hideGateUi();
+  try{sessionStorage.setItem('__fb016_gate_v1',GATE_VERSION);}catch(e){}
+  journal('boot',{gate:GATE_VERSION,reason:'normal'});
+  setBoot('STARTING D.U.M.B.…','Preparing the offline application shell.');
+  if(!window.caches){showBootError('STARTUP BLOCKED','This browser cannot run the installed app (Cache Storage is unavailable).',[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN BROWSER PLAYTEST',fn:function(){location.href=REPO_ROOT.href+'playtest_freebuff_campaign_pwa_v1.html';}}]);return;}
+  var sw=await registerSW();
+  if(bootAborted)return;
+  if(!sw.ok){
+    var sActions=[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('sw-failed');}}];
+    if(!sw.supported)sActions.push({label:'OPEN BROWSER PLAYTEST',fn:function(){location.href=REPO_ROOT.href+'playtest_freebuff_campaign_pwa_v1.html';}});
+    showBootError(sw.supported?'STARTUP BLOCKED':'STARTUP BLOCKED',sw.supported?'The service worker could not be registered ('+String(sw.reason||'error')+').':'This browser does not support service workers. Use the browser playtest page.',sActions);return;
+  }
+  var RELOAD_ONCE='fb016_boot_reload_once';
+  if(!navigator.serviceWorker.controller){
+    var didReload=false;try{didReload=sessionStorage.getItem(RELOAD_ONCE)==='1';}catch(e){}
+    if(!didReload){
+      try{sessionStorage.setItem(RELOAD_ONCE,'1');}catch(e){}
+      setBoot('FINISHING INSTALLATION…','Activating the offline application shell and reloading the start page.');
+      setTimeout(function(){location.reload();},120);return;
+    }
+    try{sessionStorage.removeItem(RELOAD_ONCE);}catch(e){}
+    showBootError('STARTUP BLOCKED','The service worker did not take control of the application start page. Reload the page, open recovery, or open the browser playtest entry.',[{label:'RELOAD',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('no-controller');}},{label:'OPEN BROWSER PLAYTEST',fn:function(){location.href=REPO_ROOT.href+'playtest_freebuff_campaign_pwa_v1.html';}}]);
+    return;
+  }
+  try{sessionStorage.removeItem(RELOAD_ONCE);}catch(e){}
+  setBoot('CHECKING RELEASE MANIFEST…','Reading pwa/releases.json.');
+  var mf=await getManifest();
+  if(bootAborted)return;
+  if(!mf.ok){showBootError('RELEASE MANIFEST UNAVAILABLE','The app cannot read its release manifest and no cached copy exists. Connect to the internet and retry, or open recovery.',[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('manifest-unavailable');}}]);return;}
+  manifest=mf.manifest;
+  state=loadState();
+  try{meta=await readMeta();}catch(e){meta=defaultMeta();}
+  if(bootAborted)return;
+  var att=state.lastBootAttempt;
+  if(att&&att.confirmed===false){openRecovery('unconfirmed-boot');return;}
+  if(att&&att.confirmed===true){updateState(function(s){s.lastBootAttempt=null;});state=loadState();}
+  var target=(meta.activeRelease&&manifest.releases[meta.activeRelease])?meta.activeRelease:manifest.current;
+  var previous=(meta.previousRelease&&meta.previousRelease!==target&&manifest.releases[meta.previousRelease])?meta.previousRelease:null;
+  // An installed release that is older than the latest release keeps the
+  // recovery/update gate reachable on every launch until it is updated. No
+  // download starts automatically; the user chooses install or continue.
+  if(meta.activeRelease&&manifest.releases[meta.activeRelease]&&manifest.current!==meta.activeRelease){
+    updateState(function(s){s.lastBootAttempt=null;});
+    openRecovery('update-available');
+    return;
+  }
+  var release=manifest.releases[target];
+  var shell=await checkShell(release);
+  if(bootAborted)return;
+  if(!shell.ok){
+    setBoot('PREPARING APPLICATION SHELL','Downloading '+shell.missing.length+' required shell files for release '+target+'…');
+    job=makeJob();
+    var res=await runAssetDownloads(job,release,shell.missing,function(ev){
+      if(!ev||!ev.done||!ev.total)return;
+      setBoot('PREPARING APPLICATION SHELL',ev.done.assets+' / '+ev.total.assets+' files · '+fmtBytes(ev.done.bytes)+' / '+fmtBytes(ev.total.bytes));
+      setBar(ev.done.bytes,ev.total.bytes);
+    });
+    job=null;
+    if(bootAborted)return;
+    if(!res.ok){
+      var reason=String(res.reason||'download-failed'),friendly=reason==='quota'?'Not enough storage to prepare the application shell. Free some device storage and retry.':(navigator.onLine===false?'The device is offline and the application shell is not cached yet. Connect to the internet and retry.':'The application shell could not be downloaded and verified ('+reason+'). The active release was not changed.');
+      var acts=[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('shell-failed');}}];
+      if(previous){var pc=await checkShell(manifest.releases[previous]);if(pc.ok)acts.push({label:'START PREVIOUS RELEASE',fn:function(){startRelease(previous,true);}});}
+      showBootError('APPLICATION SHELL NOT READY',friendly,acts);return;
+    }
+    shell=await checkShell(release);
+    if(bootAborted)return;
+    if(!shell.ok){showBootError('SHELL VERIFICATION FAILED','The application shell is still incomplete after download. Retry or open recovery.',[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('shell-incomplete');}}]);return;}
+  }
+  var oldActive=meta.activeRelease;
+  meta.activeRelease=target;meta.previousRelease=previous||((oldActive&&oldActive!==target)?oldActive:null);
+  var wr=await writeMeta(meta);
+  if(bootAborted)return;
+  if(!wr.ok){showBootError('RELEASE STATE NOT SAVED','The app could not save its release state ('+String(wr.reason||'storage')+'). Free storage and retry.',[{label:'RETRY',fn:function(){location.reload();}},{label:'OPEN RECOVERY',fn:function(){openRecovery('state-write');}}]);return;}
+  notifySW();
+  updateState(function(s){s.lastBootAttempt={release:target,previous:meta.previousRelease||null,at:Date.now(),confirmed:false};});
+  setBar(100,100);setBoot('STARTING RELEASE '+target,'Opening the campaign shell from the verified offline cache.');
+  await preparePreload(release);
+  if(bootAborted)return;
+  journal('boot-navigate',{release:target,source:mf.source});
+  bootNavigated=true;
+  location.replace(runUrlFor(target));
+}
+
+// ---- gate interaction --------------------------------------------------------
+function clearHold(){if(holdTimer){clearTimeout(holdTimer);holdTimer=0;}holdTarget=null;}
+function beginHold(ev){
+  if(recoveryOpen||bootNavigated)return;
+  if(ev&&ev.target&&ev.target.id==='bootRecovery')return;
+  if(holdTimer)return;holdTarget=ev&&ev.pointerId;
+  holdTimer=setTimeout(function(){holdTimer=0;openRecovery('hold');},HOLD_MS);
+}
+function init(){
+  els.main=doc.querySelector('main');els.box=$('bootBox');els.title=$('bootTitle');els.status=$('bootStatus');els.detail=$('bootDetail');els.bar=$('bootBar');els.actions=$('bootActions');
+  els.recoverBtn=$('bootRecovery');els.hint=$('bootHint');els.rec=$('rec');els.recInfo=$('recInfo');els.recMsg=$('recMsg');els.recBarWrap=$('recBarWrap');els.recBar=$('recBar');els.recDetail=$('recDetail');els.recStartPrev=$('recStartPrev');els.recStartActive=$('recStartActive');els.recInstall=$('recInstall');els.recCancel=$('recCancel');els.recCopy=$('recCopy');els.recReload=$('recReload');els.recReport=$('recReport');
+  if(els.recoverBtn)els.recoverBtn.addEventListener('click',function(ev){ev.preventDefault();openRecovery('button');});
+  if(els.recInstall)els.recInstall.addEventListener('click',function(){installTarget();});
+  if(els.recCancel)els.recCancel.addEventListener('click',function(){if(job){try{job.abortAll();}catch(e){}}setRecMsg('Stopping download… Verified files are kept.','warn');});
+  if(els.recCopy)els.recCopy.addEventListener('click',function(){copyDiagnostics();});
+  if(els.recReload)els.recReload.addEventListener('click',function(){if(recBusy)return;recoveryOpen=false;if(els.rec)els.rec.hidden=true;if(els.main)els.main.style.display='';openRecovery('reload');});
+  doc.addEventListener('pointerdown',beginHold,true);
+  doc.addEventListener('pointerup',clearHold,true);
+  doc.addEventListener('pointercancel',clearHold,true);
+  doc.addEventListener('contextmenu',function(e){if(!recoveryOpen&&e&&e.target&&e.target.id==='bootRecovery')e.preventDefault();},true);
+  var direct=String(location.hash||'')==='#recover'||/[?&]recover=1/.test(String(location.search||''));
+  var st0=loadState();
+  var crashLoop=!!(st0.lastBootAttempt&&st0.lastBootAttempt.confirmed===false);
+  if(direct){openRecovery('link');return;}
+  if(crashLoop){openRecovery('unconfirmed-boot');return;}
+  bootTimer=setTimeout(function(){bootTimer=0;if(!recoveryOpen&&!bootAborted)startBoot();},BOOT_GATE_MS);
+}
+window.FreebuffFB016Gate={version:GATE_VERSION,openRecovery:openRecovery,report:buildReport};
+if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
