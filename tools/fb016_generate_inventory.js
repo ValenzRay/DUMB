@@ -7,8 +7,8 @@
  *
  * What it does:
  *   1. Seeds the scan with the current campaign shell entry
- *      (playtest_freebuff_campaign_fb016d_v1.html, FB-016D) plus the FB-016D /
- *      FB-016C / FB-016B / FB-016A / FB-016 PWA modules (all earlier entries such as
+ *      (playtest_freebuff_campaign_fb016e_v1.html, FB-016E) plus the FB-016E /
+ *      FB-016D / FB-016C / FB-016B / FB-016A / FB-016 PWA modules (all earlier entries such as
  *      playtest_freebuff_campaign_pwa_v1.html stay in the inventory) and the
  *      approved campaign content (B1 scene, B1 demo pages, B2 scene and the
  *      embedded release media module).
@@ -49,7 +49,7 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_fb016d_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb016e_v1.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
@@ -64,6 +64,10 @@ const SHELL_EXTRA = [
   'freebuff_fb016c_ui_v1.js', 'freebuff_fb016c_test_v1.js',
   // FB-016D B2 restoration launcher + self-healing synchronous-XHR preload bridge v2.
   'freebuff_campaign_page_fb016d_v1.js', 'freebuff_fb016d_preload_v2.js',
+  // FB-016E post-import gameplay input restoration launcher + B2 entry path v3 (entry v2 stays for fb016.1.4).
+  'freebuff_campaign_page_fb016e_v1.js', 'freebuff_campaign_b2_entry_v3.js',
+  // Historical FB-016D entry point stays in the current inventory.
+  'playtest_freebuff_campaign_fb016d_v1.html',
   // Earlier entry points stay in the current inventory so every historical playtest entry remains available.
   'playtest_freebuff_campaign_fb016c_v1.html', 'playtest_freebuff_campaign_fb016b_v1.html', 'playtest_freebuff_campaign_pwa_v1.html', 'freebuff_campaign_page_v3.js',
   // Read by approved code via synchronous XHR (boot page preloads them from the verified cache):

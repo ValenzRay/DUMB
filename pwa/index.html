@@ -117,7 +117,7 @@ h1{margin:0 0 8px;font-size:12px;font-weight:normal;letter-spacing:.3em;color:#8
   </div>
 </div>
 <script>
-/* FB-016D installed-app bootstrap + recovery gate.
+/* FB-016D / FB-016E installed-app bootstrap + recovery gate.
    Self-contained on purpose: it runs from the stable shell cache and never
    loads scripts from the active release before the release is verified.
 
@@ -133,7 +133,7 @@ var doc=document;
 function $(id){return doc.getElementById(id);}
 var PWA_ROOT=new URL('./',location.href);
 var REPO_ROOT=new URL('../',PWA_ROOT);
-var GATE_VERSION='fb016d-boot-1';
+var GATE_VERSION='fb016e-boot-1';
 var SHELL_CACHE='dumb-pwa-shell-v1',META_CACHE='dumb-pwa-meta-v1',ASSET_PREFIX='dumb-pwa-asset-';
 var META_URL=PWA_ROOT.href+'__meta__/releases';
 var STATE_KEY='dumb_pwa_state_v1',DIAG_KEY='dumb_pwa_diag_v1';

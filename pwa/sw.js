@@ -19,7 +19,7 @@
  * or playtests.
  */
 'use strict';
-var SW_VERSION='fb016-sw-1.0.3';
+var SW_VERSION='fb016-sw-1.0.4';
 var APP_ID='dumb-pwa';
 var SCHEMA_META='DUMB-PWA-META';
 var PWA_ROOT=new URL('./',self.location.href);
