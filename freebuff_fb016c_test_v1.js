@@ -226,8 +226,8 @@ async function run(){
     });
     UI.show('about');
     var about=doc.getElementById('fb016bViewAbout').textContent;
-    if(!/Release\s+fb016\.\d+\.\d+/.test(about))throw Error('ABOUT does not show a clean release identifier: '+about);
-    if((about.match(/fb016\./g)||[]).length!==1)throw Error('ABOUT shows more than one release identifier: '+about);
+    if(!/Release\s+fb\d{3}\.\d+\.\d+/.test(about))throw Error('ABOUT does not show a clean release identifier: '+about);
+    if((about.match(/fb\d{3}\./g)||[]).length!==1)throw Error('ABOUT shows more than one release identifier: '+about);
     if(about.indexOf('Bean Boy Studios')<0)throw Error('Bean Boy Studios credit missing from ABOUT');
     if(/Display mode|Service worker|Manifest current|FB-016B/i.test(about))throw Error('ABOUT shows developer diagnostics: '+about);
     UI.close('test');

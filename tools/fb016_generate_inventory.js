@@ -49,7 +49,7 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_fb016e_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb017_v1.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
@@ -66,6 +66,11 @@ const SHELL_EXTRA = [
   'freebuff_campaign_page_fb016d_v1.js', 'freebuff_fb016d_preload_v2.js',
   // FB-016E post-import gameplay input restoration launcher + B2 entry path v3 (entry v2 stays for fb016.1.4).
   'freebuff_campaign_page_fb016e_v1.js', 'freebuff_campaign_b2_entry_v3.js',
+  // FB-017 level-specific achievements: launcher copy, bootstrap hook and the B1/B2 gameplay adapters injected at
+  // runtime, plus the fb016.1.5 entry point kept for rollback (registry/tracker/page/renderer v3 are loaded by the entry).
+  'freebuff_campaign_page_fb017_v1.js', 'freebuff_fb017_bootstrap_v1.js',
+  'freebuff_fb017_b1_adapter_v1.js', 'freebuff_fb017_b2_adapter_v1.js',
+  'playtest_freebuff_campaign_fb016e_v1.html',
   // Historical FB-016D entry point stays in the current inventory.
   'playtest_freebuff_campaign_fb016d_v1.html',
   // Earlier entry points stay in the current inventory so every historical playtest entry remains available.

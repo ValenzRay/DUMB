@@ -1,5 +1,12 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-20. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2026-12-29. Owner: Ray. Compact handoff; full prior history remains in Git.
+
+## FB-017 level-specific achievements (B1 + B2) — implemented, awaiting iPhone review
+- Isolated branch `fb-017-playtest` from FB-016E tip `98bb6bc`; release `fb017.1.0`; entry `playtest_freebuff_campaign_fb017_v1.html`; report `FB-017_LEVEL_ACHIEVEMENTS.md`; artifacts `FB-017_artifacts/`. `main` untouched; FB016.1.5 rollback kept. Built but **not published** (no push credentials in the build environment).
+- 16 definitions registered (`freebuff_fb017_achievement_registry_v1.js`): B1-01 ANTI-SOCIAL … B1-08 LEAVE NO STONE UNTURNED and B2-01 MY HERO! … B2-08 DISCHARGED. Central tracker (run progress, timer rules, TV coverage, idempotent unlocks), B1/B2 adapters, page module, dossier renderer v3 Personnel Commendations 2×4 grid (earned dark ink, unearned faded, all 8 names always shown, no toasts), run progress in checkpoint `state.fb017Run`, backup import merges permanent unlocks without duplicates.
+- Verified: unit 78/78; live import/reload 14/14; legacy/TV/pause/restore 12/12; self-test T1–T19 19/19 (with the operator POWER ON tap the test expects); real B1 runs incl. 0/1/4/8-earned dossier screenshots; real B2 unarmed defeat of `b2-patient-01` unlocked OLD SCHOOL.
+- B1 SPEED RUNNER threshold measured: fastest legitimate 75.792 s + 30 s → **106 s** (3 real runs 76.362/76.102/75.792 s).
+- B2 gaps (baseline): no rescue, no boss, one hostile, no health kit, no B2 completion/report → B2-01/02/03/04/06/07/08 logic implemented and unit-tested but not earnable; B2 dossier images are labelled synthetic previews; B2 benchmark blocked (threshold `null`). Physical iPhone pass outstanding.
 
 ## B2 NPC integration V1 — Sarah, awaiting Ray's iPhone review
 - Standalone playtest_b2_sarah_v1.html on fb-012-studio. Keep b2_sarah*.js and launcher in future Pages deployments. Uses existing V5 field assets, V4 nurse motion, individually timed Sarah and Frank clips. No change to earlier launchers or recording studio.

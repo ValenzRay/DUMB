@@ -23,6 +23,15 @@
  *   buildBackup(opts), validateBackupText(text,opts), applyBackup(validation,opts),
  *   filenameFor(date), summarize(backup), getRecoveryCopy(), defaultSettingsDoc(),
  *   defaultProgressDoc() }
+ *
+ * FB-017 import merge: applyBackup() merges permanent achievement unlock
+ * records instead of replacing them. Unlocks already present on the device are
+ * kept (device record wins on a duplicate id), unlocks that exist only in the
+ * imported backup are added, and no duplicate record is created. Achievements
+ * are merged by stable achievement id in the existing DUMB-PROGRESS v1
+ * document; the save and settings documents keep their approved replace
+ * behaviour. Legacy progress documents without an achievement block are
+ * accepted with an empty unlock set.
  */
 (function(root){
 'use strict';
@@ -202,11 +211,17 @@ function validateProgressDoc(doc){
     if(rec.commendationIds!==undefined&&(!arr(rec.commendationIds,64)||!rec.commendationIds.every(function(x){return str(x,128);})))return fail('invalid-progress','Invalid commendation list.');
     out.campaign.completions[sub]={completionId:str(rec.completionId,128)?rec.completionId:('c-'+sub),sublevel:sub,recordedAt:rec.recordedAt,stats:clone(rec.stats),report:clone(rec.report),commendationIds:rec.commendationIds?rec.commendationIds.slice():[]};
   }
-  if(!isObj(doc.achievements)||!isObj(doc.achievements.unlocked))return fail('invalid-progress','Achievement records are missing.');
-  var ids=Object.keys(doc.achievements.unlocked);
+  // FB-017: older progress documents without an achievement block stay
+  // loadable. Missing achievement data becomes an empty unlock set; it never
+  // rejects the save and never fabricates an unlock.
+  var unlockedSrc=null;
+  if(doc.achievements===undefined||doc.achievements===null)unlockedSrc={};
+  else if(isObj(doc.achievements)&&isObj(doc.achievements.unlocked))unlockedSrc=doc.achievements.unlocked;
+  if(unlockedSrc===null)return fail('invalid-progress','Achievement records are missing.');
+  var ids=Object.keys(unlockedSrc);
   if(ids.length>LIMITS.achievements)return fail('invalid-progress','Too many achievement records.');
   for(i=0;i<ids.length;i++){
-    var id=ids[i],r=doc.achievements.unlocked[id];
+    var id=ids[i],r=unlockedSrc[id];
     if(!/^[a-z0-9][a-z0-9-]{1,47}$/.test(id))return fail('invalid-progress','Invalid achievement id.');
     if(!isObj(r)||!fin(r.unlockedAt)||r.unlockedAt<=0)return fail('invalid-progress','Invalid achievement record.');
     var e={id:id,unlockedAt:r.unlockedAt,sublevel:null,runId:null,event:null,difficulty:null};
@@ -337,7 +352,9 @@ async function applyBackup(validation,opts){
   opts=opts||{};
   if(!validation||validation.ok!==true||!validation.docs)return fail('not-validated','The backup must pass validation and confirmation before restoration.');
   var storage=opts.storage||root.localStorage;
-  var docs=validation.docs;
+  // Work on private copies; validation.docs stays the validated backup.
+  var docs={campaignSave:validation.docs.campaignSave?clone(validation.docs.campaignSave):null,
+    settings:clone(validation.docs.settings),progress:clone(validation.docs.progress)};
   var prev={};
   [KEYS.save,KEYS.save+'_corrupt',KEYS.settings,KEYS.progress].forEach(function(k){prev[k]=readRaw(storage,k);});
   // Recovery copy of the current valid data (our own key; never touches other apps).
@@ -355,6 +372,22 @@ async function applyBackup(validation,opts){
     });
     return ok;
   }
+  // FB-017: merge permanent achievement unlocks (device unlocks always win).
+  var merge={addedFromBackup:0,keptDeviceOnly:0,alsoInBackup:0,mergedTotal:Object.keys(docs.progress.achievements.unlocked).length};
+  try{
+    var devParsed=tryParse(prev[KEYS.progress]);
+    if(devParsed.ok){
+      var devDoc=safeProgressValidate(devParsed.value);
+      if(devDoc.ok&&isObj(devDoc.doc.achievements)&&isObj(devDoc.doc.achievements.unlocked)){
+        var devUn=devDoc.doc.achievements.unlocked,bakUn=docs.progress.achievements.unlocked,merged={};
+        merge={addedFromBackup:0,keptDeviceOnly:0,alsoInBackup:0,mergedTotal:0};
+        Object.keys(devUn).forEach(function(id){merged[id]=devUn[id];if(bakUn[id])merge.alsoInBackup++;else merge.keptDeviceOnly++;});
+        Object.keys(bakUn).forEach(function(id){if(!merged[id]){merged[id]=bakUn[id];merge.addedFromBackup++;}});
+        docs.progress.achievements.unlocked=merged;
+        merge.mergedTotal=Object.keys(merged).length;
+      }
+    }
+  }catch(e){}
   try{
     // 1. Replace the three allowlisted documents only.
     if(docs.campaignSave===null){storage.removeItem(KEYS.save);storage.removeItem(KEYS.save+'_corrupt');}
@@ -368,7 +401,7 @@ async function applyBackup(validation,opts){
     if(!vSet.ok||!vProg.ok||!vSave.ok||(docs.campaignSave===null&&vSave.doc!==null))throw Error('verification-failed');
     if(JSON.stringify(vSave.doc)!==JSON.stringify(docs.campaignSave))throw Error('verification-failed');
     if(JSON.stringify(vProg.doc)!==JSON.stringify(docs.progress))throw Error('verification-failed');
-    return {ok:true,restored:true,recoverySaved:recoverySaved,recoveryKey:RECOVERY_KEY,summary:validation.summary};
+    return {ok:true,restored:true,recoverySaved:recoverySaved,recoveryKey:RECOVERY_KEY,summary:validation.summary,achievementsMerge:merge};
   }catch(e){
     var rolled=restorePrev();
     return {ok:false,code:'restore-failed',reason:'restore-failed',message:'Restoration failed; the previous data was restored.',detail:String(e&&e.name==='QuotaExceededError'?'quota':(e&&e.message||e)),rolledBack:rolled};

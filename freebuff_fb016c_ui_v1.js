@@ -274,7 +274,7 @@ function ensureShell(){
     els.fileInput.addEventListener('change',onImportFile);
     sSave.appendChild(els.fileInput);
     els.backupStatus=el('p',{className:'fb016b-line'});sSave.appendChild(els.backupStatus);
-    sSave.appendChild(el('p',{className:'fb016b-small'},'Importing replaces the current progress, settings and achievements on this device. A recovery copy of the current data is stored first; if anything fails, the previous data is restored.'));
+    sSave.appendChild(el('p',{className:'fb016b-small'},'Importing replaces the save and settings on this device and merges achievements: achievements already earned on this device are kept, and achievements missing from the backup are added. A recovery copy of the current data is stored first; if anything fails, the previous data is restored.'));
     sSave.appendChild(el('p',{className:'fb016b-small'},'Backups also move progress between Safari and the installed app: export in one, install or open the other, then import here.'));
     sSave.appendChild(el('p',{className:'fb016b-small fb016b-warn'},'Removing the installed app or clearing website data can erase local progress. Keep portable backups.'));
     vSave.appendChild(sSave);body.appendChild(vSave);els.viewSave=vSave;
@@ -849,7 +849,7 @@ async function handleImportText(text){
   lines.push('Achievements: '+s.achievements.unlocked+' unlocked'+(s.completions.length?' \u00b7 completions: '+s.completions.join(', '):''));
   if(s.settings)lines.push('Settings: master '+s.settings.audio.master+' \u00b7 music '+s.settings.audio.music+' \u00b7 dialogue '+s.settings.audio.dialogue+' \u00b7 sfx '+s.settings.audio.sfx+' \u00b7 sensitivity '+s.settings.controls.lookSensitivity+' \u00b7 classic64 '+(s.settings.display.classic64?'ON':'OFF'));
   lines.push('');
-  lines.push('Restoring replaces the current progress, settings and achievements on this device. A recovery copy is stored first; if anything fails, the previous data is restored.');
+  lines.push('Restoring replaces the save and settings on this device and merges achievements (achievements already earned on this device are kept). A recovery copy is stored first; if anything fails, the previous data is restored.');
   var validated=v;
   openConfirm('IMPORT BACKUP \u2014 CONFIRM RESTORE',lines.join('\n'),'REPLACE CURRENT PROGRESS',async function(){
     importBusy=true;
@@ -864,7 +864,7 @@ async function handleImportText(text){
       try{if(root.FreebuffFB014&&root.FreebuffFB014.store&&typeof root.FreebuffFB014.store.load==='function')root.FreebuffFB014.store.load();}catch(e){}
       try{settingsEngine=null;}catch(e){}
       try{if(root.FreebuffCampaignPage&&typeof root.FreebuffCampaignPage.refreshSaveState==='function')root.FreebuffCampaignPage.refreshSaveState();}catch(e){}
-      setMsg('BACKUP RESTORED'+(res.recoverySaved?' (recovery copy saved)':'')+' \u2014 Continue Game is now available on the title menu.','ok');
+      setMsg('BACKUP RESTORED'+(res.recoverySaved?' (recovery copy saved)':'')+(res.achievementsMerge&&res.achievementsMerge.keptDeviceOnly?' \u00b7 '+res.achievementsMerge.keptDeviceOnly+' achievement'+(res.achievementsMerge.keptDeviceOnly===1?'':'s')+' kept on this device':'')+' \u2014 Continue Game is now available on the title menu.','ok');
       render();
       if(closeTimer)clearTimeout(closeTimer);
       closeTimer=setTimeout(function(){closeTimer=0;if(open&&view==='save')closePanel('imported');},1400);
