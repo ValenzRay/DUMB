@@ -49,7 +49,7 @@ const OUT = path.resolve(ROOT, String(arg('out', 'pwa/releases.json')));
 const CHECK = !!arg('check', false);
 const GENERATED_AT = new Date().toISOString();
 
-const ENTRY = 'playtest_freebuff_campaign_fb017_v1.html';
+const ENTRY = 'playtest_freebuff_campaign_fb017_v2.html';
 const SHELL_EXTRA = [
   'freebuff_fb016_release_v1.js', 'freebuff_fb016_boot_v1.js', 'freebuff_fb016_backup_v1.js',
   'freebuff_fb016_update_v1.js', 'freebuff_fb016_pwa_v1.js', 'freebuff_fb016_ui_v1.js',
@@ -70,6 +70,13 @@ const SHELL_EXTRA = [
   // runtime, plus the fb016.1.5 entry point kept for rollback (registry/tracker/page/renderer v3 are loaded by the entry).
   'freebuff_campaign_page_fb017_v1.js', 'freebuff_fb017_bootstrap_v1.js',
   'freebuff_fb017_b1_adapter_v1.js', 'freebuff_fb017_b2_adapter_v1.js',
+  // FB-017B / FB017.2.0 Campaign Stabilization Playtest: launcher copy, B2 entry path v4,
+  // B2 stability helper, opt-in diagnostics page helper and the FB-017B old-B2 scene copy.
+  'freebuff_campaign_page_fb017b_v1.js', 'freebuff_campaign_b2_entry_v4.js',
+  'freebuff_fb017b_b2_stability_v1.js', 'freebuff_fb017b_page_v1.js',
+  'fb017b/playtest_b2_scientist_v81_scene.html',
+  // Earlier FB-017 entry point stays in the current inventory for fb017.1.0 rollback.
+  'playtest_freebuff_campaign_fb017_v1.html',
   'playtest_freebuff_campaign_fb016e_v1.html',
   // Historical FB-016D entry point stays in the current inventory.
   'playtest_freebuff_campaign_fb016d_v1.html',
@@ -86,6 +93,7 @@ const CAMPAIGN_SEEDS = [
   'playtest_b1_demo_fb016a_v1.html',
   'playtest_b1_demo_fb016b_v1.html',
   'playtest_b2_scientist_v81_scene.html',
+  'fb017b/playtest_b2_scientist_v81_scene.html',
   'dumb_release_media.js'
 ];
 // Assets loaded by string concatenation at runtime (not discoverable by name).
