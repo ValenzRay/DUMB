@@ -1,5 +1,10 @@
 # D.U.M.B. — development checkpoint
-Updated 2026-12-18. Owner: Ray. Compact handoff; full prior history remains in Git.
+Updated 2027-01-01. Owner: Ray. Compact handoff; full prior history remains in Git.
+
+## B3 · Frank’s Weapon System V1.2 — 2027-01-01
+- [Private standalone viewer](https://dumb-frank-loadout-v1.abuzzhydrangea33.chatgpt.site) awaits Ray’s visual review. Sites version 3 uses Sites source commit `bd848011718565c96f3a222aad7f9627af0422da`.
+- V1.2 replaces V1.1’s closed-fist overlays with dedicated, smoothly shaded 3D hands, cuffs and sleeves for the MP5. The approved prop, pistol and unarmed artwork, inventory logic and campaign RC2.1 are unchanged.
+- Checked idle, jogging, recoil, reload and switching in mobile Chromium emulation. Confirmed ammo persistence and reload interruption. Physical iPhone Safari review is pending.
 
 ## Locked narrative and B3 encounter direction — 2026-12-18
 Ray explicitly requested durable preservation. Design only, not implemented. Supersedes earlier health-threshold memory proposal.
